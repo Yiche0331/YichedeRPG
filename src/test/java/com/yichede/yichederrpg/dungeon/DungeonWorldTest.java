@@ -12,7 +12,6 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.phys.AABB;
@@ -36,6 +35,8 @@ public final class DungeonWorldTest {
     public static void main(String[] args) throws Exception {
         var f = DungeonWorldFixture.boot();
         DungeonHookTest.verify();
+        DungeonDemandTest.verify();
+        DungeonPoolScheduleTest.verify();
         schemas(f);
         geometry();
         DragonNestTest.verify(f);
@@ -43,11 +44,12 @@ public final class DungeonWorldTest {
         clocks();
         seeds(f);
         for (Theme theme : Theme.values()) terrain(f, theme);
+        ArenaTerrainTest.verify(f);
         System.out.println("PASS bounded dungeon generation + clocks + containment: " + checks + " offline checks");
     }
 
     private static void schemas(DungeonWorldFixture f) throws Exception {
-        int bounded = 0, flat = 0;
+        int bounded = 0, arenas = 0;
         try (var paths = Files.list(DungeonWorldFixture.DIMENSIONS)) {
             for (var file : paths.filter(p -> p.getFileName().toString().startsWith("dungeon_")).toList()) {
                 String name = file.getFileName().toString().replaceFirst("^dungeon_", "").replace(".json", "");
@@ -55,8 +57,16 @@ public final class DungeonWorldTest {
                 var json = f.json(name);
                 var generator = f.decode(json);
                 if (name.equals("herb_realm") || name.equals("ancient_cave")) {
-                    require(generator instanceof FlatLevelSource && json.getAsJsonObject("settings").getAsJsonArray("layers").isEmpty(), name);
-                    flat++;
+                    require(generator instanceof ArenaChunkGenerator && json.getAsJsonObject("settings").getAsJsonArray("layers").isEmpty(), name);
+                    var round = ChunkGenerator.CODEC.encodeStart(f.ops, generator).getOrThrow().getAsJsonObject();
+                    require(round.get("arena").getAsString().equals(name) && f.decode(round) instanceof ArenaChunkGenerator, name + " codec");
+                    var broken = json.deepCopy();
+                    broken.addProperty("arena", "unknown");
+                    require(ChunkGenerator.CODEC.parse(f.ops, broken).error().isPresent(), "unknown arena");
+                    broken = json.deepCopy();
+                    broken.getAsJsonObject("settings").addProperty("biome", "minecraft:plains");
+                    require(ChunkGenerator.CODEC.parse(f.ops, broken).error().isPresent(), "non-void arena");
+                    arenas++;
                 } else {
                     require(generator instanceof DungeonChunkGenerator, name);
                     var round = ChunkGenerator.CODEC.encodeStart(f.ops, generator).getOrThrow().getAsJsonObject();
@@ -67,7 +77,7 @@ public final class DungeonWorldTest {
                 }
             }
         }
-        require(bounded == 7 && flat == 2, "nine dungeon level stems");
+        require(bounded == 7 && arenas == 2, "nine dungeon level stems");
         var broken = f.json("plains"); broken.addProperty("theme", "unknown");
         require(ChunkGenerator.CODEC.parse(f.ops, broken).error().isPresent(), "unknown theme rejected");
         for (String language : List.of("zh_tw", "zh_cn", "en_us")) {

@@ -1,7 +1,8 @@
 {
   "type": "yichederrpg:dungeon_rift",
   "generator": {
-    "type": "minecraft:flat",
+    "type": "yichederrpg:arena_dungeon",
+    "arena": "ancient_cave",
     "settings": {
       "biome": "minecraft:the_void",
       "features": false,

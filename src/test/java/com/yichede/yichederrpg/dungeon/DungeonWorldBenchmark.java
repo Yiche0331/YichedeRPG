@@ -76,7 +76,10 @@ public final class DungeonWorldBenchmark {
                 var current = f.json(name);
                 boolean flat = "minecraft:flat".equals(old.get("type").getAsString());
                 JsonObject original = current.deepCopy();
-                if (!flat) {
+                if (flat) {
+                    if (!name.equals(original.remove("arena").getAsString())) throw new AssertionError(name);
+                    original.addProperty("type", "minecraft:flat");
+                } else {
                     original.remove("theme");
                     original.addProperty("type", "minecraft:noise");
                 }
@@ -220,7 +223,10 @@ public final class DungeonWorldBenchmark {
             Sample second = run(f, reverse ? a : b, grid);
             double heapSecond = releaseView(grid.view.size());
             Sample before = reverse ? second : first, after = reverse ? first : second;
-            if (radius == 0 && (before.hash != after.hash || before.sections != after.sections || before.bytes != after.bytes))
+            if (b.generator instanceof ArenaChunkGenerator) {
+                if (before.sections >= after.sections || before.hash == after.hash)
+                    throw new AssertionError("missing fixed terrain at " + type);
+            } else if (radius == 0 && (before.hash != after.hash || before.sections != after.sections || before.bytes != after.bytes))
                 throw new AssertionError("interior changed at " + type);
             if (HEAP) {
                 System.out.printf("HEAP %s %d %d %.3f %.3f%n", type, radius, i,

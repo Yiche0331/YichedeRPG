@@ -26,6 +26,7 @@ public final class DungeonFootprintTest {
         checkLastUse();
         checkWindow();
         checkRecovery();
+        checkSuspension();
         checkVanillaTicket();
         System.out.println("PASS: " + count + " dungeon alignments; fresh, prepared, translated, encounter and End masks; reload windows");
     }
@@ -51,11 +52,14 @@ public final class DungeonFootprintTest {
         } else if (type == DungeonType.END) {
             var center = DragonArena.center(pos);
             var arena = DragonArena.at(198, center.getX(), center.getZ());
+            require(existing.hot() == existing.chunks().size(), "ready nest has no entrance padding");
             for (var base : List.of(plan, existing)) {
                 var dragon = DungeonFootprints.withDragon(base, arena);
                 var chunks = prefix(dragon);
                 require(chunks.containsAll(prefix(base)) && chunks.contains(ChunkPos.pack(center))
                         && !chunks.contains(ChunkPos.pack(0, 0)), "local activation, not world origin");
+                for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
+                    require(chunks.contains(ChunkPos.pack(center.offset(x,0,z))), "altar activation box");
                 for (var spire : arena.spires())
                     for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
                         require(chunks.contains(ChunkPos.pack(spire.crystal().offset(x,0,z))), "local crystal");
@@ -191,6 +195,32 @@ public final class DungeonFootprintTest {
         }
         require(recovered && busy.positions.size() == chunks.size() * 2, "interrupted pool recovery progresses");
         require(busy.positions.subList(chunks.size(), busy.positions.size()).equals(chunks), "recover in order, once");
+    }
+
+    private static void checkSuspension() {
+        var finished = new ChunkPos(0, 0);
+        var needed = new ChunkPos(1, 0);
+        var next = new ChunkPos(2, 0);
+        var window = new TerrainWindow(new DungeonFootprints.Plan(List.of(finished, needed, next), 3,
+                List.of(1, Integer.MAX_VALUE, Integer.MAX_VALUE)));
+        var world = new Gate();
+        world.enabled = true;
+        require(!window.advance(world, 0, 2), "first background slice");
+        window.suspend();
+        require(world.requests.stream().noneMatch(CompletableFuture::isCancelled), "leave shared requests alone");
+        world.requests.forEach(f -> f.complete(null));
+        world.loaded = true;
+        require(!window.advance(world, 1, 2) && world.positions.equals(List.of(finished, needed, next)),
+                "immediate resume uses resident prefix");
+        world.requests.getLast().complete(null);
+        require(window.advance(world, 2, 2), "finish warm resume");
+        window.advanced(1);
+        window.suspend();
+        world.loaded = false;
+        require(!window.readyAfterPause(world, 200, 2) && world.positions.equals(List.of(finished, needed, next, needed, next)),
+                "reload only unconsumed positions once after ticket expiry");
+        world.requests.forEach(f -> f.complete(null));
+        require(window.readyAfterPause(world, 201, 2), "resume within concurrency cap");
     }
 
     private static void checkVanillaTicket() {

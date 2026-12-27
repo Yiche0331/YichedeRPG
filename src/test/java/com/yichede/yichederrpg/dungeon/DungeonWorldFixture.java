@@ -61,7 +61,19 @@ final class DungeonWorldFixture {
         unfreeze.setAccessible(true);
         unfreeze.invoke(BuiltInRegistries.CHUNK_GENERATOR, false);
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, "yichederrpg:bounded_dungeon", DungeonChunkGenerator.CODEC);
+        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, "yichederrpg:arena_dungeon", ArenaChunkGenerator.CODEC);
         return new DungeonWorldFixture();
+    }
+
+    static void registerArenaBlocks() throws Exception {
+        var unfreeze = MappedRegistry.class.getDeclaredMethod("unfreeze", boolean.class);
+        unfreeze.setAccessible(true);
+        // Rebind the registry's existing tags, including the newly registered test blocks.
+        // ProtoChunk updates MOTION_BLOCKING_NO_LEAVES after the terrain phase.
+        unfreeze.invoke(BuiltInRegistries.BLOCK, true);
+        DungeonTemplateTest.registerHerbs();
+        com.yichede.yichederrpg.warship.DungeonTerrainRemakeRegressionTest.registerEventCore();
+        BuiltInRegistries.BLOCK.freeze();
     }
 
     private DungeonWorldFixture() {

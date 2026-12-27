@@ -1,7 +1,8 @@
 {
   "type": "yichederrpg:dungeon_herb_realm",
   "generator": {
-    "type": "minecraft:flat",
+    "type": "yichederrpg:arena_dungeon",
+    "arena": "herb_realm",
     "settings": {
       "biome": "minecraft:the_void",
       "features": false,

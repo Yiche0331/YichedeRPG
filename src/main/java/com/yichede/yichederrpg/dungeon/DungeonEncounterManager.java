@@ -429,6 +429,31 @@ public final class DungeonEncounterManager {
 
     private static void queueTerrain(ServerLevel level, DungeonSavedData.InstanceInfo info, EventPoint point) {
         point.generating = true;
+        if ("ancient_cave".equals(info.typeId()) && point.type == EncounterType.ANCIENT_CULTIVATOR_CAVE
+                && level.getChunkSource().getGenerator() instanceof ArenaChunkGenerator generator) {
+            var spawn = new BlockPos(point.x, DungeonManager.SPAWN_PLATFORM_Y, point.z - AncientCaveArenaLayout.EVENT_OFFSET_Z);
+            if (generator.supports(DungeonManager.DungeonType.ANCIENT_CAVE, spawn)) {
+                point.center = AncientCaveArenaLayout.centerForSpawn(spawn);
+                point.footprint = DungeonFootprints.generated(DungeonManager.DungeonType.ANCIENT_CAVE, spawn, true).chunks();
+                BudgetedTerrainWork.submit(info.uuid(), level, point.footprint, List::of,
+                        () -> currentPoint(info, point), () -> activePlayer(level, info, point, 192) != null,
+                        () -> {
+                            if (AncientCaveArenaLayout.isPrepared(level, point.center)) {
+                                point.generating = false;
+                                point.terrainReady = true;
+                            } else {
+                                // Repairs include the outer air clear: acquire the full mask before any write.
+                                point.footprint = null;
+                                queueFullTerrain(level, info, point);
+                            }
+                        }, () -> DungeonSessions.abort(level.getServer(), info.uuid(), "EVENT_TERRAIN_UNAVAILABLE", true));
+                return;
+            }
+        }
+        queueFullTerrain(level, info, point);
+    }
+
+    private static void queueFullTerrain(ServerLevel level, DungeonSavedData.InstanceInfo info, EventPoint point) {
         BudgetedTerrainWork.submit(info.uuid(), level, eventChunks(info, point), () -> {
             boolean dedicated = "ancient_cave".equals(info.typeId()) && point.type == EncounterType.ANCIENT_CULTIVATOR_CAVE;
             int y = dedicated ? AncientCaveArenaLayout.ARENA_Y : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, point.x, point.z);

@@ -111,7 +111,8 @@ public final class DungeonTerrainRegressionTest {
         String manager = Files.readString(Path.of(root + "DungeonManager.java"));
         require(!manager.contains("CONSUMED_ENTRY_CENTERS") && !manager.contains("RANDOM.nextInt(2001)"), "all paths share monotonic allocation");
         require(manager.contains("reserveTerrain(level, true)") && manager.contains("new BlockPos(baseX, SPAWN_PLATFORM_Y, baseZ)"), "outer fallback stays in burned slot");
-        require(manager.contains("ACTIVE_PRELOADS.size() >= ENTRY_PRELOAD_CONCURRENCY"), "round-robin jobs share a global outstanding preload cap");
+        require(manager.contains("int inFlight = ACTIVE_PRELOADS.size() + BudgetedTerrainWork.inFlight()")
+                && manager.contains("!work.requestPreparationChunk(inFlight, ENTRY_PRELOAD_CONCURRENCY)"), "round-robin jobs share a global outstanding preload cap");
         require(manager.contains("level.getWorldBorder().isWithinBounds"), "configured world border checked before generation");
         String destroy = manager.substring(manager.indexOf("private static void executeDestroy"));
         require(!destroy.contains("delete") && !destroy.contains("setBlock") && !destroy.contains("level.close"), "no runtime terrain deletion or dimension close");
@@ -122,8 +123,9 @@ public final class DungeonTerrainRegressionTest {
                 && pool.contains("if (level == null || !terrainAvailable(levelKey)) continue;")
                 && pool.contains("!capacity(level).prefetch()"), "pool requires loaded, clean, available terrain");
         require(manager.contains("rotatePreparationWindow(job)") && manager.contains("ENTRY_PREPARATION_WINDOW = 4")
-                && manager.contains("pending.expired(server)"), "fair bounded preparation and cancelled queue cleanup");
-        require(manager.contains("server.getPlayerList().getPlayerCount() == 0") && manager.contains("tasks.clear()"), "no-player preparation releases task references");
+                && manager.contains("pending.expired(server, sessions, now, timeout)"), "fair bounded preparation and cancelled queue cleanup");
+        require(manager.contains("!DungeonCapacity.prefetch()") && manager.contains("tasks.clear()")
+                && manager.contains("DEMAND.clear()"), "background capacity and cleanup guards");
         require(Files.readString(Path.of(root + "DungeonEventHandler.java")).contains("if (playersInInstance(sl, info).isEmpty()) continue;"), "rift countdown pauses without occupants");
         require(Files.readString(Path.of(root + "DungeonSessionEvents.java")).contains("registerGuardian(level, mob)"), "guardian registration restored on chunk reload");
         System.out.println("Dungeon terrain regression assertions: " + assertions);

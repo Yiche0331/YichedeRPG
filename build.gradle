@@ -8,7 +8,7 @@ plugins {
 
 apply from: 'gradle/dimensional_storage_textures.gradle'
 
-version = '1.1.198'
+version = '1.1.201'
 group = 'com.yichede.yichederrpg'
 
 repositories {
@@ -984,6 +984,17 @@ tasks.register('benchmarkDungeonWorld', JavaExec) {
     systemProperty 'test.vaultOnly', project.hasProperty('compareVaultOnly')
     systemProperty 'test.dungeonRounds', project.findProperty('dungeonRounds') ?: '3'
     systemProperty 'test.dungeonDistance', project.findProperty('dungeonDistance') ?: '10'
+}
+
+tasks.register('benchmarkDungeonArenas', JavaExec) {
+    group = 'verification'
+    description = 'Compares arena and flat generators plus remaining block edits, without launching a game.'
+    mainClass = 'com.yichede.yichederrpg.dungeon.ArenaTerrainBenchmark'
+    minHeapSize = '1g'
+    maxHeapSize = '2g'
+    jvmArgs '-Xbatch', '-XX:ActiveProcessorCount=6'
+    systemProperty 'test.baselineJar', file(project.findProperty('baselineJar') ?: 'build/libs/yichederrpg-1.1.200.jar').absolutePath
+    systemProperty 'test.arenaRounds', project.findProperty('arenaRounds') ?: '20'
 }
 
 tasks.register('benchmarkDungeonPreload', JavaExec) {

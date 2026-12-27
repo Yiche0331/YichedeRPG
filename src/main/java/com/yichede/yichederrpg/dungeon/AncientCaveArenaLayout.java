@@ -57,14 +57,25 @@ public final class AncientCaveArenaLayout {
         return Arena.TEMPLATE.at(center);
     }
 
-    static List<Placement> buildPlacements(BlockPos center) {
+    static List<Placement> fixedTerrain(BlockPos center) {
         List<Placement> placements = new ArrayList<>(DungeonEncounterLayouts.caveShell(center));
         clearLegacyDescendingApproach(placements, center);
         addEntranceApproach(placements, center);
+        return placements;
+    }
+
+    static List<Placement> activateSeals(BlockPos center) {
+        List<Placement> placements = new ArrayList<>(8);
         for (BlockPos seal : sealPositions(center)) {
             placements.add(new Placement(seal, ModBlocks.DUNGEON_EVENT_CORE.get().defaultBlockState(), 3));
             placements.add(new Placement(seal.above(), Blocks.END_ROD.defaultBlockState(), 2));
         }
+        return placements;
+    }
+
+    static List<Placement> buildPlacements(BlockPos center) {
+        var placements = new ArrayList<>(fixedTerrain(center));
+        placements.addAll(activateSeals(center));
         // The queued preparation and fallback use exactly the same final state, once per position.
         java.util.Map<BlockPos, Placement> finalEdits = new java.util.LinkedHashMap<>();
         for (Placement placement : placements) finalEdits.put(placement.pos(), placement);
@@ -72,14 +83,18 @@ public final class AncientCaveArenaLayout {
     }
 
     public static boolean isPrepared(ServerLevel level, BlockPos center) {
+        return prepared(level::getBlockState, center);
+    }
+
+    static boolean prepared(java.util.function.Function<BlockPos, BlockState> read, BlockPos center) {
         List<BlockPos> seals = sealPositions(center);
-        return level.getBlockState(center).is(Blocks.POLISHED_BLACKSTONE_BRICKS)
-                && level.getBlockState(center.below(2)).is(Blocks.POLISHED_DEEPSLATE)
-                && seals.stream().allMatch(pos -> level.getBlockState(pos).is(ModBlocks.DUNGEON_EVENT_CORE.get()))
-                && level.getBlockState(center.offset(0, -1, APPROACH_START_Z)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)
-                && level.getBlockState(center.offset(0, -3, APPROACH_START_Z)).is(Blocks.POLISHED_DEEPSLATE)
-                && level.getBlockState(center.offset(0, -1, APPROACH_STAIR_Z)).is(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS)
-                && level.getBlockState(center.offset(0, 1, APPROACH_LANDING_Z)).isAir();
+        return read.apply(center).is(Blocks.POLISHED_BLACKSTONE_BRICKS)
+                && read.apply(center.below(2)).is(Blocks.POLISHED_DEEPSLATE)
+                && seals.stream().allMatch(pos -> read.apply(pos).is(ModBlocks.DUNGEON_EVENT_CORE.get()))
+                && read.apply(center.offset(0, -1, APPROACH_START_Z)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)
+                && read.apply(center.offset(0, -3, APPROACH_START_Z)).is(Blocks.POLISHED_DEEPSLATE)
+                && read.apply(center.offset(0, -1, APPROACH_STAIR_Z)).is(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS)
+                && read.apply(center.offset(0, 1, APPROACH_LANDING_Z)).isAir();
     }
 
     public static void placeImmediately(ServerLevel level, BlockPos center) {

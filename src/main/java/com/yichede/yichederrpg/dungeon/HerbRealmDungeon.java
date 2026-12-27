@@ -66,11 +66,19 @@ public final class HerbRealmDungeon {
     }
 
     public static List<Edit> createPreparationEdits(BlockPos spawnCenter, Random random) {
-        return new Preparation(List.of(
-                Fixed.ENTRY.at(spawnCenter),
+        return new Preparation(List.of(fixedTerrain(spawnCenter), populateTerrain(spawnCenter, random)));
+    }
+
+    // World generation never draws gameplay RNG. Only the plots and active return
+    // gate need a live level; keep their ordering identical to the full fallback.
+    static List<Edit> fixedTerrain(BlockPos spawnCenter) {
+        return new Preparation(List.of(Fixed.ENTRY.at(spawnCenter),
                 HerbRealmArenaLayout.createEdits(arenaFloorCenter(spawnCenter)),
-                Fixed.ROUTE_AND_FIELD.at(spawnCenter),
-                createPlots(fieldFloorCenter(spawnCenter), selectHerbs(random)),
+                Fixed.ROUTE_AND_FIELD.at(spawnCenter)));
+    }
+
+    static List<Edit> populateTerrain(BlockPos spawnCenter, Random random) {
+        return new Preparation(List.of(createPlots(fieldFloorCenter(spawnCenter), selectHerbs(random)),
                 Fixed.PORTAL.at(spawnCenter)));
     }
 

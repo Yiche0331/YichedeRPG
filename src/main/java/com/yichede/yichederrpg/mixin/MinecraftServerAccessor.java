@@ -11,6 +11,10 @@ import java.util.Map;
 
 @Mixin(MinecraftServer.class)
 public interface MinecraftServerAccessor {
+    /** Only the idle countdown; never change the configured server pause policy. */
+    @Accessor("emptyTicks")
+    void yichederrpg$setEmptyTicks(int ticks);
+
     @Accessor("levels")
     Map<ResourceKey<Level>, ServerLevel> getLevels();
 

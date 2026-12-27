@@ -6,6 +6,7 @@ import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.dimension.TeleportManager;
 import com.yichede.yichederrpg.job.PlayerEffectiveLevel;
+import com.yichede.yichederrpg.mixin.MinecraftServerAccessor;
 import com.yichede.yichederrpg.network.packet.SyncMonsterDataPacket;
 import com.yichede.yichederrpg.network.packet.dungeon.SyncDungeonTimerPacket;
 import com.yichede.yichederrpg.party.PartyAPI;
@@ -46,7 +47,7 @@ public class DungeonManager {
     private static final int MAX_INSTANCES = 100;
     public static final int INSTANCE_RADIUS = DungeonTerrainLayout.RADIUS;
     public static final int INSTANCE_EDGE_GAP = DungeonTerrainLayout.EDGE_GAP;
-    private static final int SPAWN_PLATFORM_Y = 80;
+    static final int SPAWN_PLATFORM_Y = 80;
     static final int SPAWN_PLATFORM_RADIUS = 5;
     static final int SPAWN_STAIR_LENGTH = 10;
     private static final int END_OUTER_SEARCH_ATTEMPTS = 96;
@@ -60,14 +61,19 @@ public class DungeonManager {
     private static final int PREP_BLOCKS_PER_TICK = 700;
     private static final int POOL_PREP_BLOCKS_PER_TICK = 180;
     private static final int TELEPORTS_PER_TICK = 1;
-    private static int preparedSlotLimit() { return DungeonConfig.PREPARED_SLOTS.get(); }
+    private static final DungeonDemand DEMAND = new DungeonDemand();
+    private static int preparedSlotLimit(DungeonType type, boolean online, long now) {
+        return DEMAND.target(type, online, now, DungeonConfig.preparedBase(), DungeonConfig.PREPARED_SLOTS.get());
+    }
     private static final int POOL_WORK_INTERVAL_TICKS = 3;
-    private static final long POOL_FAST_TICK_NANOS = 22_000_000L;
-    private static final long POOL_MAX_AVERAGE_TICK_NANOS = 35_000_000L;
+    private static final DungeonPoolSchedule POOL_SCHEDULE = new DungeonPoolSchedule();
     private static final Map<ResourceKey<Level>, Long> PENDING_DESTRUCTIONS = new ConcurrentHashMap<>();
     private static final Deque<DungeonPreparationJob> PENDING_ENTRIES = new ArrayDeque<>();
     private record PreloadKey(ServerLevel level, ChunkPos chunk) {}
-    private static final Map<PreloadKey, CompletableFuture<?>> ACTIVE_PRELOADS = new HashMap<>();
+    private record Loading(CompletableFuture<?> future, int started) {
+        boolean done() { return future.isDone(); }
+    }
+    private static final Map<PreloadKey, Loading> ACTIVE_PRELOADS = new HashMap<>();
     private static final Set<UUID> PLAYERS_IN_PENDING_ENTRY = ConcurrentHashMap.newKeySet();
     private static final EnumMap<DungeonType, Deque<PreparedDungeonSlot>> PREPARED_ENTRY_SLOTS = new EnumMap<>(DungeonType.class);
     private static final Map<ResourceKey<Level>, DungeonTerrainLayout> TERRAIN_LAYOUTS = new HashMap<>();
@@ -85,8 +91,10 @@ public class DungeonManager {
     );
     private static final List<int[]> END_OUTER_SCAN_OFFSETS = createEndOuterScanOffsets();
     private static final List<int[]> END_OUTER_SUPPORT_OFFSETS = createEndOuterSupportOffsets();
+    private static final EnumMap<DungeonType, DungeonPreparationJob> SUSPENDED_POOL = new EnumMap<>(DungeonType.class);
     private static DungeonPreparationJob pendingPoolPreparation;
     private static int poolTypeCursor;
+    private static boolean checkEmptyPools;
     private static long nextPoolWorkTick;
 
     public enum DungeonType {
@@ -131,6 +139,11 @@ public class DungeonManager {
         ACTIVE_PRELOADS.clear();
         PLAYERS_IN_PENDING_ENTRY.clear();
         PREPARED_ENTRY_SLOTS.clear();
+        SUSPENDED_POOL.clear();
+        DEMAND.clear();
+        POOL_SCHEDULE.reset();
+        poolTypeCursor = 0;
+        checkEmptyPools = false;
         pendingPoolPreparation = null;
         nextPoolWorkTick = 0L;
         TERRAIN_SEEDS.clear();
@@ -238,6 +251,8 @@ public class DungeonManager {
     }
     static List<String> capacityReport(MinecraftServer server, int dragonPage) {
         var lines = new ArrayList<String>();
+        boolean online = server.getPlayerList().getPlayerCount() > 0;
+        long now = System.nanoTime();
         lines.add("[副本] " + DungeonCapacity.disk());
         for (DungeonType type : DungeonType.values()) {
             if (dragonPage > 0 && type != DungeonType.END) continue;
@@ -250,7 +265,8 @@ public class DungeonManager {
             long active = DungeonSavedData.get(level).getInstances().values().stream()
                     .filter(i -> i.levelKey().equals(type.levelKey.identifier().toString())).count();
             lines.add(name + "｜" + DungeonCapacity.coordinates(capacity(level)) + "｜已備 "
-                    + preparedSlots(type).stream().filter(slot -> validSlot(slot, level)).count() + "｜已登記 " + active);
+                    + preparedSlots(type).stream().filter(slot -> validSlot(slot, level)).count()
+                    + "｜目標 " + preparedSlotLimit(type, online, now) + "｜已登記 " + active);
             if (dragonPage > 0) DragonBattle.describe(level, dragonPage, lines);
         }
         return List.copyOf(lines);
@@ -521,7 +537,10 @@ public class DungeonManager {
         }
         Deque<PreparedDungeonSlot> slots = preparedSlots(type);
         PreparedDungeonSlot first = slots.peekFirst();
-        return first != null && first.levelKey().equals(levelKey) ? slots.pollFirst() : null;
+        if (first == null || !first.levelKey().equals(levelKey)) return null;
+        slots.removeFirst();
+        if (slots.isEmpty()) checkEmptyPools = true;
+        return first;
     }
 
 
@@ -572,15 +591,34 @@ public class DungeonManager {
 
     static void tick(MinecraftServer server, TerrainTickBudget work) {
         DungeonCapacity.tick(server);
-        ACTIVE_PRELOADS.values().removeIf(CompletableFuture::isDone);
-        boolean hadEntries = !PENDING_ENTRIES.isEmpty();
-        tickPendingDungeonEntries(server, work);
-        if (server.getPlayerList().getPlayerCount() == 0 || !DungeonCapacity.prefetch()) {
-            // Abandon unpublished preparation, without cancelling shared chunk futures or deleting blocks.
-            pendingPoolPreparation = null;
-        } else if (!hadEntries && PENDING_ENTRIES.isEmpty()) {
-            tickDungeonEntryPool(server, work);
+        int tick = server.getTickCount();
+        if (!ACTIVE_PRELOADS.isEmpty()) {
+            for (var it = ACTIVE_PRELOADS.values().iterator(); it.hasNext();) {
+                Loading load = it.next();
+                POOL_SCHEDULE.observeWait(tick, tick - load.started);
+                if (load.done()) it.remove();
+            }
         }
+        boolean queued = !PENDING_ENTRIES.isEmpty();
+        boolean online = server.getPlayerList().getPlayerCount() > 0;
+        long poolTime = System.nanoTime();
+        boolean idleGrace = DEMAND.idleGrace(online, poolTime);
+        long average = server.getAverageTickTimeNanos();
+        boolean lowLoad = average <= DungeonPoolSchedule.FAST && !POOL_SCHEDULE.congested(tick);
+        boolean eligible = DungeonCapacity.prefetch() && DungeonPoolSchedule.allowed(queued, average)
+                && (!queued || lowLoad)
+                && server.getTickCount() >= nextPoolWorkTick;
+        boolean first = eligible && queued && POOL_SCHEDULE.beforeEntry(work,
+                ACTIVE_PRELOADS.size() + BudgetedTerrainWork.inFlight(), ENTRY_PRELOAD_CONCURRENCY)
+                && PENDING_ENTRIES.size() > 1;
+        if (!DungeonCapacity.prefetch()) suspendPoolWork();
+        if (!eligible || !queued) POOL_SCHEDULE.clear();
+
+        if (first) tickDungeonEntryPool(server, work, online, poolTime, idleGrace, true);
+        else if (eligible && queued && pendingPoolPreparation != null
+                && pendingPoolPreparation.tasks.peekFirst() instanceof BlockEditTask) work.holdPoolEdits();
+        tickPendingDungeonEntries(server, work, lowLoad);
+        if (eligible && !first) tickDungeonEntryPool(server, work, online, poolTime, idleGrace, queued);
         if (server.getTickCount() % 20 != 0) return;
 
         long now = System.currentTimeMillis();
@@ -642,27 +680,41 @@ public class DungeonManager {
         });
     }
 
-    private static void tickPendingDungeonEntries(MinecraftServer server, TerrainTickBudget work) {
+    private static void tickPendingDungeonEntries(MinecraftServer server, TerrainTickBudget work, boolean lowLoad) {
+        if (PENDING_ENTRIES.isEmpty()) return;
+        var sessions = DungeonSessionData.get(server.overworld());
+        long now = System.currentTimeMillis();
+        long timeout = DungeonConfig.PREPARATION_SECONDS.get() * 1000L;
         // Retire cancelled/offline/timed-out entries even when they are not at the queue head.
         for (Iterator<DungeonPreparationJob> it = PENDING_ENTRIES.iterator(); it.hasNext();) {
             DungeonPreparationJob pending = it.next();
-            if (pending.expired(server)) {
+            if (pending.expired(server, sessions, now, timeout)) {
                 it.remove();
                 PLAYERS_IN_PENDING_ENTRY.removeAll(pending.memberIds);
                 pending.fail(server, true);
             }
         }
-        DungeonPreparationJob job = PENDING_ENTRIES.peekFirst();
-        if (job == null) {
-            return;
+        // Lend unused preload requests to the next team. At most one pass through
+        // the active window, and never two heavy stages, actor spawns or transfers.
+        int turns = lowLoad ? Math.min(ENTRY_PREPARATION_WINDOW, PENDING_ENTRIES.size()) : 1;
+        for (int i = 0; i < turns && !PENDING_ENTRIES.isEmpty(); i++) {
+            var job = PENDING_ENTRIES.getFirst();
+            var task = job.tasks.peekFirst();
+            int before = work.startsLeft();
+            advanceEntry(server, work, job);
+            if (!(task instanceof PreloadChunksTask) || job.failed) break;
+            if (work.startsLeft() != before && (work.startsLeft() == 0 || PENDING_ENTRIES.isEmpty()
+                    || !(PENDING_ENTRIES.getFirst().tasks.peekFirst() instanceof PreloadChunksTask))) break;
         }
+    }
 
+    private static void advanceEntry(MinecraftServer server, TerrainTickBudget work, DungeonPreparationJob job) {
         try {
             if (job.tick(server, work)) {
                 PENDING_ENTRIES.removeFirst();
                 PLAYERS_IN_PENDING_ENTRY.removeAll(job.memberIds);
             } else {
-                // One bounded quantum per tick; waiting on one team's chunks cannot starve others.
+                // Only the active window rotates; the tail retains admission order.
                 PENDING_ENTRIES.removeFirst();
                 rotatePreparationWindow(job);
             }
@@ -679,6 +731,10 @@ public class DungeonManager {
 
     private static void rotatePreparationWindow(DungeonPreparationJob current) {
         // Only the first four jobs are active. The rest remain queued, avoiding 100 partly loaded arenas.
+        if (PENDING_ENTRIES.size() < ENTRY_PREPARATION_WINDOW) {
+            PENDING_ENTRIES.addLast(current);
+            return;
+        }
         List<DungeonPreparationJob> next = new ArrayList<>(ENTRY_PREPARATION_WINDOW - 1);
         while (next.size() < ENTRY_PREPARATION_WINDOW - 1 && !PENDING_ENTRIES.isEmpty())
             next.add(PENDING_ENTRIES.removeFirst());
@@ -686,25 +742,44 @@ public class DungeonManager {
         for (int i = next.size() - 1; i >= 0; i--) PENDING_ENTRIES.addFirst(next.get(i));
     }
 
-    private static void tickDungeonEntryPool(MinecraftServer server, TerrainTickBudget work) {
+    private static void suspendPoolWork() {
+        var job = pendingPoolPreparation;
+        if (job == null) return;
+        job.suspendPool();
+        SUSPENDED_POOL.put(job.type, job);
+        pendingPoolPreparation = null;
+    }
+
+    private static void tickDungeonEntryPool(MinecraftServer server, TerrainTickBudget work,
+                                             boolean online, long poolTime, boolean idleGrace, boolean shared) {
         long now = server.getTickCount();
         long averageTickNanos = server.getAverageTickTimeNanos();
-        if (now < nextPoolWorkTick || averageTickNanos > POOL_MAX_AVERAGE_TICK_NANOS) {
-            return;
-        }
-        nextPoolWorkTick = now + (averageTickNanos <= POOL_FAST_TICK_NANOS ? 1 : POOL_WORK_INTERVAL_TICKS);
+        nextPoolWorkTick = now + (averageTickNanos <= DungeonPoolSchedule.FAST ? 1 : POOL_WORK_INTERVAL_TICKS);
 
+        if (pendingPoolPreparation != null && preparedSlots(pendingPoolPreparation.type).size()
+                >= preparedSlotLimit(pendingPoolPreparation.type, online, poolTime)) {
+            suspendPoolWork();
+        }
+        if (checkEmptyPools && pendingPoolPreparation != null && !preparedSlots(pendingPoolPreparation.type).isEmpty()
+                && findPoolTargetNeedingSlot(server, online, poolTime, true) != null) suspendPoolWork();
+        checkEmptyPools = false;
         if (pendingPoolPreparation == null) {
-            PoolPreparationTarget target = findPoolTargetNeedingSlot(server);
+            PoolPreparationTarget target = findPoolTargetNeedingSlot(server, online, poolTime, false);
             if (target == null) {
                 nextPoolWorkTick = now + 20; // all buffers full or unavailable
                 return;
             }
-            pendingPoolPreparation = new DungeonPreparationJob(target);
+            var suspended = SUSPENDED_POOL.remove(target.type);
+            pendingPoolPreparation = suspended != null && suspended.resumePool(server.getLevel(target.levelKey))
+                    ? suspended : new DungeonPreparationJob(target);
             YiCheDeRPG.LOGGER.debug("[Dungeon] Preparing cached {} dungeon entry slot in {}", target.type().id, target.levelKey().identifier());
         }
 
+        if (shared) POOL_SCHEDULE.begin(work);
         try {
+            // Vanilla can pause before a single round of nine types is finished. Only defer
+            // the idle countdown on an actual work turn, not under load, on backoff or when full.
+            if (idleGrace && server instanceof MinecraftServerAccessor access) access.yichederrpg$setEmptyTicks(0);
             if (pendingPoolPreparation.tick(server, work)) {
                 pendingPoolPreparation = null;
             }
@@ -714,10 +789,15 @@ public class DungeonManager {
             YiCheDeRPG.LOGGER.warn("[Dungeon] Failed while preparing cached dungeon entry slot", e);
             pendingPoolPreparation = null;
             nextPoolWorkTick = now + 20 * 30; // Do not retry a failed/exhausted allocator every tick.
+        } finally {
+            if (shared) POOL_SCHEDULE.finish(work);
         }
     }
 
-    private static PoolPreparationTarget findPoolTargetNeedingSlot(MinecraftServer server) {
+    private static PoolPreparationTarget findPoolTargetNeedingSlot(MinecraftServer server, boolean online,
+                                                                     long now, boolean emptyOnly) {
+        int selected = -1;
+        int best = emptyOnly ? 1 : 3;
         for (int i = 0; i < POOLABLE_ENTRY_TYPES.size(); i++) {
             int index = (poolTypeCursor + i) % POOLABLE_ENTRY_TYPES.size();
             DungeonType type = POOLABLE_ENTRY_TYPES.get(index);
@@ -725,11 +805,19 @@ public class DungeonManager {
             ServerLevel level = server.getLevel(levelKey);
             if (level == null || !terrainAvailable(levelKey)) continue;
             hasPreparedSlot(type, level);
-            if (preparedSlots(type).size() >= preparedSlotLimit() || !capacity(level).prefetch()) continue;
-            poolTypeCursor = (index + 1) % POOLABLE_ENTRY_TYPES.size();
-            return new PoolPreparationTarget(type, levelKey);
+            int ready = preparedSlots(type).size();
+            if (ready >= preparedSlotLimit(type, online, now) || !capacity(level).prefetch()) continue;
+            int priority = DungeonPoolSchedule.priority(ready, DungeonConfig.preparedBase());
+            if (priority < best) {
+                best = priority;
+                selected = index;
+                if (priority == 0) break;
+            }
         }
-        return null;
+        if (selected < 0) return null;
+        if (!emptyOnly) poolTypeCursor = (selected + 1) % POOLABLE_ENTRY_TYPES.size();
+        var type = POOLABLE_ENTRY_TYPES.get(selected);
+        return new PoolPreparationTarget(type, type.levelKey);
     }
 
 
@@ -748,20 +836,19 @@ public class DungeonManager {
     }
 
     static boolean hasPreloadCapacity(int encounterRequests) {
-        ACTIVE_PRELOADS.values().removeIf(CompletableFuture::isDone);
+        ACTIVE_PRELOADS.values().removeIf(Loading::done);
         return ACTIVE_PRELOADS.size() + encounterRequests < ENTRY_PRELOAD_CONCURRENCY;
     }
 
     private static CompletableFuture<?> requestPreload(ServerLevel level, ChunkPos chunk, TerrainTickBudget work, boolean onDemand) {
-        ACTIVE_PRELOADS.values().removeIf(CompletableFuture::isDone);
+        ACTIVE_PRELOADS.values().removeIf(Loading::done);
         var key = new PreloadKey(level, chunk);
         var pending = ACTIVE_PRELOADS.get(key);
-        if (pending != null) return pending;
-        if (ACTIVE_PRELOADS.size() >= ENTRY_PRELOAD_CONCURRENCY
-                || !work.requestPreparationChunk(ACTIVE_PRELOADS.size() + BudgetedTerrainWork.inFlight(), ENTRY_PRELOAD_CONCURRENCY))
-            return null;
+        if (pending != null) return pending.future;
+        int inFlight = ACTIVE_PRELOADS.size() + BudgetedTerrainWork.inFlight();
+        if (!work.requestPreparationChunk(inFlight, ENTRY_PRELOAD_CONCURRENCY)) return null;
         CompletableFuture<?> future = TerrainChunkBridge.preload(level, chunk.x(), chunk.z());
-        if (!future.isDone()) ACTIVE_PRELOADS.put(key, future);
+        if (!future.isDone()) ACTIVE_PRELOADS.put(key, new Loading(future, level.getServer().getTickCount()));
         RpgPerformance.terrainRequest(onDemand);
         return future;
     }
@@ -786,24 +873,27 @@ public class DungeonManager {
 
         @Override
         public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
-            if (!done && preparedSlots(job.type).size() < preparedSlotLimit()) {
+            if (!done && preparedSlots(job.type).size() < preparedSlotLimit(job.type,
+                    server.getPlayerList().getPlayerCount() > 0, System.nanoTime())) {
                 preparedSlots(job.type).addLast(new PreparedDungeonSlot(job.type, job.levelKey, job.spawnCenter));
+                RpgPerformance.DungeonWait.REFILL.completed(System.nanoTime() - job.startedNanos);
                 YiCheDeRPG.LOGGER.info("[Dungeon] Cached {} dungeon entry slot at {}, {}", job.type.id, job.spawnCenter.getX(), job.spawnCenter.getZ());
                 done = true;
             }
-            return true;
+            return done; // If demand just expired, suspend on the next turn instead of losing this site.
         }
     }
 
     private static final class DungeonPreparationJob {
         private final UUID instanceId;
+        private final String sessionKey;
         private final DungeonType type;
         private final ResourceKey<Level> levelKey;
         private final UUID leaderId;
         private final List<UUID> memberIds;
         private final int targetLevel;
         private final Item ticketItem;
-        private final PreparedDungeonSlot preparedSlot;
+        private PreparedDungeonSlot preparedSlot;
         private final boolean pool;
         private TerrainWindow window;
         private final Deque<DungeonPrepTask> tasks = new ArrayDeque<>();
@@ -811,12 +901,15 @@ public class DungeonManager {
         private DragonArena arena;
         private boolean initialized;
         private boolean failed;
-        private final long queuedAt = System.currentTimeMillis();
+        private final long startedNanos = System.nanoTime();
+        private long queuedAt = System.currentTimeMillis();
+        private long suspendedAt;
         private long lastStatus;
 
         private DungeonPreparationJob(UUID instanceId, DungeonType type, ResourceKey<Level> levelKey, UUID leaderId,
                 List<UUID> memberIds, int targetLevel, Item ticketItem, PreparedDungeonSlot preparedSlot) {
             this.instanceId = instanceId;
+            this.sessionKey = instanceId.toString();
             this.type = type;
             this.levelKey = levelKey;
             this.leaderId = leaderId;
@@ -835,27 +928,51 @@ public class DungeonManager {
             levelKey = target.levelKey();
             memberIds = List.of();
             instanceId = leaderId = null;
+            sessionKey = null;
             ticketItem = Items.AIR;
             targetLevel = 0;
             preparedSlot = null;
+        }
+
+        // Keep only the progress of an unpublished site. Futures may carry live chunks,
+        // so the shared tracker drains them while our own references are released.
+        private void suspendPool() {
+            suspendedAt = System.currentTimeMillis();
+            if (window != null) window.suspend();
+            for (var task : tasks) {
+                if (task instanceof BlockEditTask edit) edit.sample.suspend();
+                if (task instanceof EndOuterSpawnSelectionTask survey) {
+                    survey.sample.suspend();
+                    if (survey.supportScan != null) survey.supportScan.survey.suspend();
+                }
+            }
+        }
+
+        private boolean resumePool(ServerLevel level) {
+            if (spawnCenter != null) {
+                if (!validSlot(new PreparedDungeonSlot(type, levelKey, spawnCenter), level)) return false;
+            } else if (tasks.peekFirst() instanceof EndOuterSpawnSelectionTask survey && survey.attempt > 0
+                    && !fits(level, survey.baseX, survey.baseZ, INSTANCE_RADIUS + END_OUTER_LOCAL_SCAN_RADIUS)) {
+                return false;
+            }
+            queuedAt += Math.max(0L, System.currentTimeMillis() - suspendedAt);
+            return true;
         }
 
         private int concurrency() {
             return pool ? POOL_PRELOAD_CONCURRENCY : ENTRY_PRELOAD_CONCURRENCY;
         }
 
-        private boolean expired(MinecraftServer server) {
-            return System.currentTimeMillis() - queuedAt > DungeonConfig.PREPARATION_SECONDS.get() * 1000L
-                    || DungeonSessionData.get(server.overworld()).session(instanceId) == null
-                    || memberIds.stream().noneMatch(id -> server.getPlayerList().getPlayer(id) != null);
+        // All pending jobs are checked together once per tick, before any admission work.
+        private boolean expired(MinecraftServer server, DungeonSessionData sessions, long now, long timeout) {
+            if (now - queuedAt > timeout || !sessions.hasSession(sessionKey)) return true;
+            for (UUID id : memberIds) if (server.getPlayerList().getPlayer(id) != null) return false;
+            return true;
         }
 
         private boolean tick(MinecraftServer server, TerrainTickBudget work) {
             if (pool && System.currentTimeMillis() - queuedAt > DungeonConfig.PREPARATION_SECONDS.get() * 1000L)
                 throw new IllegalStateException("Cached dungeon preparation timed out");
-            if (!pool && expired(server)) {
-                fail(server, true); return true;
-            }
             boolean paid = tasks.peekFirst() instanceof TeleportMembersTask teleport && teleport.charged;
             if (!pool && !paid && DungeonCapacity.refusal() != null) {
                 fail(server, true, DungeonCapacity.refusal());
@@ -876,6 +993,11 @@ public class DungeonManager {
             }
 
             if (!initialized) {
+                // A cached site may have finished while this team waited outside the active window.
+                // Take it before reserving any new coordinates. Never swap a job already in progress.
+                if (!pool && preparedSlot == null && hasPreparedSlot(type, level)) {
+                    preparedSlot = takePreparedSlot(type, levelKey);
+                }
                 if (preparedSlot != null) {
                     spawnCenter = preparedSlot.spawnCenter();
                     buildPreparationTasks(level);
@@ -907,14 +1029,23 @@ public class DungeonManager {
             if (type == DungeonType.END_OUTER && level.getChunkSource().getGenerator() instanceof DungeonChunkGenerator generator) {
                 generator.anchorIsland(spawnCenter.getX(), spawnCenter.getZ());
             }
-            var entry = DungeonFootprints.entry(type, spawnCenter, preparedSlot != null);
+            boolean generated = (type == DungeonType.HERB_REALM || type == DungeonType.ANCIENT_CAVE)
+                    && level.getChunkSource().getGenerator() instanceof ArenaChunkGenerator arenaGenerator
+                    && arenaGenerator.supports(type, spawnCenter);
+            var entry = generated ? DungeonFootprints.generated(type, spawnCenter, preparedSlot != null)
+                    : DungeonFootprints.entry(type, spawnCenter, preparedSlot != null);
             if (type == DungeonType.END) {
                 BlockPos altar = DragonArena.center(spawnCenter);
                 arena = DragonArena.at(level.getChunkSource().randomState().seed(), altar.getX(), altar.getZ());
                 entry = DungeonFootprints.withDragon(entry, arena);
             }
             tasks.addLast(new PreloadChunksTask(entry));
-            if (preparedSlot == null) {
+            if (generated && preparedSlot == null) {
+                tasks.addLast(new BlockEditTask(type == DungeonType.HERB_REALM
+                        ? HerbRealmDungeon.populateTerrain(spawnCenter, RANDOM)
+                        : AncientCaveArenaLayout.activateSeals(AncientCaveArenaLayout.centerForSpawn(spawnCenter))));
+            } else if (preparedSlot == null) {
+                // Keep full construction for flat/custom stems without a matching arena generator.
                 tasks.addLast(new BlockEditTask(createSpawnPlatformEdits(type, spawnCenter)));
                 if (type == DungeonType.HERB_REALM) {
                     tasks.addLast(new BlockEditTask(createHerbRealmEdits(spawnCenter)));
@@ -1101,6 +1232,10 @@ public class DungeonManager {
         private CompletableFuture<?> pending;
         private TerrainTickBudget lastTurn;
         private int lastX, lastZ;
+        void suspend() {
+            pending = null;
+            lastTurn = null;
+        }
         boolean readyBox(ServerLevel level, BlockPos center, int radius, TerrainTickBudget work) {
             int maxX = (center.getX() + radius) >> 4, maxZ = (center.getZ() + radius) >> 4;
             for (int cx = (center.getX() - radius) >> 4; cx <= maxX; cx++)
@@ -1321,8 +1456,13 @@ public class DungeonManager {
                     if (job.type == DungeonType.ANCIENT_CAVE) {
                         AncientCaveWorldEventManager.onInstanceFailedOrAbandoned(server, job.instanceId);
                     }
-                } else if (job.arena != null) {
-                    DragonBattle.update(level, job.instanceId, DragonBattle.participants(level, job.instanceId));
+                } else {
+                    if (job.arena != null)
+                        DragonBattle.update(level, job.instanceId, DragonBattle.participants(level, job.instanceId));
+                    long arrived = System.nanoTime();
+                    DEMAND.launched(job.type, arrived);
+                    var wait = job.preparedSlot == null ? RpgPerformance.DungeonWait.FRESH : RpgPerformance.DungeonWait.PREPARED;
+                    wait.completed(arrived - job.startedNanos);
                 }
                 return true;
             }

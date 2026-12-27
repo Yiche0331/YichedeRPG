@@ -82,7 +82,7 @@ public final class DungeonChunkGenerator extends NoiseBasedChunkGenerator {
                 && Math.abs(p.getMinBlockZ() + 8 - f.z()) <= DragonArena.EXTENT + 8;
     }
 
-    private record ConstantBiome(Holder<Biome> biome) implements BiomeResolver, NoiseBiomeResolver {
+    record ConstantBiome(Holder<Biome> biome) implements BiomeResolver, NoiseBiomeResolver {
         @Override public Holder<Biome> getBiome(int x, int y, int z) { return biome; }
         @Override public Holder<Biome> getNoiseBiome(int x, int y, int z) { return biome; }
         @Override public PalettedContainer<Holder<Biome>> fillSection(PalettedContainerRO<Holder<Biome>> old,

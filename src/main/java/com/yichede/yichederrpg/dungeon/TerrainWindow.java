@@ -95,6 +95,14 @@ final class TerrainWindow {
         return true;
     }
 
+    /** A cooled background site must not pin completed chunk results. The shared tracker
+     * still owns any live requests. Re-probe the usable prefix before the next work slice. */
+    void suspend() {
+        active.clear();
+        recovery = 0;
+        recoveryLimit = Math.min(next, renewed.length);
+    }
+
     private void drain() {
         for (int i = active.size() - 1; i >= 0; i--) {
             var future = active.get(i);

@@ -11,15 +11,18 @@ The code is MIT-licensed. Original artwork and media are reserved separately.
 
 ## 遊玩與安裝
 
-目前開發版 **1.1.198**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
+目前開發版 **1.1.201**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
 尚待遊戲內及多人驗收。建議用新測試世界；舊世界先完整備份，勿直接覆蓋唯一存檔。
 
 1. 安裝對應的 [NeoForge](https://neoforged.net/)（建置版本 `26.4.1.7-beta`）。
-2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.198.jar`。
+2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.201.jar`。
 3. [JEI](https://github.com/mezz/JustEnoughItems) 是選用的用戶端整合。加速版已內嵌 Windows x64 戰艦運算程式庫，玩家不需安裝 Rust。其他平台或無法載入時自動使用 Java；可用 JVM 參數 `-Dyichederrpg.hull.javaOnly=true` 強制使用 Java。
 
-1.1.198 將終界龍巢改為每場獨立戰鬥與局部導航，客戶端與伺服器請一起更新。
-用 `/rpg dungeon status` 查看容量，`/rpg dungeon status end` 查看龍巢戰況。見[終界龍巢與副本容量](docs/dungeon-dragon-1.1.198.md)。
+開服後在背景為九種副本各準備 3 場。有人在線時，各副本按最近 30 分鐘成功開場次數（0／1／至少 2）分別補到 3／4／5 場。客戶端與伺服器請一起更新。
+1.1.201 將靈草秘境與古修洞府的固定建築交給區塊生成器；進場、補場仍使用同一套排程。見[同條件等待、區塊與伺服器成本比較](docs/dungeon-arena-1.1.201.md)。
+1.1.200 在低負載排隊時留少量額度給背景補場，優先補空庫；伺服器忙碌或載入變慢時讓入場隊伍先用。見[施工分配與兩版等待時間對照](docs/dungeon-scheduling-1.1.200.md)。
+
+用 `/rpg dungeon status` 查看各副本的已備數與目標，`/rpg dungeon status end` 查看龍巢戰況。見[備場規則、設定與離線對照](docs/dungeon-pool-1.1.199.md)、[終界龍巢與副本容量](docs/dungeon-dragon-1.1.198.md)。
 管理員可用 `/rpg perf start` 開始採樣、`/rpg perf` 查看、`/rpg perf stop` 停止。
 副本外圈改為主題地形、短緩衝與輕量虛空，保留原版區塊依賴。見[有限地形、邊界規則與對照實測](docs/performance-1.1.197.md)、[九種副本預載比較](docs/performance-1.1.196.md)
 及[負載控制、Rust 對照與實機驗收](docs/performance-1.1.195.md)。

@@ -12,7 +12,7 @@ import static com.yichede.yichederrpg.dungeon.DungeonManager.SPAWN_STAIR_LENGTH;
 import com.yichede.yichederrpg.dungeon.DungeonManager.BlockEdit;
 import com.yichede.yichederrpg.dungeon.DungeonManager.DungeonType;
 
-/** Pure placement planning; world writes remain in DungeonManager's budgeted queue. */
+/** Shared geometry for generated arenas and budgeted runtime placement. */
 final class DungeonSpawnPlatformLayout {
     private static final Map<DungeonType, DungeonTemplate<BlockEdit>> PLATFORMS = new ConcurrentHashMap<>();
 

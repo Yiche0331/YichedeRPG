@@ -8,6 +8,36 @@ public final class TerrainTickBudget {
     private int chunkStarts;
     private int encounterStarts;
     private final boolean reserveChunk;
+    private int heldForPool;
+    private int sharedEdits = -1;
+    private int sharedChunks;
+    private int poolStarts;
+    private boolean poolBlocked;
+
+    // Only hold edits when a pool job has reached its placement phase. Otherwise
+    // the foreground can use everything except the encounter reserve.
+    void holdPoolEdits() {
+        heldForPool = (limit - reserved) / DungeonPoolSchedule.SHARE;
+    }
+
+    /** Called only on a low-load turn with an actual queue. Do not touch the encounter slice. */
+    void beginPoolShare(boolean allowChunk) {
+        heldForPool = 0;
+        sharedEdits = (limit - reserved) / DungeonPoolSchedule.SHARE;
+        sharedChunks = allowChunk ? 1 : 0;
+    }
+
+    void endPoolShare() {
+        sharedEdits = -1;
+    }
+
+    int startsLeft() { return chunkStarts; }
+    int poolStarts() { return poolStarts; }
+    boolean poolBlocked() { return poolBlocked; }
+
+    int availableStarts(int inFlight, int maxInFlight) {
+        return Math.max(0, Math.min(chunkStarts, maxInFlight - inFlight) - (reserveChunk ? 1 : 0));
+    }
 
     public TerrainTickBudget() {
         this(0, false, false);
@@ -24,17 +54,28 @@ public final class TerrainTickBudget {
         this.reserveChunk = encounters && reserveChunk;
     }
 
-    /** One foreground job (or an idle pool job) goes first. Preserve a slice for active encounters. */
+    /** A shared background turn can use at most a tenth of the preparation budget. */
     public int claimPreparation(int wanted) {
         if (wanted < 0) throw new IllegalArgumentException("Negative work");
-        int allowed = Math.min(wanted, Math.max(0, remaining - reserved));
+        int allowed = Math.min(wanted, Math.max(0, remaining - reserved - heldForPool));
+        if (sharedEdits >= 0) {
+            allowed = Math.min(allowed, sharedEdits);
+            sharedEdits -= allowed;
+        }
         remaining -= allowed;
         return allowed;
     }
 
     public boolean requestPreparationChunk(int inFlight, int maxInFlight) {
-        int reserve = reserveChunk ? 1 : 0;
-        if (chunkStarts <= reserve || inFlight >= maxInFlight - reserve) return false;
+        if (availableStarts(inFlight, maxInFlight) == 0) {
+            if (sharedEdits >= 0 && sharedChunks > 0) poolBlocked = true;
+            return false;
+        }
+        if (sharedEdits >= 0) {
+            if (sharedChunks == 0) return false;
+            sharedChunks--;
+            poolStarts++;
+        }
         chunkStarts--;
         return true;
     }

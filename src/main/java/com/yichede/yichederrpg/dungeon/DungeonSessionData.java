@@ -32,6 +32,7 @@ public final class DungeonSessionData extends SavedData {
         return tag;
     }
     public CompoundTag session(UUID id) { return sessions.get(id.toString()); }
+    boolean hasSession(String key) { return sessions.containsKey(key); }
     public static void transition(CompoundTag session, DungeonLifecycle next) {
         DungeonLifecycle old = DungeonLifecycle.valueOf(session.getStringOr("state", "PREPARING"));
         if (!old.mayEnter(next)) throw new IllegalStateException("Dungeon transition " + old + " -> " + next);

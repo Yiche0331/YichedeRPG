@@ -33,6 +33,23 @@ public final class RpgPerformanceTest {
         check(RpgPerformance.report().getLast().endsWith("預載請求 1｜按需補載 1｜續期 2"));
         for (int i = 0; i < 1200; i++) RpgPerformance.finishTick();
         check(RpgPerformance.report().size() == 1);
+        RpgPerformance.DungeonWait.PREPARED.completed(100_000_000L);
+        RpgPerformance.DungeonWait.REFILL.completed(3_500_000_000L);
+        RpgPerformance.finishTick();
+        RpgPerformance.DungeonWait.PREPARED.completed(300_000_000L);
+        Thread offThread = Thread.startVirtualThread(() -> RpgPerformance.DungeonWait.FRESH.completed(1));
+        offThread.join();
+        RpgPerformance.finishTick();
+        check(RpgPerformance.report().contains("副本已備入場｜2 場｜平均 0.20 秒｜P95 0.30 秒"));
+        check(RpgPerformance.report().contains("副本背景補場｜1 場｜平均 3.50 秒｜P95 3.50 秒"));
+        check(RpgPerformance.report().size() == 3);
+        for (int i = 0; i < 1200; i++) RpgPerformance.finishTick();
+        check(RpgPerformance.report().size() == 1);
+        RpgPerformance.stop();
+        RpgPerformance.DungeonWait.FRESH.completed(100);
+        RpgPerformance.start();
+        RpgPerformance.finishTick();
+        check(RpgPerformance.report().size() == 1);
         RpgPerformance.stop();
         System.out.println("Sampling: 1200-tick window, P95, thread isolation, scope close, reset and stop passed");
     }

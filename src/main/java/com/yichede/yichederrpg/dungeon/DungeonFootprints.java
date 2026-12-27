@@ -8,12 +8,14 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Immutable offsets, never worlds, tickets, edits, seeds or absolute instance coordinates.
- * At most 9 types x 2 uses x 256 horizontal alignments. */
+ * At most 9 types x 2 uses x 256 horizontal alignments, plus two generated arenas x two uses. */
 final class DungeonFootprints {
     private DungeonFootprints() {}
 
     private record Key(DungeonType type, boolean prepared, int x, int z) {}
     private static final Map<Key, Plan> ENTRIES = new ConcurrentHashMap<>();
+    private static final Map<DungeonType, Plan> ARENAS = new ConcurrentHashMap<>();
+    private static final Map<DungeonType, Plan> READY_ARENAS = new ConcurrentHashMap<>();
     private static final Map<Integer, List<ChunkPos>> EVENTS = new ConcurrentHashMap<>();
     private static final Map<Integer, Plan> SQUARES = new ConcurrentHashMap<>();
 
@@ -43,6 +45,43 @@ final class DungeonFootprints {
     static Plan entry(DungeonType type, BlockPos origin, boolean prepared) {
         Key key = new Key(type, prepared, origin.getX() & 15, origin.getZ() & 15);
         return ENTRIES.computeIfAbsent(key, DungeonFootprints::build).move(origin.getX() >> 4, origin.getZ() >> 4);
+    }
+
+    static Plan generated(DungeonType type, BlockPos origin, boolean prepared) {
+        if (!ArenaBlueprint.aligned(origin)) throw new IllegalArgumentException("Off-grid arena");
+        var plans = prepared ? READY_ARENAS : ARENAS;
+        return plans.computeIfAbsent(type, t -> arena(t, prepared)).move(origin.getX() >> 4, origin.getZ() >> 4);
+    }
+
+    private static Plan arena(DungeonType type, boolean prepared) {
+        var fixed = ArenaBlueprint.of(type);
+        var origin = new BlockPos(0, DungeonManager.SPAWN_PLATFORM_Y, 0);
+        var uses = new LinkedHashMap<ChunkPos, Integer>();
+        // Only the remaining server edits consume progress. Fixed-only chunks need one
+        // successful load, not a renewal for the duration of the crop pass.
+        if (!prepared && type == DungeonType.HERB_REALM) {
+            cover(uses, HerbRealmDungeon.populateTerrain(origin, new Random(0)), 0);
+        } else if (!prepared) {
+            cover(uses, AncientCaveArenaLayout.activateSeals(AncientCaveArenaLayout.centerForSpawn(origin)), 0);
+        }
+        var terminal = new LinkedHashSet<ChunkPos>();
+        box(terminal, origin, 1);
+        if (type == DungeonType.HERB_REALM) {
+            // Keep the path from the stairs to the keeper contiguous even on a cold reload.
+            box(terminal, origin.offset(0, 0, 18), 2);
+            box(terminal, HerbRealmDungeon.arenaFloorCenter(origin), 2);
+        } else {
+            // A dedicated cave triggers immediately. Include the entire usable shell, every
+            // seal and spawn search, but not the air-only clear outside the walls.
+            terminal.addAll(fixed.footprint());
+            var center = AncientCaveArenaLayout.centerForSpawn(origin);
+            box(terminal, center, 12);
+            for (int dx : new int[]{-3, 3}) box(terminal, center.offset(dx, 0, 12), 5);
+        }
+        for (var p : terminal) uses.put(p, Integer.MAX_VALUE);
+        var all = new LinkedHashSet<>(uses.keySet());
+        if (!prepared) all.addAll(fixed.footprint());
+        return new Plan(List.copyOf(all), uses.size(), List.copyOf(uses.values()));
     }
 
     static Plan buildUncached(DungeonType type, BlockPos origin, boolean prepared) {
@@ -80,7 +119,9 @@ final class DungeonFootprints {
         for (var chunk : terminal) uses.put(chunk, Integer.MAX_VALUE);
         var hot = uses.keySet();
         var all = new LinkedHashSet<>(hot);
-        if (key.type != DungeonType.END || key.prepared) {
+        // A ready nest needs the landing box plus withDragon's altar and spires, not the
+        // seven optional chunks of a 3x3 entrance halo. Keep all mandatory checks hot.
+        if (key.type != DungeonType.END) {
             for (int x = -1; x <= 1; x++)
                 for (int z = -1; z <= 1; z++) all.add(new ChunkPos(x, z));
         }

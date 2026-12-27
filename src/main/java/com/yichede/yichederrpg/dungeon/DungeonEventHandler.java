@@ -83,6 +83,7 @@ public class DungeonEventHandler {
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
+        DungeonConfig.initializePool();
         DungeonCapacity.start(event.getServer());
         DungeonSessions.recover(event.getServer());
         AncientCaveWorldEventManager.onServerAboutToStart(event.getServer());

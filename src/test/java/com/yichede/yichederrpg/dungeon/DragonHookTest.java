@@ -6,6 +6,7 @@ import net.neoforged.fml.loading.mixin.FMLMixinService;
 import net.neoforged.fml.loading.mixin.MixinFacade;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixins;
@@ -54,7 +55,7 @@ public final class DragonHookTest implements IClassBytecodeProvider {
             service.setBytecodeProvider(new DragonHookTest());
             var config = JsonParser.parseString(new String(read("yichederrpg.mixins.json"), StandardCharsets.UTF_8)).getAsJsonObject();
             var common = config.getAsJsonArray("mixins");
-            var required = Set.of("DungeonDragonMixin", "DungeonCrystalMixin", "DragonPhaseAccess");
+            var required = Set.of("DungeonDragonMixin", "DungeonCrystalMixin", "DragonPhaseAccess", "MinecraftServerAccessor");
             common.asList().removeIf(e -> !required.contains(e.getAsString()));
             if (common.size() != required.size()) throw new AssertionError("missing production dragon mixin");
             config.remove("client");
@@ -68,8 +69,24 @@ public final class DragonHookTest implements IClassBytecodeProvider {
             check(service,"phases.EnderDragonPhaseManager",Set.of());
             check(service,"EnderDragon",Set.of("pause","handleCrystals","deathEvent","animationEnded"));
             check(service,"EndCrystal",Set.of("rejectHit","destroyed"));
-            System.out.println("PASS: FML transformed the three dragon targets in memory; no game or world launched.");
+            checkIdleTimer(service);
+            System.out.println("PASS: FML transformed the three dragon targets and server idle accessor in memory; no game or world launched.");
         }
+    }
+
+    private static void checkIdleTimer(FMLMixinService service) throws Exception {
+        String name = "net.minecraft.server.MinecraftServer";
+        var node = new DragonHookTest().getClassNode(name);
+        if (!service.getMixinTransformer().transformClass(MixinEnvironment.getCurrentEnvironment(),name,node)
+                || !node.interfaces.contains(ROOT + "mixin/MinecraftServerAccessor"))
+            throw new AssertionError("missing server accessor");
+        for (var method : node.methods) {
+            if (!method.name.equals("yichederrpg$setEmptyTicks") || !method.desc.equals("(I)V")) continue;
+            for (var insn : method.instructions)
+                if (insn instanceof FieldInsnNode f && f.getOpcode()==org.objectweb.asm.Opcodes.PUTFIELD
+                        && f.name.equals("emptyTicks") && f.owner.equals(node.name) && f.desc.equals("I")) return;
+        }
+        throw new AssertionError("server idle countdown setter");
     }
 
     private static void check(FMLMixinService service, String suffix, Set<String> expected) throws Exception {

@@ -29,8 +29,11 @@ import java.util.*;
 
 /** Server-thread only. A fight lasts exactly one session, not one dimension or chunk load. */
 public final class DragonBattle {
-    private static final Map<UUID, DragonBattle> ACTIVE = new HashMap<>();
+    // The canonical session tag is already present on every dragon, including after chunk reload.
+    // One index, no per-tick UUID decoding and no retained world/entity references.
+    private static final Map<String, DragonBattle> ACTIVE = new HashMap<>();
     private final UUID id, bossId;
+    private final String sessionTag;
     private final Set<UUID> crystals = new HashSet<>();
     private final ServerBossEvent bar;
     private final BlockPos center;
@@ -44,6 +47,7 @@ public final class DragonBattle {
 
     DragonBattle(UUID id, UUID bossId, DragonArena arena) {
         this.id = id;
+        this.sessionTag = id.toString();
         this.bossId = bossId;
         this.center = new BlockPos(arena.x(), 0, arena.z());
         this.shape = arena.shape();
@@ -78,7 +82,7 @@ public final class DragonBattle {
 
     /** No actor is created for a prepared slot. All accessed chunks have passed the preparation window. */
     static boolean start(ServerLevel level, UUID id, DragonArena arena, int targetLevel) {
-        if (!nest(level) || level.getDragonFight() != null || ACTIVE.containsKey(id)) return false;
+        if (!nest(level) || level.getDragonFight() != null || ACTIVE.containsKey(id.toString())) return false;
         var info = DungeonSavedData.get(level).instance(id);
         var journal = DungeonSessionData.get(level);
         var session = journal.session(id);
@@ -87,7 +91,7 @@ public final class DragonBattle {
         EnderDragon dragon = EntityTypes.ENDER_DRAGON.create(level, EntitySpawnReason.EVENT);
         if (dragon == null) return false;
         var fight = new DragonBattle(id, dragon.getUUID(), arena);
-        ACTIVE.put(id, fight);
+        ACTIVE.put(fight.sessionTag, fight);
         boolean accepted = false;
         try {
             for (var p : arena.spires()) {
@@ -120,15 +124,17 @@ public final class DragonBattle {
     }
 
     private void tag(Entity entity) {
-        entity.getPersistentData().putString(DungeonSessions.INSTANCE_TAG, id.toString());
+        entity.getPersistentData().putString(DungeonSessions.INSTANCE_TAG, sessionTag);
+    }
+    private static DragonBattle tagged(Entity entity) {
+        return ACTIVE.get(entity.getPersistentData().getStringOr(DungeonSessions.INSTANCE_TAG, ""));
     }
     static boolean admit(ServerLevel level, Entity entity) {
         if (!nest(level) || !(entity instanceof EnderDragon || entity instanceof EndCrystal)) return true;
-        UUID session = DungeonSessions.owner(entity);
-        DragonBattle fight = ACTIVE.get(session);
+        DragonBattle fight = tagged(entity);
         if (fight == null) return false; // orphan, player-placed crystal or unrelated summon
         if (entity instanceof EndCrystal) return fight.crystals.contains(entity.getUUID());
-        if (!fight.ownsBoss(session, entity.getUUID())) return false;
+        if (!fight.bossId.equals(entity.getUUID())) return false;
         EnderDragon dragon = (EnderDragon)entity;
         dragon.setFightOrigin(fight.center);
         // Vanilla checks head / neck collisions before placing them on the first AI tick.
@@ -139,16 +145,16 @@ public final class DragonBattle {
     }
 
     private EnderDragon boss(ServerLevel level) {
-        return level.getEntity(bossId) instanceof EnderDragon d && id.equals(DungeonSessions.owner(d)) ? d : null;
+        return level.getEntity(bossId) instanceof EnderDragon d
+                && sessionTag.equals(d.getPersistentData().getStringOr(DungeonSessions.INSTANCE_TAG, "")) ? d : null;
     }
     static EnderDragon boss(ServerLevel level, UUID id) {
-        var fight = ACTIVE.get(id);
+        var fight = ACTIVE.get(id.toString());
         return fight == null ? null : fight.boss(level);
     }
     private static DragonBattle lookup(EnderDragon dragon) {
-        UUID session = DungeonSessions.owner(dragon);
-        var fight = ACTIVE.get(session);
-        return fight != null && fight.ownsBoss(session, dragon.getUUID()) ? fight : null;
+        var fight = tagged(dragon);
+        return fight != null && fight.bossId.equals(dragon.getUUID()) ? fight : null;
     }
 
     boolean target(ServerPlayer p) {
@@ -184,7 +190,7 @@ public final class DragonBattle {
     }
 
     static void update(ServerLevel level, UUID id, List<ServerPlayer> present) {
-        var fight = ACTIVE.get(id);
+        var fight = ACTIVE.get(id.toString());
         if (fight == null) return;
         fight.running = !present.isEmpty();
         for (ServerPlayer p : List.copyOf(fight.bar.getPlayers()))
@@ -214,7 +220,7 @@ public final class DragonBattle {
     }
 
     static void retry(ServerLevel level, UUID id) {
-        var fight = ACTIVE.get(id);
+        var fight = ACTIVE.get(id.toString());
         if (fight == null || fight.victory) return;
         EnderDragon boss = fight.boss(level);
         if (boss == null) fight.resetOnLoad = true;
@@ -303,7 +309,7 @@ public final class DragonBattle {
 
     public static boolean rejectHit(EndCrystal crystal, ServerLevel level, DamageSource source) {
         if (!nest(level)) return false;
-        var fight = ACTIVE.get(DungeonSessions.owner(crystal));
+        var fight = tagged(crystal);
         if (fight == null || !fight.running || fight.victory || !fight.crystals.contains(crystal.getUUID())) return true;
         Entity attacker = source.getEntity();
         if (attacker instanceof ServerPlayer p)
@@ -314,7 +320,7 @@ public final class DragonBattle {
 
     public static void destroyed(EndCrystal crystal, ServerLevel level, DamageSource source) {
         if (!nest(level)) return;
-        var battle = ACTIVE.get(DungeonSessions.owner(crystal));
+        var battle = tagged(crystal);
         if (battle == null || !battle.breakCrystal(crystal.getUUID())) return;
         var dragon = battle.boss(level);
         if (dragon != null && !battle.victory && battle.running)
@@ -386,7 +392,7 @@ public final class DragonBattle {
     }
 
     static void close(ServerLevel level, UUID id) {
-        var fight = ACTIVE.remove(id);
+        var fight = ACTIVE.remove(id.toString());
         if (fight == null) return;
         fight.running = false;
         fight.bar.removeAllPlayers();

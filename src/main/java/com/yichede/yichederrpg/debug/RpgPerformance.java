@@ -17,6 +17,30 @@ public enum RpgPerformance {
     private static final long[][] terrain = new long[3][WINDOW];
     private static long preloads, misses, renewals;
 
+    /** Per completed job, not per player. At most one admission and one pool completion per tick. */
+    public enum DungeonWait {
+        PREPARED("已備入場"), FRESH("現建入場"), REFILL("背景補場");
+
+        private final String label;
+        private final long[] samples = new long[WINDOW];
+        private long pending;
+        DungeonWait(String label) { this.label = label; }
+
+        public void completed(long elapsedNanos) {
+            if (running && Thread.currentThread() == owner) pending = Math.max(1, elapsedNanos);
+        }
+
+        private void report(List<String> lines) {
+            long[] sorted = Arrays.stream(samples).filter(value -> value > 0).sorted().toArray();
+            int n = sorted.length;
+            if (n == 0) return;
+            double mean = Arrays.stream(sorted).average().orElseThrow();
+            lines.add(String.format(Locale.ROOT, "副本%s｜%d 場｜平均 %.2f 秒｜P95 %.2f 秒",
+                    label, n, mean / 1e9, sorted[(n * 95 - 1) / 100] / 1e9));
+        }
+    }
+    private static final DungeonWait[] WAITS = DungeonWait.values();
+
     public static void terrainRequest(boolean onDemand) {
         if (!running || Thread.currentThread() != owner) return;
         if (onDemand) misses++; else preloads++;
@@ -70,6 +94,10 @@ public enum RpgPerformance {
         cursor = ticks = 0;
         preloads = misses = renewals = 0;
         for (var counters : terrain) Arrays.fill(counters, 0);
+        for (var wait : WAITS) {
+            wait.pending = 0;
+            Arrays.fill(wait.samples, 0);
+        }
         for (var metric : SYSTEMS) {
             metric.pendingTime = metric.pendingCount = 0;
             Arrays.fill(metric.times, 0);
@@ -83,6 +111,10 @@ public enum RpgPerformance {
             metric.times[cursor] = metric.pendingTime;
             metric.counts[cursor] = metric.pendingCount;
             metric.pendingTime = metric.pendingCount = 0;
+        }
+        for (var wait : WAITS) {
+            wait.samples[cursor] = wait.pending;
+            wait.pending = 0;
         }
         terrain[0][cursor] = preloads;
         terrain[1][cursor] = misses;
@@ -118,6 +150,7 @@ public enum RpgPerformance {
         long reads = Arrays.stream(terrain[0]).sum(), cold = Arrays.stream(terrain[1]).sum(), kept = Arrays.stream(terrain[2]).sum();
         if (reads + cold + kept > 0)
             lines.add("副本準備｜預載請求 " + reads + "｜按需補載 " + cold + "｜續期 " + kept);
+        for (var wait : WAITS) wait.report(lines);
         if (ticks == 0) lines.add("使用 /rpg perf start 開始，稍後輸入 /rpg perf 查看。");
         return lines;
     }
