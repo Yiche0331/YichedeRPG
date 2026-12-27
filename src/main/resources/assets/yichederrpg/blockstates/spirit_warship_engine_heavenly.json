@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"yichederrpg:block/spirit_warship_engine_heavenly"},"facing=east":{"model":"yichederrpg:block/spirit_warship_engine_heavenly","y":90},"facing=south":{"model":"yichederrpg:block/spirit_warship_engine_heavenly","y":180},"facing=west":{"model":"yichederrpg:block/spirit_warship_engine_heavenly","y":270}}}

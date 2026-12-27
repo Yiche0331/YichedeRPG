@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "yichederrpg:block/spirit_pool_frame"
+  }
+}

@@ -1,0 +1,1354 @@
+{
+  "credit": "YichedeRPG light charms / 1.1.163 / torch",
+  "textures": {
+    "surface": "yichederrpg:item/light_charm_surface/torch_charm",
+    "particle": "#surface"
+  },
+  "elements": [
+    {
+      "name": "shaft",
+      "from": [
+        6.3500000000000005,
+        1.4499999999999997,
+        7.15
+      ],
+      "to": [
+        8.05,
+        9.15,
+        8.85
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            0.5,
+            11.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            0.5,
+            11.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            0.5,
+            11.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            0.5,
+            11.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            0.5,
+            11.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            0.5,
+            11.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.2,
+          5.3,
+          8
+        ],
+        "axis": "z",
+        "angle": -12,
+        "rescale": false
+      }
+    },
+    {
+      "name": "wrap",
+      "from": [
+        6.550000000000001,
+        6.375,
+        6.9
+      ],
+      "to": [
+        8.85,
+        6.824999999999999,
+        9.1
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.7,
+          6.6,
+          8
+        ],
+        "axis": "z",
+        "angle": -12,
+        "rescale": false
+      }
+    },
+    {
+      "name": "wrap",
+      "from": [
+        6.550000000000001,
+        7.175000000000001,
+        6.9
+      ],
+      "to": [
+        8.85,
+        7.625,
+        9.1
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.7,
+          7.4,
+          8
+        ],
+        "axis": "z",
+        "angle": -12,
+        "rescale": false
+      }
+    },
+    {
+      "name": "wrap",
+      "from": [
+        6.550000000000001,
+        7.975,
+        6.9
+      ],
+      "to": [
+        8.85,
+        8.424999999999999,
+        9.1
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.7,
+          8.2,
+          8
+        ],
+        "axis": "z",
+        "angle": -12,
+        "rescale": false
+      }
+    },
+    {
+      "name": "flame_body",
+      "from": [
+        6.699999999999999,
+        8.2,
+        6.65
+      ],
+      "to": [
+        9.7,
+        11.8,
+        9.35
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.2,
+          10,
+          8
+        ],
+        "axis": "z",
+        "angle": -12,
+        "rescale": false
+      }
+    },
+    {
+      "name": "flame_tip",
+      "from": [
+        8.4,
+        11.05,
+        7.25
+      ],
+      "to": [
+        9.799999999999999,
+        13.55,
+        8.75
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.1,
+          12.3,
+          8
+        ],
+        "axis": "z",
+        "angle": -25,
+        "rescale": false
+      }
+    },
+    {
+      "name": "side_flame",
+      "from": [
+        6.05,
+        9.450000000000001,
+        7.15
+      ],
+      "to": [
+        7.3500000000000005,
+        12.35,
+        8.85
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.7,
+          10.9,
+          8
+        ],
+        "axis": "z",
+        "angle": 20,
+        "rescale": false
+      }
+    },
+    {
+      "name": "hot_heart",
+      "from": [
+        7.55,
+        8.6,
+        6.3
+      ],
+      "to": [
+        8.65,
+        10.799999999999999,
+        6.6000000000000005
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.1,
+          9.7,
+          6.45
+        ],
+        "axis": "z",
+        "angle": -12,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        7.121029594693453,
+        2.6542144821832947,
+        7.8
+      ],
+      "to": [
+        7.4210295946934535,
+        3.6024739040791722,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.271029594693453,
+          3.1283441931312335,
+          8
+        ],
+        "axis": "z",
+        "angle": 55.199128477446635,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        6.205834651203194,
+        2.880141496146328,
+        7.8
+      ],
+      "to": [
+        6.505834651203195,
+        3.9801430789959578,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.355834651203194,
+          3.430142287571143,
+          8
+        ],
+        "axis": "z",
+        "angle": 85.91025345047646,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        5.2198940340589575,
+        2.7577885200114904,
+        7.8
+      ],
+      "to": [
+        5.519894034058958,
+        3.770766120700026,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.369894034058958,
+          3.2642773203557582,
+          8
+        ],
+        "axis": "z",
+        "angle": 114.41655740276514,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        4.61080417065441,
+        2.305337659051457,
+        7.8
+      ],
+      "to": [
+        4.91080417065441,
+        3.1067593787636016,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.76080417065441,
+          2.7060485189075294,
+          8
+        ],
+        "axis": "z",
+        "angle": 155.77657569945077,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        4.655079124900652,
+        1.5974073476878003,
+        7.8
+      ],
+      "to": [
+        4.955079124900653,
+        2.420352829007497,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.805079124900653,
+          2.0088800883476488,
+          8
+        ],
+        "axis": "z",
+        "angle": -149.32278279671155,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        5.332618993214204,
+        0.9710032423350636,
+        7.8
+      ],
+      "to": [
+        5.632618993214205,
+        2.0075405989475676,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.482618993214205,
+          1.4892719206413156,
+          8
+        ],
+        "axis": "z",
+        "angle": -110.42088186413822,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        6.335834840520739,
+        0.8367326046228629,
+        7.8
+      ],
+      "to": [
+        6.63583484052074,
+        1.929497916620913,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.48583484052074,
+          1.383115260621888,
+          8
+        ],
+        "axis": "z",
+        "angle": -82.43209773492869,
+        "rescale": false
+      }
+    },
+    {
+      "name": "lanyard",
+      "from": [
+        7.2092876461014,
+        1.279099132666259,
+        7.8
+      ],
+      "to": [
+        7.5092876461014,
+        2.1981068924338185,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.3592876461014,
+          1.7386030125500387,
+          8
+        ],
+        "axis": "z",
+        "angle": -50.359425664567375,
+        "rescale": false
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        -25,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": [" CI", " PC", "S  "],
+  "key": {
+    "C": "yichederrpg:copper_plate", "I": "minecraft:iron_ingot",
+    "P": "yichederrpg:spirit_stone_powder", "S": "minecraft:stick"
+  },
+  "result": { "id": "yichederrpg:spirit_fluid_wrench", "count": 1 }
+}

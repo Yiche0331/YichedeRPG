@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/peak_spirit_stone"
+  }
+}

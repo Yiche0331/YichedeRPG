@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "yichederrpg:block/dungeon_event_core"
+    }
+  }
+}

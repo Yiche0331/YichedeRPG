@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "SPT",
+    "R I"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_nugget" },
+    "P": { "item": "minecraft:paper" },
+    "S": { "item": "yichederrpg:spirit_stone_powder" },
+    "T": { "item": "yichederrpg:stabilizing_powder" },
+    "R": { "item": "minecraft:redstone" },
+    "I": { "item": "yichederrpg:cinnabar_ink" }
+  },
+  "result": {
+    "id": "yichederrpg:blank_skill_talisman_low",
+    "count": 4
+  }
+}

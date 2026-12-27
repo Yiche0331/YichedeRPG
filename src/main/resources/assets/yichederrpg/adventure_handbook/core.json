@@ -1,0 +1,207 @@
+{
+  "entries": [
+    {
+      "id": "system/adventure_handbook",
+      "category": "系統",
+      "title": "冒險手冊",
+      "item": "yichederrpg:adventure_handbook",
+      "summary": "可搜尋任務、系統、物品用途與取得方式的遊戲內百科。",
+      "how_to_get": "與主城任務管理員對話，選擇「領取冒險手冊」。玩家身上已有一本時不能再領。",
+      "details": [
+        "右鍵冒險手冊即可開啟。",
+        "這一版會讀取 adventure_handbook JSON，並自動補上所有 yichederrpg 物品索引。"
+      ],
+      "keywords": ["wiki", "百科", "查詢", "手冊"]
+    },
+    {
+      "id": "npc/quest_manager",
+      "category": "NPC",
+      "title": "任務管理員",
+      "item": "yichederrpg:adventure_handbook",
+      "summary": "主城任務入口 NPC，負責日常任務與冒險手冊領取。",
+      "how_to_get": "在主城尋找名稱為任務管理員的村民。",
+      "details": [
+        "點選後會先出現「日常任務」與「領取冒險手冊」。",
+        "日常任務仍使用原本任務板，不會改動既有玩家任務資料。"
+      ],
+      "keywords": ["quest_master", "日常", "任務板"]
+    },
+    {
+      "id": "quest/daily",
+      "category": "任務",
+      "title": "日常任務",
+      "item": "yichederrpg:supply_ticket",
+      "summary": "每日可反覆接取的任務，用來穩定取得經驗與基礎資源。",
+      "how_to_get": "與任務管理員對話，選擇「日常任務」。",
+      "details": [
+        "任務板會顯示可接、進行中、可回報與已完成任務。",
+        "日常任務是補給券、強化券、精煉材料與經驗的穩定來源之一。"
+      ],
+      "keywords": ["daily", "每日", "任務板", "經驗"]
+    },
+    {
+      "id": "quest/main_story",
+      "category": "任務",
+      "title": "主線任務",
+      "item": "yichederrpg:spirit_vein_record_book",
+      "summary": "引導玩家熟悉主城、進階、副本、靈脈、巢穴與裂隙的長線任務。",
+      "how_to_get": "依照右側 HUD 與 NPC 頭上任務符號推進。",
+      "details": [
+        "驚嘆號代表可接任務。",
+        "灰色問號代表已接取但未完成。",
+        "黃色問號代表可回報。"
+      ],
+      "keywords": ["main", "story", "HUD", "驚嘆號", "問號"]
+    },
+    {
+      "id": "progression/life_rank",
+      "category": "進階",
+      "title": "生命位階與主動突破",
+      "item": "yichederrpg:class_skill_page_pack",
+      "summary": "角色以 1–500 等生命成長及主動突破推進，不再承接舊轉職任務。",
+      "how_to_get": "從角色屬性頁或技能教官開啟「生命位階」。",
+      "details": [
+        "到達位階上限後繼續取得突破經驗；在生命位階頁核對材料持有數及下一階技能，再站在地面開始 10 秒突破。",
+        "學習技能只檢查等級與已突破生命位階，不檢查職業或持有武器。部分技能施放仍有武器條件，請閱讀「施放武器」提示。"
+      ],
+      "keywords": ["life_rank", "突破", "生命位階", "500", "技能教官"]
+    },
+    {
+      "id": "dungeon/manager",
+      "category": "副本",
+      "title": "副本",
+      "item": "yichederrpg:enhancement_ticket",
+      "summary": "多人或單人挑戰場景，可取得經驗、裝備素材與特殊事件獎勵。",
+      "how_to_get": "與主城副本管理員對話，選擇要進入的副本。",
+      "details": [
+        "副本特殊事件會給動態經驗與物品獎勵。",
+        "核心事件、祭壇、巢穴、裂隙相關事件都可能有不同獎勵。"
+      ],
+      "keywords": ["dungeon", "副本管理員", "事件"]
+    },
+    {
+      "id": "dungeon/rift",
+      "category": "裂隙",
+      "title": "裂隙副本",
+      "item": "yichederrpg:rift_weapon_fragment",
+      "summary": "以裂隙核心、增援、追獵者與守衛為主題的高壓副本。",
+      "how_to_get": "透過副本管理員進入裂隙相關副本。",
+      "details": [
+        "裂隙核心會以更醒目的方塊呈現。",
+        "核心受擊增援有次數限制，避免無限爆怪。",
+        "裂隙武器碎片與裂隙飾品碎片主要來自裂隙事件與主線後段。"
+      ],
+      "keywords": ["rift", "核心", "追獵者", "守衛"]
+    },
+    {
+      "id": "quest/monster_nest",
+      "category": "任務",
+      "title": "怪物巢穴任務",
+      "item": "yichederrpg:rift_accessory_fragment",
+      "summary": "圍繞巢穴裂隙與精英怪清除的任務類型。",
+      "how_to_get": "依照主線或任務板提示前往巢穴地點。",
+      "details": [
+        "注意場地中的裂隙標記與事件提示。",
+        "後段主線會要求連續處理巢穴與裂隙材料。"
+      ],
+      "keywords": ["nest", "巢穴", "精英怪"]
+    },
+    {
+      "id": "system/alchemy",
+      "category": "煉丹",
+      "title": "煉丹系統",
+      "item": "yichederrpg:herb_essence_extractor",
+      "summary": "把草藥、作物、精華與丹方組合成各類丹藥的養成系統。",
+      "how_to_get": "從靈脈、草藥、丹方線索與副本事件開始累積材料。",
+      "details": [
+        "草藥精華、小麥靈粉、馬鈴薯澱粉膠與明目萃取液來自靈草萃取器。",
+        "中高階丹方可從副本事件、主線與丹方碎片取得。"
+      ],
+      "keywords": ["alchemy", "丹方", "草藥", "萃取"]
+    },
+    {
+      "id": "system/spirit_vein",
+      "category": "靈脈",
+      "title": "靈脈系統",
+      "item": "yichederrpg:spirit_vein_record_book",
+      "summary": "探索、記錄、穩定與串聯靈脈的中後期系統。",
+      "how_to_get": "依照靈脈主線推進，取得聚靈台、靈脈記錄冊、穩定器與引靈裝置。",
+      "details": [
+        "靈石可研磨成靈石粉，供靈田注能器與靈脈穩定器使用。",
+        "靈脈記錄冊可記錄已知靈脈位置與狀態。"
+      ],
+      "keywords": ["spirit", "vein", "靈石", "引靈"]
+    },
+    {
+      "id": "quest/tutorial_beginner",
+      "category": "任務",
+      "title": "新手教學",
+      "item": "minecraft:book",
+      "summary": "新玩家進入 RPG 系統的第一段引導，會帶玩家熟悉主城、基礎資源、回城與初期戰鬥。",
+      "how_to_get": "建立角色後依照右側任務 HUD 與新手 NPC 提示推進。",
+      "details": [
+        "新手教學適合放傳送書、補給券、初期技能書與基礎強化資源。",
+        "如果任務已接取但還沒完成，相關 NPC 頭上應顯示灰色問號。",
+        "如果任務完成但尚未回報，相關 NPC 頭上應顯示黃色問號。"
+      ],
+      "keywords": ["tutorial", "newbie", "新手", "引導", "傳送書"]
+    },
+    {
+      "id": "quest/tutorial_advanced",
+      "category": "任務",
+      "title": "進階教學",
+      "item": "yichederrpg:skill_upgrade_potion",
+      "summary": "玩家熟悉基礎操作後，銜接技能、裝備養成、日常、副本與進階前準備。",
+      "how_to_get": "完成新手教學後，依任務 HUD 或任務 NPC 往下一段教學推進。",
+      "details": [
+        "進階教學適合逐步介紹技能升級、精煉、補給券、強化券與初階副本。",
+        "若玩家不知道下一步，先檢查右側 HUD 目前任務進度。",
+        "角色成長請使用生命位階頁；這裡的教學不是舊轉職任務入口。"
+      ],
+      "keywords": ["advanced_tutorial", "進階", "技能升級", "精煉", "階段"]
+    },
+    {
+      "id": "quest/status_markers",
+      "category": "任務",
+      "title": "任務狀態與 NPC 符號",
+      "item": "yichederrpg:adventure_handbook",
+      "summary": "任務狀態統一為可接、進行中、可回報與已完成，NPC 頭上符號會依狀態顯示。",
+      "how_to_get": "所有任務系統共用此邏輯，不需要玩家額外取得。",
+      "details": [
+        "驚嘆號：該 NPC 有可接任務。",
+        "灰色問號：任務已接取但尚未完成。",
+        "黃色問號：任務已達成條件，可回報領獎。",
+        "同一個 NPC 不應重複顯示兩個驚嘆號。"
+      ],
+      "keywords": ["quest_status", "marker", "驚嘆號", "灰色問號", "黃色問號", "可接", "進行中", "可回報", "已完成"]
+    },
+    {
+      "id": "dungeon/special_events",
+      "category": "副本",
+      "title": "副本特殊事件",
+      "item": "yichederrpg:potential_cube_advanced",
+      "summary": "副本內可能出現核心、祭壇、寶藏、救援、伏擊、追獵與裂隙封印等事件。",
+      "how_to_get": "進入副本後由場地事件觸發；事件內容與等級、場地與副本類型相關。",
+      "details": [
+        "核心事件會使用醒目的核心方塊，避免玩家找不到目標。",
+        "裂隙核心受擊增援有上限，避免因誤觸導致無限爆怪。",
+        "事件獎勵會依玩家等級動態調整，後期不會只給固定少量經驗。"
+      ],
+      "keywords": ["special_event", "副本事件", "核心", "祭壇", "寶藏", "追獵者", "封印"]
+    },
+    {
+      "id": "progression/dynamic_rewards",
+      "category": "系統",
+      "title": "動態經驗與任務獎勵",
+      "item": "yichederrpg:spirit_gathering_pill",
+      "summary": "任務與副本事件經驗會跟隨玩家等級與內容難度調整，避免固定數值在中後期過低。",
+      "how_to_get": "完成任務、回報任務或完成副本特殊事件時自動套用。",
+      "details": [
+        "低等玩家仍會拿到足以推進教學的基礎經驗。",
+        "高等玩家會依內容類型取得較高經驗，但仍應靠主線、副本與裂隙作主要成長來源。",
+        "到達目前位階上限時，經驗先累積成突破需求及有限暫存；暫存滿後請先突破，避免繼續取得經驗卻無法累積。"
+      ],
+      "keywords": ["dynamic_exp", "experience", "經驗", "動態獎勵", "任務獎勵", "副本獎勵"]
+    }
+  ]
+}

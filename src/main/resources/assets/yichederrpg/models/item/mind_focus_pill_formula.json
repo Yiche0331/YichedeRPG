@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/mind_focus_pill_formula"
+  }
+}

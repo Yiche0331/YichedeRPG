@@ -1,0 +1,50 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.yichederrpg.warship_weapon.idle": {
+      "loop": true,
+      "animation_length": 4,
+      "bones": {
+        "energy_ring": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "4.0": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.yichederrpg.warship_weapon.fire": {
+      "loop": false,
+      "animation_length": 0.45,
+      "bones": {
+        "recoil": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.08": [
+              0,
+              0,
+              -5
+            ],
+            "0.45": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

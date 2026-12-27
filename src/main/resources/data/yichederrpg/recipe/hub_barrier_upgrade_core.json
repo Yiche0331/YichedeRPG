@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SDS",
+    "HRC",
+    "SDS"
+  ],
+  "key": {
+    "S": { "item": "yichederrpg:spirit_tide_shard" },
+    "D": { "item": "yichederrpg:barrier_dew" },
+    "H": { "item": "yichederrpg:high_spirit_stone" },
+    "R": { "item": "yichederrpg:rift_core_fragment" },
+    "C": { "item": "yichederrpg:space_stone" }
+  },
+  "result": {
+    "id": "yichederrpg:hub_barrier_upgrade_core",
+    "count": 1
+  }
+}

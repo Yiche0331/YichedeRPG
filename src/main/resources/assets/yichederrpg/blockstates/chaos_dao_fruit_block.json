@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "mature=false": { "model": "yichederrpg:block/chaos_dao_fruit" },
+    "mature=true": { "model": "yichederrpg:block/chaos_dao_fruit_mature" }
+  }
+}

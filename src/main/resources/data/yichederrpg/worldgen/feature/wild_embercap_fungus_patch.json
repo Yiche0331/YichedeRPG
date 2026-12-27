@@ -1,0 +1,9 @@
+{
+  "type": "yichederrpg:wild_herb_patch",
+  "to_place": {
+    "id": "yichederrpg:embercap_fungus",
+    "properties": {
+      "age": "7"
+    }
+  }
+}

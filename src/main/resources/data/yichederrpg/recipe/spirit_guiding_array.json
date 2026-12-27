@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "GRG",
+    "SSS"
+  ],
+  "key": {
+    "P": { "item": "yichederrpg:spirit_stone_powder" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:gold_nugget" },
+    "R": { "item": "minecraft:redstone" },
+    "S": { "item": "minecraft:smooth_stone_slab" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_guiding_array",
+    "count": 4
+  }
+}

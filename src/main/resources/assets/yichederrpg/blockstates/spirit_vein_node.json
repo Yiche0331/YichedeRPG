@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "tier=0": { "model": "yichederrpg:block/spirit_vein_node_low" },
+    "tier=1": { "model": "yichederrpg:block/spirit_vein_node_mid" },
+    "tier=2": { "model": "yichederrpg:block/spirit_vein_node_high" },
+    "tier=3": { "model": "yichederrpg:block/spirit_vein_node_peak" },
+    "tier=4": { "model": "yichederrpg:block/spirit_vein_node_heavenly" }
+  }
+}

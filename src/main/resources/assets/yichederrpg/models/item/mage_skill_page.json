@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/remaining_surface/mage_skill_page"
+  }
+}

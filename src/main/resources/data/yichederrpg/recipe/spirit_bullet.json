@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    "CPC",
+    " N "
+  ],
+  "key": {
+    "C": {
+      "item": "yichederrpg:copper_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "P": {
+      "item": "yichederrpg:spirit_stone_powder"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_bullet",
+    "count": 4
+  }
+}

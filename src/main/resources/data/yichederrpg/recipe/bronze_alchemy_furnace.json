@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "IFI",
+    "CCC"
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "F": { "item": "yichederrpg:rough_alchemy_furnace" }
+  },
+  "result": {
+    "id": "yichederrpg:bronze_alchemy_furnace",
+    "count": 1
+  }
+}

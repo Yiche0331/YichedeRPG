@@ -1,0 +1,978 @@
+{
+  "credit": "YichedeRPG light charms / 1.1.163 / soul_torch",
+  "textures": {
+    "surface": "yichederrpg:item/light_charm_surface/stable_soul_torch_charm",
+    "particle": "#surface"
+  },
+  "elements": [
+    {
+      "name": "obsidian_handle",
+      "from": [
+        7.325,
+        1.4500000000000002,
+        7.05
+      ],
+      "to": [
+        8.675,
+        7.95,
+        8.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "pommel",
+      "from": [
+        6.95,
+        1.1,
+        6.75
+      ],
+      "to": [
+        9.05,
+        1.9,
+        9.25
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "fork",
+      "from": [
+        5.2749999999999995,
+        7.7742254049578445,
+        7.05
+      ],
+      "to": [
+        5.925,
+        10.825774595042157,
+        8.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.6,
+          9.3,
+          8
+        ],
+        "axis": "z",
+        "angle": 172.40535663140858,
+        "rescale": false
+      }
+    },
+    {
+      "name": "fork",
+      "from": [
+        6.375,
+        5.61101769397666,
+        7.05
+      ],
+      "to": [
+        7.025,
+        8.58898230602334,
+        8.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.7,
+          7.1,
+          8
+        ],
+        "axis": "z",
+        "angle": -118.30075576600639,
+        "rescale": false
+      }
+    },
+    {
+      "name": "fork",
+      "from": [
+        8.975000000000001,
+        5.61101769397666,
+        7.05
+      ],
+      "to": [
+        9.625,
+        8.58898230602334,
+        8.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.3,
+          7.1,
+          8
+        ],
+        "axis": "z",
+        "angle": -61.69924423399363,
+        "rescale": false
+      }
+    },
+    {
+      "name": "fork",
+      "from": [
+        10.075,
+        7.7742254049578445,
+        7.05
+      ],
+      "to": [
+        10.724999999999998,
+        10.825774595042157,
+        8.95
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.399999999999999,
+          9.3,
+          8
+        ],
+        "axis": "z",
+        "angle": 7.59464336859145,
+        "rescale": false
+      }
+    },
+    {
+      "name": "soul_flame",
+      "from": [
+        6.8999999999999995,
+        8.55,
+        6.75
+      ],
+      "to": [
+        9.299999999999999,
+        12.05,
+        9.25
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            8.5,
+            15.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            8.5,
+            15.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            8.5,
+            15.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            8.5,
+            15.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            8.5,
+            15.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            8.5,
+            15.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.1,
+          10.3,
+          8
+        ],
+        "axis": "z",
+        "angle": 15,
+        "rescale": false
+      }
+    },
+    {
+      "name": "blue_tip",
+      "from": [
+        6.925,
+        11.8,
+        7.45
+      ],
+      "to": [
+        8.075,
+        13.8,
+        8.55
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            4.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          12.8,
+          8
+        ],
+        "axis": "z",
+        "angle": 25,
+        "rescale": false
+      }
+    },
+    {
+      "name": "wick",
+      "from": [
+        7.65,
+        7.1,
+        7.5
+      ],
+      "to": [
+        8.35,
+        9.1,
+        8.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            0.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            0.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            0.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            0.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            0.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            0.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "crossguard",
+      "from": [
+        5,
+        5.6000000000000005,
+        6.7
+      ],
+      "to": [
+        11,
+        6.2,
+        9.3
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            4.5,
+            11.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            4.5,
+            11.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            4.5,
+            11.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            4.5,
+            11.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            4.5,
+            11.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            4.5,
+            11.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "capacitor",
+      "from": [
+        6.8,
+        1.8,
+        9
+      ],
+      "to": [
+        9.2,
+        5.2,
+        10.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            0.5,
+            7.5,
+            3.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "seal",
+      "from": [
+        7.1,
+        2.9,
+        6.625
+      ],
+      "to": [
+        8.9,
+        4.7,
+        6.975
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            4.5,
+            15.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            4.5,
+            15.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            4.5,
+            15.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            4.5,
+            15.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            4.5,
+            15.5,
+            7.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            4.5,
+            15.5,
+            7.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        -25,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AGA",
+    "RTR",
+    "SPS"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "T": { "item": "yichederrpg:spirit_forging_anvil" },
+    "S": { "item": "minecraft:polished_deepslate" },
+    "P": { "item": "yichederrpg:spirit_stone_powder" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_talisman_altar",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["CPC", "GSG", "IRI"],
+  "key": {
+    "C": { "item": "yichederrpg:copper_plate" },
+    "P": { "item": "yichederrpg:psynergy_copper_plate" },
+    "G": { "item": "minecraft:glass" },
+    "S": { "item": "yichederrpg:spirit_stone_grinding_table" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": { "id": "yichederrpg:spirit_ore_washer", "count": 1 }
+}

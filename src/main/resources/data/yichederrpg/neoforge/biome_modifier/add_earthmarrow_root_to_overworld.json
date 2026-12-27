@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_earthmarrow_root",
+  "features": "yichederrpg:wild_earthmarrow_root_patch",
+  "step": "vegetal_decoration"
+}

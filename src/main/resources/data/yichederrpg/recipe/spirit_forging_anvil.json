@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "GAG",
+    "ONO"
+  ],
+  "key": {
+    "P": { "item": "yichederrpg:high_purity_spirit_stone_powder" },
+    "S": { "item": "yichederrpg:peak_spirit_stone" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "A": { "item": "minecraft:anvil" },
+    "O": { "item": "minecraft:obsidian" },
+    "N": { "item": "minecraft:netherite_scrap" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_forging_anvil",
+    "count": 1
+  }
+}

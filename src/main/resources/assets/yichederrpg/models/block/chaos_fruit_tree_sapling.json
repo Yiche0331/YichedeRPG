@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "yichederrpg:block/chaos_fruit_tree_sapling"
+  }
+}

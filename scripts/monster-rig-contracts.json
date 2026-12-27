@@ -1,0 +1,1370 @@
+{
+  "ancient_cave_lord": {
+    "description": {
+      "identifier": "geometry.yichederrpg.ancient_cave_lord",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 7,
+      "visible_bounds_height": 7,
+      "visible_bounds_offset": [
+        0,
+        2.1,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "robe",
+        "parent": "body",
+        "pivot": [
+          0,
+          13,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          31,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -7,
+          24,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          6
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          7,
+          24,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -6
+        ]
+      },
+      {
+        "name": "sword_halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          24,
+          7
+        ]
+      },
+      {
+        "name": "flying_swords",
+        "parent": "body",
+        "pivot": [
+          0,
+          24,
+          8
+        ]
+      }
+    ]
+  },
+  "five_domain_guardian": {
+    "description": {
+      "identifier": "geometry.yichederrpg.five_domain_guardian",
+      "texture_width": 64,
+      "texture_height": 64,
+      "visible_bounds_width": 5,
+      "visible_bounds_height": 5,
+      "visible_bounds_offset": [
+        0,
+        1.8,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          34,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -9,
+          23,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          5
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          9,
+          23,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -5
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -4,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          4,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          32,
+          5
+        ]
+      }
+    ]
+  },
+  "five_domain_guardian_desert": {
+    "description": {
+      "identifier": "geometry.yichederrpg.five_domain_guardian_desert",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 7,
+      "visible_bounds_height": 5,
+      "visible_bounds_offset": [
+        0,
+        1.6,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          17,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          29,
+          -1
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -12,
+          19,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          12,
+          19,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -10
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -6,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          6,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          18,
+          6
+        ]
+      }
+    ]
+  },
+  "five_domain_guardian_end": {
+    "description": {
+      "identifier": "geometry.yichederrpg.five_domain_guardian_end",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 8,
+      "visible_bounds_height": 7,
+      "visible_bounds_offset": [
+        0,
+        2.2,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          19,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          31,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -7,
+          23,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          7,
+          23,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -12
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -3,
+          10,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          3,
+          10,
+          0
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          23,
+          5
+        ]
+      }
+    ]
+  },
+  "five_domain_guardian_frost": {
+    "description": {
+      "identifier": "geometry.yichederrpg.five_domain_guardian_frost",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 7,
+      "visible_bounds_height": 6,
+      "visible_bounds_offset": [
+        0,
+        2,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          19,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          29,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -7,
+          22,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          7,
+          22,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -12
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -3,
+          9,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          3,
+          9,
+          0
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          22,
+          5
+        ]
+      }
+    ]
+  },
+  "five_domain_guardian_nether": {
+    "description": {
+      "identifier": "geometry.yichederrpg.five_domain_guardian_nether",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 7,
+      "visible_bounds_height": 6,
+      "visible_bounds_offset": [
+        0,
+        2,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          34,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -12,
+          24,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          8
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          12,
+          24,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -8
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -5,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          5,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          23,
+          6
+        ]
+      }
+    ]
+  },
+  "five_domain_guardian_plains": {
+    "description": {
+      "identifier": "geometry.yichederrpg.five_domain_guardian_plains",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 6,
+      "visible_bounds_height": 6,
+      "visible_bounds_offset": [
+        0,
+        2,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          31,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -9,
+          23,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          8
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          9,
+          23,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -8
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -4,
+          7,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          4,
+          7,
+          0
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          25,
+          5
+        ]
+      }
+    ]
+  },
+  "hub_raid_boss": {
+    "description": {
+      "identifier": "geometry.yichederrpg.hub_raid_boss",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 8,
+      "visible_bounds_height": 7,
+      "visible_bounds_offset": [
+        0,
+        2.2,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          21,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          34,
+          -1
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -13,
+          24,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          7
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          13,
+          24,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -4
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -5,
+          9,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          5,
+          9,
+          0
+        ]
+      },
+      {
+        "name": "rift_ring",
+        "parent": "body",
+        "pivot": [
+          0,
+          23,
+          7
+        ]
+      },
+      {
+        "name": "back_spikes",
+        "parent": "body",
+        "pivot": [
+          0,
+          21,
+          7
+        ]
+      }
+    ]
+  },
+  "mummy": {
+    "description": {
+      "identifier": "geometry.yichederrpg.mummy",
+      "texture_width": 64,
+      "texture_height": 64,
+      "visible_bounds_width": 2,
+      "visible_bounds_height": 3,
+      "visible_bounds_offset": [
+        0,
+        1.5,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "head",
+        "pivot": [
+          0,
+          24,
+          0
+        ]
+      },
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          24,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "pivot": [
+          -5,
+          22,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "name": "left_arm",
+        "pivot": [
+          5,
+          22,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -4
+        ]
+      },
+      {
+        "name": "right_leg",
+        "pivot": [
+          -2,
+          12,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "pivot": [
+          2,
+          12,
+          0
+        ]
+      },
+      {
+        "name": "loose_bandage",
+        "pivot": [
+          0,
+          18,
+          -2.35
+        ]
+      }
+    ]
+  },
+  "mummy_captain": {
+    "description": {
+      "identifier": "geometry.yichederrpg.mummy_captain",
+      "texture_width": 64,
+      "texture_height": 64,
+      "visible_bounds_width": 2,
+      "visible_bounds_height": 3,
+      "visible_bounds_offset": [
+        0,
+        1.55,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "head",
+        "pivot": [
+          0,
+          24,
+          0
+        ]
+      },
+      {
+        "name": "head_band",
+        "parent": "head",
+        "pivot": [
+          0,
+          29,
+          0
+        ]
+      },
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          24,
+          0
+        ]
+      },
+      {
+        "name": "chest_plate",
+        "parent": "body",
+        "pivot": [
+          0,
+          18,
+          -2.65
+        ]
+      },
+      {
+        "name": "right_arm",
+        "pivot": [
+          -5.5,
+          22,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "name": "left_arm",
+        "pivot": [
+          5.5,
+          22,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -4
+        ]
+      },
+      {
+        "name": "right_shoulder",
+        "parent": "right_arm",
+        "pivot": [
+          -6,
+          22,
+          0
+        ]
+      },
+      {
+        "name": "left_shoulder",
+        "parent": "left_arm",
+        "pivot": [
+          6,
+          22,
+          0
+        ]
+      },
+      {
+        "name": "right_leg",
+        "pivot": [
+          -2.25,
+          12,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "pivot": [
+          2.25,
+          12,
+          0
+        ]
+      },
+      {
+        "name": "loose_bandage",
+        "pivot": [
+          0,
+          18,
+          -2.8
+        ]
+      }
+    ]
+  },
+  "nest_elite_brute": {
+    "description": {
+      "identifier": "geometry.yichederrpg.nest_elite_brute",
+      "texture_width": 32,
+      "texture_height": 32,
+      "visible_bounds_width": 4.5,
+      "visible_bounds_height": 5.5,
+      "visible_bounds_offset": [
+        0,
+        1.55,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          13,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          24,
+          0
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          6,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -6,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "weapon",
+        "parent": "right_arm",
+        "pivot": [
+          -8,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          3,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -3,
+          8,
+          0
+        ]
+      }
+    ]
+  },
+  "nest_elite_frost_golem": {
+    "description": {
+      "identifier": "geometry.yichederrpg.nest_elite_frost_golem",
+      "texture_width": 32,
+      "texture_height": 32,
+      "visible_bounds_width": 5,
+      "visible_bounds_height": 5.8,
+      "visible_bounds_offset": [
+        0,
+        1.6,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          13,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          24,
+          0
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          7,
+          19,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -7,
+          19,
+          0
+        ]
+      },
+      {
+        "name": "back_crystals",
+        "parent": "body",
+        "pivot": [
+          0,
+          18,
+          3
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          3,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -3,
+          8,
+          0
+        ]
+      }
+    ]
+  },
+  "nest_elite_storm_hunter": {
+    "description": {
+      "identifier": "geometry.yichederrpg.nest_elite_storm_hunter",
+      "texture_width": 32,
+      "texture_height": 32,
+      "visible_bounds_width": 4.8,
+      "visible_bounds_height": 5.5,
+      "visible_bounds_offset": [
+        0,
+        1.55,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          14,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          24,
+          0
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          5,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -5,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "bow",
+        "parent": "left_arm",
+        "pivot": [
+          7,
+          14,
+          0
+        ]
+      },
+      {
+        "name": "quiver",
+        "parent": "body",
+        "pivot": [
+          -4,
+          17,
+          2
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          2,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -2,
+          8,
+          0
+        ]
+      }
+    ]
+  },
+  "nest_elite_void_caster": {
+    "description": {
+      "identifier": "geometry.yichederrpg.nest_elite_void_caster",
+      "texture_width": 32,
+      "texture_height": 32,
+      "visible_bounds_width": 5,
+      "visible_bounds_height": 5.8,
+      "visible_bounds_offset": [
+        0,
+        1.7,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          14,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          25,
+          0
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          5,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -5,
+          20,
+          0
+        ]
+      },
+      {
+        "name": "weapon",
+        "parent": "right_arm",
+        "pivot": [
+          -7,
+          10,
+          0
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          25,
+          0
+        ]
+      },
+      {
+        "name": "left_leg",
+        "parent": "body",
+        "pivot": [
+          2,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "right_leg",
+        "parent": "body",
+        "pivot": [
+          -2,
+          8,
+          0
+        ]
+      }
+    ]
+  },
+  "world_boss_avatar": {
+    "description": {
+      "identifier": "geometry.yichederrpg.world_boss_avatar",
+      "texture_width": 16,
+      "texture_height": 16,
+      "visible_bounds_width": 9,
+      "visible_bounds_height": 9,
+      "visible_bounds_offset": [
+        0,
+        2.6,
+        0
+      ]
+    },
+    "bones": [
+      {
+        "name": "body",
+        "pivot": [
+          0,
+          21,
+          0
+        ]
+      },
+      {
+        "name": "mantle",
+        "parent": "body",
+        "pivot": [
+          0,
+          14,
+          0
+        ]
+      },
+      {
+        "name": "head",
+        "parent": "body",
+        "pivot": [
+          0,
+          33,
+          0
+        ]
+      },
+      {
+        "name": "crown",
+        "parent": "head",
+        "pivot": [
+          0,
+          42,
+          0
+        ]
+      },
+      {
+        "name": "right_arm",
+        "parent": "body",
+        "pivot": [
+          -8,
+          25,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          8
+        ]
+      },
+      {
+        "name": "left_arm",
+        "parent": "body",
+        "pivot": [
+          8,
+          25,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -8
+        ]
+      },
+      {
+        "name": "upper_right_arm",
+        "parent": "body",
+        "pivot": [
+          -7,
+          24,
+          2
+        ],
+        "rotation": [
+          -12,
+          22,
+          34
+        ]
+      },
+      {
+        "name": "upper_left_arm",
+        "parent": "body",
+        "pivot": [
+          7,
+          24,
+          2
+        ],
+        "rotation": [
+          -12,
+          -22,
+          -34
+        ]
+      },
+      {
+        "name": "halo",
+        "parent": "body",
+        "pivot": [
+          0,
+          29,
+          7
+        ]
+      },
+      {
+        "name": "sword_wheel",
+        "parent": "body",
+        "pivot": [
+          0,
+          29,
+          10
+        ]
+      }
+    ]
+  }
+}

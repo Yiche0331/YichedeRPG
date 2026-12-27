@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "entries": [{
+      "type": "minecraft:item",
+      "name": "yichederrpg:spirit_fluid_pump"
+    }],
+    "conditions": [{
+      "condition": "minecraft:survives_explosion"
+    }]
+  }],
+  "random_sequence": "yichederrpg:blocks/spirit_fluid_pump"
+}

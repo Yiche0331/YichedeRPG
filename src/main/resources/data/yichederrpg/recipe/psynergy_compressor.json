@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SAS",
+    "IFI",
+    "RMR"
+  ],
+  "key": {
+    "S": { "item": "minecraft:smooth_stone" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "F": { "item": "minecraft:blast_furnace" },
+    "R": { "item": "minecraft:redstone" },
+    "M": { "item": "yichederrpg:mid_spirit_stone" }
+  },
+  "result": {
+    "id": "yichederrpg:psynergy_compressor",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "GSG",
+    " R "
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "yichederrpg:spirit_guiding_array" },
+    "S": { "item": "yichederrpg:mid_spirit_stone" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_guiding_relay",
+    "count": 1
+  }
+}

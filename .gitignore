@@ -1,0 +1,53 @@
+# Gradle and compiled output
+.gradle/
+build/
+bin/
+out/
+logs/
+node_modules/
+
+# Minecraft development runtime data
+run/
+runs/
+
+# Local IDE and Codex state
+.idea/
+.vscode/
+.codex/
+.agents/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+local.properties
+.cursor/
+.codex-remote-attachments/
+
+# Extracted reference assets and temporary work files
+/assets/
+/data/
+/META-INF/
+/tools/
+/art/archive/
+/src/generated/resources/.cache/
+/tmp_extract/
+/tmp_extract_modlangs/
+/tmp_*.py
+/tmp_*.ps1
+/tmp_*.js
+/version.json
+/FAILURE
+
+# Local build diagnostics
+/*.log
+/*.log.gz
+/compile*.txt
+
+# Common editor and interpreter artifacts
+*.pyc
+*~
+.DS_Store
+Thumbs.db

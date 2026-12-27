@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "yichederrpg:block/xumi_chest_ii"
+      }
+    }
+  ]
+}

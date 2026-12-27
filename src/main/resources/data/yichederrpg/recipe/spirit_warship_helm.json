@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["CRC","ISI","III"],"key":{"C":{"item":"minecraft:copper_ingot"},"R":{"item":"minecraft:redstone"},"I":{"item":"minecraft:iron_ingot"},"S":{"item":"yichederrpg:low_spirit_stone"}},"result":{"id":"yichederrpg:spirit_warship_helm","count":1}}

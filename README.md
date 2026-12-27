@@ -1,0 +1,42 @@
+# YichedeRPG
+
+**Minecraft Java 26.4.1 · NeoForge · Java 25 · 繁體中文**
+
+探索秘境、選擇技能，或和隊友造一艘可以邊飛邊改裝的靈能戰艦。YichedeRPG
+把生命位階、靈能工坊與科技武器放進同一個 Minecraft RPG 模組。
+
+YichedeRPG is a single-JAR NeoForge RPG mod with skill progression, cooperative
+dungeons, spirit-powered machinery, firearms and player-built flying warships.
+The code is MIT-licensed. Original artwork and media are reserved separately.
+
+## 遊玩與安裝
+
+目前開發版 **1.1.191**，僅維護 Minecraft **26.4.1**。此版本為跨版移植，
+尚待遊戲內及多人驗收。建議用新測試世界；舊世界先完整備份，勿直接覆蓋唯一存檔。
+
+1. 安裝對應的 [NeoForge](https://neoforged.net/)（建置版本 `26.4.1.7-beta`）。
+2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.191.jar`。
+3. [JEI](https://github.com/mezz/JustEnoughItems) 是選用的用戶端整合。沒有另外的 Rust、動態函式庫或子模組需要安裝。
+
+## 從原始碼建置
+
+使用 JDK 25，讓 `java` 可從 PATH 執行或設定 `JAVA_HOME`。完整檢查另需 Node.js（本機使用 24）與 PowerShell（非 Windows 請安裝 `pwsh`）。第一次執行需要網路下載工具與遊戲依賴。
+
+```powershell
+.\gradlew.bat check checkUpgradeGuardsStrict jar
+```
+
+macOS / Linux：
+
+```sh
+./gradlew check checkUpgradeGuardsStrict jar
+```
+
+僅建置成品可使用 `jar` 任務。產物位於 `build/libs/`。檢查使用獨立 JVM、
+原版資料編解碼器與資源驗證，不會開啟 Minecraft 視窗。這些測試不能替代多人實測。
+
+## 參與維護
+
+- [模組架構](docs/architecture.md) · [變更紀錄](CHANGELOG.md) · [貢獻與回報](CONTRIBUTING.md)
+- 程式碼採 [MIT](LICENSE)，模型、貼圖、音效等另見 [素材權利說明](ASSETS.md)。第三方依賴依各自授權。
+- 本專案為非官方模組，與 Mojang 或 Microsoft 無隸屬關係。

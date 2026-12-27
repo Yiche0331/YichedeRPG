@@ -1,0 +1,642 @@
+{
+  "credit": "YichedeRPG paper talismans / 1.1.165",
+  "textures": {
+    "surface": "yichederrpg:item/talisman_surface/blank_skill_talisman_high",
+    "particle": "#surface"
+  },
+  "elements": [
+    {
+      "name": "paper_body",
+      "from": [
+        5.45,
+        1.8999999999999995,
+        7.96
+      ],
+      "to": [
+        10.55,
+        13.7,
+        8.04
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "paper_cut_edge",
+      "from": [
+        5.45,
+        13.7,
+        7.96
+      ],
+      "to": [
+        10.05,
+        14,
+        8.04
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "paper_lower_edge",
+      "from": [
+        5.75,
+        1.6,
+        7.96
+      ],
+      "to": [
+        10.55,
+        1.9,
+        8.04
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            12.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_tier_mark",
+      "from": [
+        6.61,
+        12.6,
+        7.942
+      ],
+      "to": [
+        6.79,
+        12.799999999999999,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_tier_mark",
+      "from": [
+        7.260000000000001,
+        12.6,
+        7.942
+      ],
+      "to": [
+        7.44,
+        12.799999999999999,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_tier_mark",
+      "from": [
+        7.91,
+        12.6,
+        7.942
+      ],
+      "to": [
+        8.09,
+        12.799999999999999,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_tier_mark",
+      "from": [
+        8.56,
+        12.6,
+        7.942
+      ],
+      "to": [
+        8.74,
+        12.799999999999999,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_tier_mark",
+      "from": [
+        9.21,
+        12.6,
+        7.942
+      ],
+      "to": [
+        9.39,
+        12.799999999999999,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        8,
+        -18,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "yichederrpg:item/refine_stone_advanced"
+                 },
+    "parent":  "minecraft:item/generated"
+}

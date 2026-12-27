@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "moisture=0": { "model": "yichederrpg:block/spirit_farmland" },
+    "moisture=1": { "model": "yichederrpg:block/spirit_farmland" },
+    "moisture=2": { "model": "yichederrpg:block/spirit_farmland" },
+    "moisture=3": { "model": "yichederrpg:block/spirit_farmland" },
+    "moisture=4": { "model": "yichederrpg:block/spirit_farmland" },
+    "moisture=5": { "model": "yichederrpg:block/spirit_farmland" },
+    "moisture=6": { "model": "yichederrpg:block/spirit_farmland" },
+    "moisture=7": { "model": "yichederrpg:block/spirit_farmland" }
+  }
+}

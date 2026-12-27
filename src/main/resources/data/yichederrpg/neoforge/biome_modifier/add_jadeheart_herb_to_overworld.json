@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_jadeheart_herb",
+  "features": "yichederrpg:wild_jadeheart_herb_patch",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "yichederrpg:block/dormant_chaos_fruit_tree_core",
+  "textures": {
+    "particle": "yichederrpg:block/awakened_chaos_fruit_tree_core",
+    "core": "yichederrpg:block/awakened_chaos_fruit_tree_core"
+  }
+}

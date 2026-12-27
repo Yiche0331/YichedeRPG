@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "BGB",
+    " P "
+  ],
+  "key": {
+    "S": { "item": "minecraft:string" },
+    "B": { "item": "minecraft:bamboo" },
+    "G": { "item": "minecraft:pumpkin" },
+    "P": { "item": "yichederrpg:spirit_stone_powder" }
+  },
+  "result": {
+    "id": "yichederrpg:low_chaos_gourd",
+    "count": 1
+  }
+}

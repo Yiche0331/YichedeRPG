@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "yichederrpg:spirit_pistol",
+    "yichederrpg:spirit_rifle",
+    "yichederrpg:spirit_revolver",
+    "yichederrpg:spirit_shotgun",
+    "yichederrpg:spirit_smg",
+    "yichederrpg:spirit_sniper",
+    "yichederrpg:spirit_grenade_launcher",
+    "yichederrpg:spirit_machine_gun"
+  ]
+}

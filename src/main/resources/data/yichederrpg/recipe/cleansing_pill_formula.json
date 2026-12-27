@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "yichederrpg:ink_bottle" },
+    { "item": "yichederrpg:herb_essence" },
+    { "item": "yichederrpg:frostlotus_flower" }
+  ],
+  "result": {
+    "id": "yichederrpg:cleansing_pill_formula",
+    "count": 1
+  }
+}

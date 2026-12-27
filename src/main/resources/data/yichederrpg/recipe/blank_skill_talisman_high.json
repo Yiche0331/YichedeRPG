@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IQI",
+    "SPS",
+    "IHI"
+  ],
+  "key": {
+    "Q": { "item": "yichederrpg:high_purity_spirit_stone_powder" },
+    "S": { "item": "yichederrpg:stabilizing_powder" },
+    "P": { "item": "minecraft:paper" },
+    "H": { "item": "yichederrpg:high_spirit_stone" },
+    "I": { "item": "yichederrpg:cinnabar_ink" }
+  },
+  "result": {
+    "id": "yichederrpg:blank_skill_talisman_high",
+    "count": 1
+  }
+}

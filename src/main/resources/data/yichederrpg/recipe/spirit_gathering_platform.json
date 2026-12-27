@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AGA",
+    "CRC",
+    "SSS"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:glass" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "S": { "item": "minecraft:stone_bricks" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_gathering_platform",
+    "count": 1
+  }
+}

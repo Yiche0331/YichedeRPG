@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/meridian_guard_pill_formula"
+  }
+}

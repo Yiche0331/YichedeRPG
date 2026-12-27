@@ -1,0 +1,7 @@
+{
+  "parent": "yichederrpg:block/template_alchemy_furnace_damage3",
+  "textures": {
+    "all": "yichederrpg:block/rough_alchemy_furnace_reworked",
+    "particle": "yichederrpg:block/rough_alchemy_furnace_reworked"
+  }
+}

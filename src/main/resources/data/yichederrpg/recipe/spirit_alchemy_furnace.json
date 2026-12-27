@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ASA",
+    "EFE",
+    "ASA"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "S": { "item": "yichederrpg:spirit_essence" },
+    "E": { "item": "minecraft:emerald" },
+    "F": { "item": "yichederrpg:black_iron_alchemy_furnace" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_alchemy_furnace",
+    "count": 1
+  }
+}

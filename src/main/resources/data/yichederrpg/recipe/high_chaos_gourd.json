@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "GHG",
+    " P "
+  ],
+  "key": {
+    "M": { "item": "yichederrpg:mutated_herb_essence" },
+    "G": { "item": "yichederrpg:high_spirit_stone" },
+    "H": { "item": "yichederrpg:mid_chaos_gourd" },
+    "P": { "item": "yichederrpg:high_purity_spirit_stone_powder" }
+  },
+  "result": {
+    "id": "yichederrpg:high_chaos_gourd",
+    "count": 1
+  }
+}

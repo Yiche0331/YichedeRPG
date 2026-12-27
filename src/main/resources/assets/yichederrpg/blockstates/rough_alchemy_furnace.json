@@ -1,0 +1,8 @@
+{
+  "multipart": [
+    { "apply": { "model": "yichederrpg:block/rough_alchemy_furnace" } },
+    { "when": { "damage": "1" }, "apply": { "model": "yichederrpg:block/alchemy_furnace_crack1" } },
+    { "when": { "damage": "2" }, "apply": { "model": "yichederrpg:block/alchemy_furnace_crack2" } },
+    { "when": { "damage": "3" }, "apply": { "model": "yichederrpg:block/alchemy_furnace_crack3" } }
+  ]
+}

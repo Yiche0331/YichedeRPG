@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_bloodbud_herb",
+  "features": "yichederrpg:wild_bloodbud_herb_patch",
+  "step": "vegetal_decoration"
+}

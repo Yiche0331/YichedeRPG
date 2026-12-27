@@ -1,0 +1,203 @@
+{
+  "version": "1.1.163",
+  "batch": "2.1",
+  "familyPolicy": "Only the base charm and stable upgrade of the same light source share a scaffold. Different light sources have independently authored full constructions.",
+  "items": [
+    {
+      "id": "lantern_charm",
+      "family": "lantern",
+      "stable": false,
+      "concept": "銅框提燈：四柱包住暖光燈室，挑簷頂蓋與提環",
+      "cubes": 11
+    },
+    {
+      "id": "stable_lantern_charm",
+      "family": "lantern",
+      "stable": true,
+      "concept": "銅框提燈：四柱包住暖光燈室，挑簷頂蓋與提環",
+      "cubes": 15
+    },
+    {
+      "id": "soul_lantern_charm",
+      "family": "soul_lantern",
+      "stable": false,
+      "concept": "靈魂囚燈：修長尖拱、青焰囊與三叉底座",
+      "cubes": 19
+    },
+    {
+      "id": "stable_soul_lantern_charm",
+      "family": "soul_lantern",
+      "stable": true,
+      "concept": "靈魂囚燈：修長尖拱、青焰囊與三叉底座",
+      "cubes": 24
+    },
+    {
+      "id": "torch_charm",
+      "family": "torch",
+      "stable": false,
+      "concept": "木柄火把：纏繩柄與偏斜立體火舌",
+      "cubes": 16
+    },
+    {
+      "id": "stable_torch_charm",
+      "family": "torch",
+      "stable": true,
+      "concept": "木柄火把：纏繩柄與偏斜立體火舌",
+      "cubes": 21
+    },
+    {
+      "id": "soul_torch_charm",
+      "family": "soul_torch",
+      "stable": false,
+      "concept": "靈魂火炬：黑曜雙叉托住偏心青焰，無木柄纏繩",
+      "cubes": 9
+    },
+    {
+      "id": "stable_soul_torch_charm",
+      "family": "soul_torch",
+      "stable": true,
+      "concept": "靈魂火炬：黑曜雙叉托住偏心青焰，無木柄纏繩",
+      "cubes": 12
+    },
+    {
+      "id": "redstone_torch_charm",
+      "family": "redstone_torch",
+      "stable": false,
+      "concept": "紅石訊標：音叉電極包住紅晶，偏置線圈握柄",
+      "cubes": 10
+    },
+    {
+      "id": "stable_redstone_torch_charm",
+      "family": "redstone_torch",
+      "stable": true,
+      "concept": "紅石訊標：音叉電極包住紅晶，偏置線圈握柄",
+      "cubes": 14
+    },
+    {
+      "id": "glowstone_charm",
+      "family": "glowstone",
+      "stable": false,
+      "concept": "螢石原礦簇：不規則晶面與半包覆岩座，細銅線固定",
+      "cubes": 15
+    },
+    {
+      "id": "stable_glowstone_charm",
+      "family": "glowstone",
+      "stable": true,
+      "concept": "螢石原礦簇：不規則晶面與半包覆岩座，細銅線固定",
+      "cubes": 19
+    },
+    {
+      "id": "sea_lantern_charm",
+      "family": "sea_lantern",
+      "stable": false,
+      "concept": "海晶立方：斜角框架與白色燈芯，潮汐雙鰭底托",
+      "cubes": 11
+    },
+    {
+      "id": "stable_sea_lantern_charm",
+      "family": "sea_lantern",
+      "stable": true,
+      "concept": "海晶立方：斜角框架與白色燈芯，潮汐雙鰭底托",
+      "cubes": 16
+    },
+    {
+      "id": "ochre_froglight_charm",
+      "family": "ochre_froglight",
+      "stable": false,
+      "concept": "赭黃蛙明燈：短圓琥珀種莢，弧形肋骨與雙耳提扣",
+      "cubes": 15
+    },
+    {
+      "id": "stable_ochre_froglight_charm",
+      "family": "ochre_froglight",
+      "stable": true,
+      "concept": "赭黃蛙明燈：短圓琥珀種莢，弧形肋骨與雙耳提扣",
+      "cubes": 18
+    },
+    {
+      "id": "verdant_froglight_charm",
+      "family": "verdant_froglight",
+      "stable": false,
+      "concept": "翠綠蛙明燈：蓮座承露珠，寬葉向兩側展開",
+      "cubes": 11
+    },
+    {
+      "id": "stable_verdant_froglight_charm",
+      "family": "verdant_froglight",
+      "stable": true,
+      "concept": "翠綠蛙明燈：蓮座承露珠，寬葉向兩側展開",
+      "cubes": 17
+    },
+    {
+      "id": "pearlescent_froglight_charm",
+      "family": "pearlescent_froglight",
+      "stable": false,
+      "concept": "珠光蛙明燈：貝扇外殼張開，中央包覆乳白光珠",
+      "cubes": 14
+    },
+    {
+      "id": "stable_pearlescent_froglight_charm",
+      "family": "pearlescent_froglight",
+      "stable": true,
+      "concept": "珠光蛙明燈：貝扇外殼張開，中央包覆乳白光珠",
+      "cubes": 18
+    },
+    {
+      "id": "end_rod_charm",
+      "family": "end_rod",
+      "stable": false,
+      "concept": "終界燭：細長白燭、紫晶足座與懸臂固定架",
+      "cubes": 7
+    },
+    {
+      "id": "stable_end_rod_charm",
+      "family": "end_rod",
+      "stable": true,
+      "concept": "終界燭：細長白燭、紫晶足座與懸臂固定架",
+      "cubes": 12
+    },
+    {
+      "id": "jack_o_lantern_charm",
+      "family": "jack_o_lantern",
+      "stable": false,
+      "concept": "南瓜燈：隆起瓜瓣、雕刻鬼臉與捲曲瓜梗",
+      "cubes": 15
+    },
+    {
+      "id": "stable_jack_o_lantern_charm",
+      "family": "jack_o_lantern",
+      "stable": true,
+      "concept": "南瓜燈：隆起瓜瓣、雕刻鬼臉與捲曲瓜梗",
+      "cubes": 21
+    },
+    {
+      "id": "shroomlight_charm",
+      "family": "shroomlight",
+      "stable": false,
+      "concept": "蕈光體：偏心菌柄與層疊菌傘，傘下發光菌褶",
+      "cubes": 14
+    },
+    {
+      "id": "stable_shroomlight_charm",
+      "family": "shroomlight",
+      "stable": true,
+      "concept": "蕈光體：偏心菌柄與層疊菌傘，傘下發光菌褶",
+      "cubes": 18
+    },
+    {
+      "id": "shrinking_charm",
+      "family": "shrinking_charm",
+      "stable": false,
+      "concept": "縮小掛飾：外張四爪向中央聚焦，側置縮尺滑軌",
+      "cubes": 19
+    },
+    {
+      "id": "broken_light_charm",
+      "family": "broken_light_charm",
+      "stable": false,
+      "concept": "破損掛飾：斷裂燈框、熄滅碎晶與歪斜底板",
+      "cubes": 9
+    }
+  ]
+}

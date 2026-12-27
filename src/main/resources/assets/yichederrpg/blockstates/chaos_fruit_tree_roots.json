@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": { "model": "yichederrpg:block/chaos_fruit_tree_roots_horizontal", "x": 90, "y": 90 },
+    "axis=y": { "model": "yichederrpg:block/chaos_fruit_tree_roots" },
+    "axis=z": { "model": "yichederrpg:block/chaos_fruit_tree_roots_horizontal", "x": 90 }
+  }
+}

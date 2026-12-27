@@ -1,0 +1,24 @@
+{
+  "multipart": [
+    {
+      "when": { "wild": "true" },
+      "apply": { "model": "yichederrpg:block/chaos_fruit_tree_log" }
+    },
+    {
+      "when": { "grown": "true", "wild": "false" },
+      "apply": { "model": "yichederrpg:block/chaos_fruit_tree_heart" }
+    },
+    {
+      "when": { "grown": "false", "awakened": "true", "vital": "true", "wild": "false" },
+      "apply": { "model": "yichederrpg:block/awakened_chaos_fruit_tree_core" }
+    },
+    {
+      "when": { "grown": "false", "awakened": "true", "vital": "false", "wild": "false" },
+      "apply": { "model": "yichederrpg:block/dormant_chaos_fruit_tree_core" }
+    },
+    {
+      "when": { "grown": "false", "awakened": "false", "wild": "false" },
+      "apply": { "model": "yichederrpg:block/dormant_chaos_fruit_tree_core" }
+    }
+  ]
+}

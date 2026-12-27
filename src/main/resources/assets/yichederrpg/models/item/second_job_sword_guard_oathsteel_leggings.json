@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/armor_inventory/second_job_sword_guard_oathsteel_leggings"
+  }
+}

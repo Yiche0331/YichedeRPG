@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GSG",
+    "EPE",
+    "GSG"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "E": { "item": "minecraft:ender_pearl" },
+    "S": { "item": "yichederrpg:space_stone" },
+    "P": { "item": "yichederrpg:spirit_essence" }
+  },
+  "result": {
+    "id": "yichederrpg:alchemy_storage_ring",
+    "count": 1
+  }
+}

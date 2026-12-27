@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "level=0": { "model": "yichederrpg:block/spirit_pool_liquid_level0" },
+    "level=1": { "model": "yichederrpg:block/spirit_pool_liquid_level1" },
+    "level=2": { "model": "yichederrpg:block/spirit_pool_liquid_level2" },
+    "level=3": { "model": "yichederrpg:block/spirit_pool_liquid_level3" },
+    "level=4": { "model": "yichederrpg:block/spirit_pool_liquid_level4" },
+    "level=5": { "model": "yichederrpg:block/spirit_pool_liquid_level5" },
+    "level=6": { "model": "yichederrpg:block/spirit_pool_liquid_level6" },
+    "level=7": { "model": "yichederrpg:block/spirit_pool_liquid_level7" }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/armor_inventory/second_job_spirit_bullet_expert_arcbarrel_leggings"
+  }
+}

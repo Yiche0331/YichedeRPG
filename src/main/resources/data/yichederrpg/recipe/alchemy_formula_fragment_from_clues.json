@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "yichederrpg:ink_bottle" },
+    { "item": "yichederrpg:alchemy_formula_clue" },
+    { "item": "yichederrpg:alchemy_formula_clue" },
+    { "item": "yichederrpg:alchemy_formula_clue" },
+    { "item": "yichederrpg:alchemy_formula_clue" }
+  ],
+  "result": {
+    "id": "yichederrpg:alchemy_formula_fragment",
+    "count": 1
+  }
+}

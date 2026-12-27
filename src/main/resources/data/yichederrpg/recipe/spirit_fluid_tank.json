@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CGC", "GBG", "CPC"],
+  "key": {
+    "C": { "item": "yichederrpg:copper_plate" }, "G": { "item": "minecraft:glass" },
+    "B": { "item": "minecraft:bucket" }, "P": { "item": "yichederrpg:spirit_stone_powder" }
+  },
+  "result": { "id": "yichederrpg:spirit_fluid_tank", "count": 1 }
+}

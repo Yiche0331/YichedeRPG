@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "SBS",
+    " P "
+  ],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "S": { "item": "yichederrpg:spirit_essence" },
+    "B": { "item": "minecraft:book" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_vein_record_book",
+    "count": 1
+  }
+}

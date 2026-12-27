@@ -1,0 +1,107 @@
+{
+  "version": "1.1.165",
+  "batch": "2.2",
+  "revision": 2,
+  "familyPolicy": "Six talismans belong to the same paper-talisman series. Each tier has matching blank and imprinted paper, never a frame or scroll.",
+  "items": [
+    {
+      "id": "blank_skill_talisman_low",
+      "version": "1.1.165",
+      "family": "skill_talisman_low",
+      "active": false,
+      "tier": "low",
+      "block": false,
+      "modelPath": "item/blank_skill_talisman_low",
+      "concept": "下品黃符紙：細長單張、微翹紙頭、略不齊的裁邊",
+      "cubes": 4
+    },
+    {
+      "id": "skill_talisman_low",
+      "version": "1.1.165",
+      "family": "skill_talisman_low",
+      "active": true,
+      "tier": "low",
+      "block": false,
+      "modelPath": "item/skill_talisman_low",
+      "concept": "下品黃符紙：細長單張、微翹紙頭、略不齊的裁邊",
+      "cubes": 10
+    },
+    {
+      "id": "blank_skill_talisman_mid",
+      "version": "1.1.165",
+      "family": "skill_talisman_mid",
+      "active": false,
+      "tier": "mid",
+      "block": false,
+      "modelPath": "item/blank_skill_talisman_mid",
+      "concept": "中品素符紙：單張米白紙、整齊裁邊、微翹紙腳與三點朱砂品記",
+      "cubes": 6
+    },
+    {
+      "id": "skill_talisman_mid",
+      "version": "1.1.165",
+      "family": "skill_talisman_mid",
+      "active": true,
+      "tier": "mid",
+      "block": false,
+      "modelPath": "item/skill_talisman_mid",
+      "concept": "中品素符紙：單張米白紙、整齊裁邊、微翹紙腳與三點朱砂品記",
+      "cubes": 15
+    },
+    {
+      "id": "blank_skill_talisman_high",
+      "version": "1.1.165",
+      "family": "skill_talisman_high",
+      "active": false,
+      "tier": "high",
+      "block": false,
+      "modelPath": "item/blank_skill_talisman_high",
+      "concept": "上品精製符紙：淡金紙質、切角單張、五點朱砂品記與精細符膽",
+      "cubes": 8
+    },
+    {
+      "id": "skill_talisman_high",
+      "version": "1.1.165",
+      "family": "skill_talisman_high",
+      "active": true,
+      "tier": "high",
+      "block": false,
+      "modelPath": "item/skill_talisman_high",
+      "concept": "上品精製符紙：淡金紙質、切角單張、五點朱砂品記與精細符膽",
+      "cubes": 27
+    },
+    {
+      "id": "skill_rune",
+      "version": "1.1.164",
+      "family": "five_domain_rune",
+      "active": null,
+      "tier": null,
+      "block": false,
+      "modelPath": "item/skill_rune",
+      "concept": "五域技能符文：厚石碑、五色嵌晶與分岔導紋",
+      "cubes": 15
+    },
+    {
+      "id": "hub_barrier_repair_charm",
+      "version": "1.1.164",
+      "family": "barrier_repair",
+      "active": null,
+      "tier": null,
+      "block": false,
+      "modelPath": "item/hub_barrier_repair_charm",
+      "concept": "結界修復符：裂開的盾形雙玉片，由金線縫合",
+      "cubes": 14
+    },
+    {
+      "id": "spirit_talisman_altar",
+      "version": "1.1.164",
+      "family": "imprint_altar",
+      "active": null,
+      "tier": null,
+      "block": true,
+      "modelPath": "block/spirit_talisman_altar",
+      "concept": "靈石供能烙印檯：四角足、導能台、玉印座與立式刻印脊",
+      "cubes": 33
+    }
+  ]
+}

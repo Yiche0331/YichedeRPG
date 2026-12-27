@@ -1,0 +1,3829 @@
+{
+  "baselineVersion": "1.1.165",
+  "items": [
+    {
+      "id": "adventure_handbook",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/adventure_handbook.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/adventure_handbook.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "alchemy_formula_clue",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/alchemy_formula_clue.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/alchemy_formula_clue.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "alchemy_formula_fragment",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/alchemy_formula_fragment.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/alchemy_formula_fragment.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "ancient_cave_lord_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/ancient_cave_lord_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/ancient_cave_lord_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "animal_docking_anchor",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/animal_docking_anchor.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/animal_docking_anchor.json",
+        "src/main/resources/assets/yichederrpg/models/block/animal_docking_anchor.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "animal_feed",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/animal_feed.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/animal_feed.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "animal_transport_pass",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/animal_transport_pass.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/animal_transport_pass.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "assassin_skill_page",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/assassin_skill_page.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/assassin_skill_page.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "barrier_breaking_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/barrier_breaking_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/barrier_breaking_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "barrier_breaking_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/barrier_breaking_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/barrier_breaking_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "barrier_dew",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/barrier_dew.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/barrier_dew.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "black_iron_alchemy_furnace",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/black_iron_alchemy_furnace.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/black_iron_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/black_iron_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "blessing_scroll",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/blessing_scroll.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/blessing_scroll.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "bloodbud_herb",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/bloodbud_herb.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/bloodbud_herb.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "body_tempering_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/body_tempering_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/body_tempering_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "body_tempering_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/body_tempering_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/body_tempering_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "bright_eye_extract",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/bright_eye_extract.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/bright_eye_extract.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "broken_alchemy_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/broken_alchemy_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/broken_alchemy_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "broken_psynergy_teleport_array",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/broken_psynergy_teleport_array.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/broken_psynergy_teleport_array.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "bronze_alchemy_furnace",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/bronze_alchemy_furnace.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/bronze_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/bronze_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "chaos_alchemy_furnace",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/chaos_alchemy_furnace.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/chaos_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/chaos_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "chaos_dao_fruit",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/chaos_dao_fruit.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/chaos_dao_fruit.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "chaos_fruit_tree_leaves",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/chaos_fruit_tree_leaves.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/chaos_fruit_tree_leaves.json",
+        "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_leaves.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "chaos_fruit_tree_log",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/chaos_fruit_tree_log.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/chaos_fruit_tree_log.json",
+        "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_log.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "chaos_fruit_tree_roots",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/chaos_fruit_tree_roots.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/chaos_fruit_tree_roots.json",
+        "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_roots.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "chaos_fruit_tree_sapling",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/chaos_fruit_tree_sapling.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/chaos_fruit_tree_sapling.json",
+        "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_sapling.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "cinnabar_ink",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/cinnabar_ink.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/cinnabar_ink.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "cinnabar_powder",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/cinnabar_powder.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/cinnabar_powder.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "class_skill_page_pack",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/class_skill_page_pack.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/class_skill_page_pack.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "cleansing_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/cleansing_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/cleansing_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "cleansing_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/cleansing_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/cleansing_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "common_skill_page",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/common_skill_page.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/common_skill_page.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "copper_arrow",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/copper_arrow.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/copper_arrow.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "copper_plate",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/copper_plate.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/copper_plate.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "deepslate_spirit_stone_ore",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/deepslate_spirit_stone_ore.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/deepslate_spirit_stone_ore.json",
+        "src/main/resources/assets/yichederrpg/models/block/deepslate_spirit_stone_ore.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "desert_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/desert_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/desert_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "diamond_arrow",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/diamond_arrow.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/diamond_arrow.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "dungeon_reward_chest",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/dungeon_reward_chest.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/dungeon_reward_chest.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "earthmarrow_root",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/earthmarrow_root.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/earthmarrow_root.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "embercap_fungus",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/embercap_fungus.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/embercap_fungus.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "end_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/end_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/end_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "enhancement_ticket",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/enhancement_ticket.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/enhancement_ticket.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "explosive_spirit_bullet",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/explosive_spirit_bullet.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/explosive_spirit_bullet.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "failed_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/failed_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/failed_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "fire_ward_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/fire_ward_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/fire_ward_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "fire_ward_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/fire_ward_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/fire_ward_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "five_domain_altar",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/five_domain_altar.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/five_domain_altar.json",
+        "src/main/resources/assets/yichederrpg/models/block/five_domain_altar.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "five_domain_desert_guardian_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/five_domain_desert_guardian_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/five_domain_desert_guardian_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "five_domain_end_guardian_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/five_domain_end_guardian_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/five_domain_end_guardian_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "five_domain_frost_guardian_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/five_domain_frost_guardian_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/five_domain_frost_guardian_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "five_domain_guardian_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/five_domain_guardian_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/five_domain_guardian_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "five_domain_nether_guardian_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/five_domain_nether_guardian_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/five_domain_nether_guardian_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "five_domain_plains_guardian_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/five_domain_plains_guardian_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/five_domain_plains_guardian_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "flame_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/flame_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/flame_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "forget_scroll",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/forget_scroll.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/forget_scroll.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "frost_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/frost_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/frost_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "frostlotus_flower",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/frostlotus_flower.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/frostlotus_flower.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "gale_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/gale_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/gale_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "gale_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/gale_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/gale_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "gold_arrow",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/gold_arrow.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/gold_arrow.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "heavenly_alchemy_furnace",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/heavenly_alchemy_furnace.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/heavenly_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/heavenly_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "heavenly_spirit_stone",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/heavenly_spirit_stone.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/heavenly_spirit_stone.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "herb_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/herb_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/herb_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "high_purity_spirit_bullet",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/high_purity_spirit_bullet.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/high_purity_spirit_bullet.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "high_purity_spirit_stone_powder",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/high_purity_spirit_stone_powder.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/high_purity_spirit_stone_powder.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "high_spirit_stone",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/high_spirit_stone.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/high_spirit_stone.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "hub_barrier_anchor",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/hub_barrier_anchor.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/hub_barrier_anchor.json",
+        "src/main/resources/assets/yichederrpg/models/block/hub_barrier_anchor.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "hub_barrier_upgrade_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/hub_barrier_upgrade_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/hub_barrier_upgrade_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "hub_raid_boss_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/hub_raid_boss_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/hub_raid_boss_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "hunter_skill_page",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/hunter_skill_page.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/hunter_skill_page.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "ink_bottle",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/ink_bottle.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/ink_bottle.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "iron_arrow",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/iron_arrow.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/iron_arrow.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "island_guard_medal",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/island_guard_medal.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/island_guard_medal.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "jadeheart_herb",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/jadeheart_herb.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/jadeheart_herb.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "jiezi_chest",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:special",
+      "definition": "src/main/resources/assets/yichederrpg/items/jiezi_chest.json",
+      "models": [],
+      "evidence": [],
+      "notes": "Special or external renderer: inspect its renderer and textures before replacement."
+    },
+    {
+      "id": "jiezi_true_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/jiezi_true_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/jiezi_true_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "jiezi_true_core_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/jiezi_true_core_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/jiezi_true_core_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "loot_filter",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/loot_filter.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/loot_filter.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "low_spirit_stone",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/low_spirit_stone.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/low_spirit_stone.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mage_skill_page",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mage_skill_page.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mage_skill_page.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mai_lottery",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mai_lottery.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mai_lottery.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mana_return_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mana_return_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mana_return_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mana_return_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mana_return_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mana_return_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "manadew_flower",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/manadew_flower.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/manadew_flower.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "meridian_guard_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/meridian_guard_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/meridian_guard_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "meridian_guard_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/meridian_guard_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/meridian_guard_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mid_spirit_stone",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mid_spirit_stone.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mid_spirit_stone.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mind_focus_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mind_focus_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mind_focus_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mind_focus_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mind_focus_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mind_focus_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "minor_health_potion",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/minor_health_potion.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/minor_health_potion.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "minor_mana_potion",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/minor_mana_potion.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/minor_mana_potion.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "minor_stamina_potion",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/minor_stamina_potion.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/minor_stamina_potion.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "moonshade_leaf",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/moonshade_leaf.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/moonshade_leaf.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mp_skill_book",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mp_skill_book.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mp_skill_book.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mp_skill_page_pack",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mp_skill_page_pack.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mp_skill_page_pack.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mummy_captain_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mummy_captain_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mummy_captain_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mummy_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mummy_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mummy_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mutated_herb_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mutated_herb_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mutated_herb_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mystic_origin_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mystic_origin_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mystic_origin_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "mystic_origin_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/mystic_origin_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/mystic_origin_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "nest_elite_brute_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/nest_elite_brute_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/nest_elite_brute_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "nest_elite_frost_golem_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/nest_elite_frost_golem_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/nest_elite_frost_golem_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "nest_elite_storm_hunter_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/nest_elite_storm_hunter_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/nest_elite_storm_hunter_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "nest_elite_void_caster_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/nest_elite_void_caster_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/nest_elite_void_caster_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "nether_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/nether_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/nether_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "netherite_arrow",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/netherite_arrow.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/netherite_arrow.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "nine_turn_revival_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/nine_turn_revival_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/nine_turn_revival_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "nine_turn_revival_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/nine_turn_revival_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/nine_turn_revival_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "peak_spirit_stone",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/peak_spirit_stone.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/peak_spirit_stone.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "pesticide",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/pesticide.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/pesticide.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "pill_ash",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/pill_ash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/pill_ash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "pill_guard_jade",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/pill_guard_jade.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/pill_guard_jade.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "plains_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/plains_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/plains_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "potato_starch_gel",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/potato_starch_gel.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/potato_starch_gel.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "potential_cube_advanced",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/potential_cube_advanced.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/potential_cube_advanced.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "potential_cube_basic",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/potential_cube_basic.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/potential_cube_basic.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "potential_cube_radiant",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/potential_cube_radiant.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/potential_cube_radiant.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "protection_scroll",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/protection_scroll.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/protection_scroll.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "psynergy_copper_plate",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/psynergy_copper_plate.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/psynergy_copper_plate.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "psynergy_teleport_array",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/psynergy_teleport_array.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/psynergy_teleport_array.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "psynergy_teleport_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/psynergy_teleport_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/psynergy_teleport_core.json",
+        "src/main/resources/assets/yichederrpg/models/block/psynergy_teleport_core_orb.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "psynergy_teleport_core_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/psynergy_teleport_core_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/psynergy_teleport_core_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "psynergy_turret",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/psynergy_turret.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/psynergy_turret.json",
+        "src/main/resources/assets/yichederrpg/models/block/psynergy_turret.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "qiankun_chest_i",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:special",
+      "definition": "src/main/resources/assets/yichederrpg/items/qiankun_chest_i.json",
+      "models": [],
+      "evidence": [],
+      "notes": "Special or external renderer: inspect its renderer and textures before replacement."
+    },
+    {
+      "id": "qiankun_chest_ii",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:special",
+      "definition": "src/main/resources/assets/yichederrpg/items/qiankun_chest_ii.json",
+      "models": [],
+      "evidence": [],
+      "notes": "Special or external renderer: inspect its renderer and textures before replacement."
+    },
+    {
+      "id": "qiankun_chest_iii",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:special",
+      "definition": "src/main/resources/assets/yichederrpg/items/qiankun_chest_iii.json",
+      "models": [],
+      "evidence": [],
+      "notes": "Special or external renderer: inspect its renderer and textures before replacement."
+    },
+    {
+      "id": "qiankun_imprint",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/qiankun_imprint.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/qiankun_imprint.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "qiankun_imprint_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/qiankun_imprint_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/qiankun_imprint_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "qiankun_mystic_imprint",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/qiankun_mystic_imprint.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/qiankun_mystic_imprint.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "qiankun_mystic_imprint_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/qiankun_mystic_imprint_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/qiankun_mystic_imprint_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "qiankun_spirit_imprint",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/qiankun_spirit_imprint.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/qiankun_spirit_imprint.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "qiankun_spirit_imprint_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/qiankun_spirit_imprint_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/qiankun_spirit_imprint_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "quiver",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/quiver.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/quiver.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "random_skill_book",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/random_skill_book.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/random_skill_book.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "random_skill_page_pack",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/random_skill_page_pack.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/random_skill_page_pack.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "refine_stone_advanced",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/refine_stone_advanced.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/refine_stone_advanced.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "refine_stone_legendary",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/refine_stone_legendary.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/refine_stone_legendary.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "refine_stone_normal",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/refine_stone_normal.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/refine_stone_normal.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "refine_stone_premium",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/refine_stone_premium.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/refine_stone_premium.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "refine_transfer_scroll",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/refine_transfer_scroll.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/refine_transfer_scroll.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rejuvenation_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rejuvenation_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rejuvenation_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rejuvenation_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rejuvenation_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rejuvenation_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "repair_stone",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/repair_stone.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/repair_stone.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rift_accessory_fragment",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rift_accessory_fragment.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rift_accessory_fragment.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rift_core_fragment",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/rift_core_fragment.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rift_core_fragment.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rift_hunter_bow_box",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rift_hunter_bow_box.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rift_hunter_bow_box.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rift_necklace_accessory_box",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rift_necklace_accessory_box.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rift_necklace_accessory_box.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rift_ring_accessory_box",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rift_ring_accessory_box.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rift_ring_accessory_box.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rift_unidentified_accessory_box",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rift_unidentified_accessory_box.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rift_unidentified_accessory_box.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rift_weapon_fragment",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rift_weapon_fragment.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rift_weapon_fragment.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "rough_alchemy_furnace",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/rough_alchemy_furnace.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/rough_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/rough_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "select_skill_book",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/select_skill_book.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/select_skill_book.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_starburst_stream.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_barrier.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_gravity_well.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_arcane_lance.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_falcon_focus.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_storm_arrow_volley.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_gale_piercer.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_nightfall_execution.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_shadow_lotus.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_void_chain_slash.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_titan_breaker.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_radiant_sword_domain.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_guardian_oath.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_heaven_splitter.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_thunder_wings.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_shadow_wings.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_spirit_aura_wings.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_wind_wings.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_point_blank_blast.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_judgment_gun_array.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_bullet_storm.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_echo_ricochet.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_formation_breaker_grenade.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_heartpiercer_snipe.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_startrail_bullet_rain.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_spirit_bullet_sweep.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_overcharged_shot.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_spirit_round.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_steady_grip.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_jump_slash.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_tracking_shot.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_bolt.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_sword_flight.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_stone_throw.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_ground_stomp.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_courage_slash.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_retreat_roll.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_binding_trap.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_charged_shot.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_execute_slash.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_ironwall_stance.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_battle_cry.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_whirlwind_slash.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_ground_cleave.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_charge_slash.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_sunder_slash.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mighty_strike.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_sonic_throw.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_assassins_mark.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_smoke_bomb.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_shadow_step.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_execution.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_bleeding_cut.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_backstab_mastery.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_dual_wield_combo.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_meteor_spell.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_blizzard_spell.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_furious_thunder.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_earth_spike.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_tornado_spell.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_freeze_spell.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_lightning_spell.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_fireball_spell.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_flight.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_marksman.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_explosive_impact.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_piercing_shot.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_steady_aim.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_precision_shot.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_berserker_soul.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_battle_focus.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_flame_enchant.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_iron_will.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_evasion.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_armor_break.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_thunder_strike.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_experience_master.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_drain.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_treasure_hunter.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_critical_strike.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_indomitable_will.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_frost_aura.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_combo_master.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_poison_touch.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_shield.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_berserk.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_blade_storm.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_arrow_rain.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_heal.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_holy_counter.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_thorns.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_health_regen.json",
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_life_steal.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_arcane_lance",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_arcane_lance.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_arcane_lance.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_armor_break",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_armor_break.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_armor_break.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_arrow_rain",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_arrow_rain.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_arrow_rain.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_assassins_mark",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_assassins_mark.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_assassins_mark.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_backstab_mastery",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_backstab_mastery.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_backstab_mastery.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_battle_cry",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_battle_cry.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_battle_cry.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_battle_focus",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_battle_focus.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_battle_focus.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_berserk",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_berserk.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_berserk.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_berserker_soul",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_berserker_soul.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_berserker_soul.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_binding_trap",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_binding_trap.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_binding_trap.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_blade_storm",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_blade_storm.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_blade_storm.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_bleeding_cut",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_bleeding_cut.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_bleeding_cut.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_blizzard_spell",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_blizzard_spell.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_blizzard_spell.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_bullet_storm",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_bullet_storm.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_bullet_storm.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_charge_slash",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_charge_slash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_charge_slash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_charged_shot",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_charged_shot.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_charged_shot.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_combo_master",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_combo_master.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_combo_master.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_courage_slash",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_courage_slash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_courage_slash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_critical_strike",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_critical_strike.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_critical_strike.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_dual_wield_combo",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_dual_wield_combo.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_dual_wield_combo.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_earth_spike",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_earth_spike.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_earth_spike.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_echo_ricochet",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_echo_ricochet.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_echo_ricochet.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_evasion",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_evasion.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_evasion.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_execute_slash",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_execute_slash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_execute_slash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_execution",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_execution.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_execution.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_experience_master",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_experience_master.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_experience_master.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_explosive_impact",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_explosive_impact.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_explosive_impact.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_falcon_focus",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_falcon_focus.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_falcon_focus.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_fireball_spell",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_fireball_spell.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_fireball_spell.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_flame_enchant",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_flame_enchant.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_flame_enchant.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_flight",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_flight.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_flight.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_formation_breaker_grenade",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_formation_breaker_grenade.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_formation_breaker_grenade.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_freeze_spell",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_freeze_spell.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_freeze_spell.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_frost_aura",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_frost_aura.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_frost_aura.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_furious_thunder",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_furious_thunder.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_furious_thunder.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_gale_piercer",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_gale_piercer.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_gale_piercer.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_gravity_well",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_gravity_well.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_gravity_well.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_ground_cleave",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_ground_cleave.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_ground_cleave.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_ground_stomp",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_ground_stomp.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_ground_stomp.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_guardian_oath",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_guardian_oath.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_guardian_oath.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_heal",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_heal.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_heal.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_health_regen",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_health_regen.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_health_regen.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_heartpiercer_snipe",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_heartpiercer_snipe.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_heartpiercer_snipe.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_heaven_splitter",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_heaven_splitter.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_heaven_splitter.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_holy_counter",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_holy_counter.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_holy_counter.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_indomitable_will",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_indomitable_will.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_indomitable_will.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_iron_will",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_iron_will.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_iron_will.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_ironwall_stance",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_ironwall_stance.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_ironwall_stance.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_judgment_gun_array",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_judgment_gun_array.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_judgment_gun_array.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_jump_slash",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_jump_slash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_jump_slash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_life_steal",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_life_steal.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_life_steal.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_lightning_spell",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_lightning_spell.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_lightning_spell.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_mana_barrier",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_mana_barrier.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_barrier.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_mana_bolt",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_mana_bolt.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_bolt.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_mana_drain",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_mana_drain.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_drain.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_mana_shield",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_mana_shield.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mana_shield.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_marksman",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_marksman.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_marksman.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_meteor_spell",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_meteor_spell.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_meteor_spell.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_mighty_strike",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_mighty_strike.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_mighty_strike.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_nightfall_execution",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_nightfall_execution.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_nightfall_execution.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_overcharged_shot",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_overcharged_shot.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_overcharged_shot.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_piercing_shot",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_piercing_shot.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_piercing_shot.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_point_blank_blast",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_point_blank_blast.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_point_blank_blast.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_poison_touch",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_poison_touch.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_poison_touch.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_precision_shot",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_precision_shot.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_precision_shot.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_radiant_sword_domain",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_radiant_sword_domain.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_radiant_sword_domain.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_retreat_roll",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_retreat_roll.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_retreat_roll.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_shadow_lotus",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_shadow_lotus.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_shadow_lotus.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_shadow_step",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_shadow_step.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_shadow_step.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_shadow_wings",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_shadow_wings.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_shadow_wings.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_smoke_bomb",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_smoke_bomb.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_smoke_bomb.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_sonic_throw",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_sonic_throw.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_sonic_throw.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_spirit_aura_wings",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_spirit_aura_wings.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_spirit_aura_wings.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_spirit_bullet_sweep",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_spirit_bullet_sweep.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_spirit_bullet_sweep.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_spirit_round",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_spirit_round.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_spirit_round.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_starburst_stream",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_starburst_stream.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_starburst_stream.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_startrail_bullet_rain",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_startrail_bullet_rain.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_startrail_bullet_rain.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_steady_aim",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_steady_aim.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_steady_aim.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_steady_grip",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_steady_grip.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_steady_grip.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_stone_throw",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_stone_throw.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_stone_throw.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_storm_arrow_volley",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_storm_arrow_volley.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_storm_arrow_volley.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_sunder_slash",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_sunder_slash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_sunder_slash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_sword_flight",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_sword_flight.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_sword_flight.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_thorns",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_thorns.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_thorns.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_thunder_strike",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_thunder_strike.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_thunder_strike.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_thunder_wings",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_thunder_wings.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_thunder_wings.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_titan_breaker",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_titan_breaker.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_titan_breaker.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_tornado_spell",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_tornado_spell.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_tornado_spell.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_tracking_shot",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_tracking_shot.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_tracking_shot.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_treasure_hunter",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_treasure_hunter.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_treasure_hunter.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_void_chain_slash",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_void_chain_slash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_void_chain_slash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_whirlwind_slash",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/skill_book_whirlwind_slash.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_whirlwind_slash.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_book_wind_wings",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_book_wind_wings.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_book_wind_wings.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_forget_scroll",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_forget_scroll.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_forget_scroll.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_tree_reset_scroll",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_tree_reset_scroll.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_tree_reset_scroll.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "skill_upgrade_potion",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/skill_upgrade_potion.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/skill_upgrade_potion.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "snow_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/snow_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/snow_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "soulbloom_orchid",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/soulbloom_orchid.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/soulbloom_orchid.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "sp_skill_book",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/sp_skill_book.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/sp_skill_book.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "sp_skill_page_pack",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/sp_skill_page_pack.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/sp_skill_page_pack.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "space_stone",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/space_stone.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/space_stone.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_alchemy_furnace",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_alchemy_furnace.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_alchemy_furnace.json",
+        "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "spirit_bullet",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_bullet.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_bullet.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_farmland",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_farmland.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_farmland.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_farmland.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_farmland_infuser",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_farmland_infuser.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_farmland_infuser.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_farmland_infuser.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "spirit_fluid_pipe",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/spirit_fluid_pipe.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_fluid_pipe.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_fluid_pipe.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_fluid_pump",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/spirit_fluid_pump.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_fluid_pump.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_fluid_pump.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_fluid_tank",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/spirit_fluid_tank.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_fluid_tank.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_forging_anvil",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_forging_anvil.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_forging_anvil.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_forging_anvil.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_gathering_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_gathering_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_gathering_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_gathering_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_gathering_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_gathering_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_gathering_platform",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_gathering_platform.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_gathering_platform.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_gathering_platform.json"
+      ],
+      "evidence": [],
+      "notes": "Existing rework reference: inspect before replacing."
+    },
+    {
+      "id": "spirit_guiding_array",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_guiding_array.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_guiding_array.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_guiding_array.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_guiding_relay",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_guiding_relay.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_guiding_relay.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_guiding_relay.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_guiding_stake",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_guiding_stake.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_guiding_stake.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_guiding_stake.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_gunner_skill_page",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_gunner_skill_page.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_gunner_skill_page.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_stone_ore",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/spirit_stone_ore.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_stone_ore.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_stone_ore.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_stone_powder",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_stone_powder.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_stone_powder.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_tempering_table",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_tempering_table.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_tempering_table.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_tempering_table.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_tide_shard",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/spirit_tide_shard.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_tide_shard.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_vein_record_book",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_vein_record_book.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_vein_record_book.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spirit_vein_stabilizer",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spirit_vein_stabilizer.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spirit_vein_stabilizer.json",
+        "src/main/resources/assets/yichederrpg/models/block/spirit_vein_stabilizer.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "spiritroot_herb",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/spiritroot_herb.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/spiritroot_herb.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "stabilizing_powder",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/stabilizing_powder.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/stabilizing_powder.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "stone_dust",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/stone_dust.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/stone_dust.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "sulfur_powder",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/sulfur_powder.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/sulfur_powder.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "sunflare_blossom",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/sunflare_blossom.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/sunflare_blossom.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "supply_ticket",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/supply_ticket.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/supply_ticket.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "teleport_book",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/teleport_book.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/teleport_book.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "thunder_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/thunder_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/thunder_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "thundervein_herb",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/thundervein_herb.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/thundervein_herb.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "unidentified_five_domain_rune",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/unidentified_five_domain_rune.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/unidentified_five_domain_rune.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "unstable_chaos_essence",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/unstable_chaos_essence.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/unstable_chaos_essence.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "vigor_return_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/vigor_return_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/vigor_return_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "vigor_return_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/vigor_return_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/vigor_return_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "warrior_skill_page",
+      "batch": 3,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/warrior_skill_page.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/warrior_skill_page.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "water_ward_pill",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/water_ward_pill.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/water_ward_pill.json",
+        "src/main/resources/assets/yichederrpg/models/item/template_alchemy_pill.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "water_ward_pill_formula",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/water_ward_pill_formula.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/water_ward_pill_formula.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "wheat_spirit_powder",
+      "batch": 4,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/wheat_spirit_powder.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/wheat_spirit_powder.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "windbreath_herb",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/windbreath_herb.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/windbreath_herb.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "world_boss_armor_soul",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/world_boss_armor_soul.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/world_boss_armor_soul.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "world_boss_avatar_spawn_egg",
+      "batch": 7,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/world_boss_avatar_spawn_egg.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/world_boss_avatar_spawn_egg.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "world_boss_mark",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "src/main/resources/assets/yichederrpg/items/world_boss_mark.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/world_boss_mark.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "world_boss_weapon_billet",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/world_boss_weapon_billet.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/world_boss_weapon_billet.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "xumi_chest_i",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:special",
+      "definition": "src/main/resources/assets/yichederrpg/items/xumi_chest_i.json",
+      "models": [],
+      "evidence": [],
+      "notes": "Special or external renderer: inspect its renderer and textures before replacement."
+    },
+    {
+      "id": "xumi_chest_ii",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:special",
+      "definition": "src/main/resources/assets/yichederrpg/items/xumi_chest_ii.json",
+      "models": [],
+      "evidence": [],
+      "notes": "Special or external renderer: inspect its renderer and textures before replacement."
+    },
+    {
+      "id": "xumi_chest_iii",
+      "batch": 5,
+      "status": "pending_review",
+      "renderType": "minecraft:special",
+      "definition": "src/main/resources/assets/yichederrpg/items/xumi_chest_iii.json",
+      "models": [],
+      "evidence": [],
+      "notes": "Special or external renderer: inspect its renderer and textures before replacement."
+    },
+    {
+      "id": "xumi_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/xumi_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/xumi_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "xumi_core_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/xumi_core_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/xumi_core_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "xumi_mystic_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/xumi_mystic_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/xumi_mystic_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "xumi_mystic_core_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/xumi_mystic_core_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/xumi_mystic_core_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "xumi_spirit_core",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/xumi_spirit_core.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/xumi_spirit_core.json"
+      ],
+      "evidence": [],
+      "notes": null
+    },
+    {
+      "id": "xumi_spirit_core_template",
+      "batch": 6,
+      "status": "pending_review",
+      "renderType": "minecraft:model",
+      "definition": "build/resources/main/assets/yichederrpg/items/xumi_spirit_core_template.json",
+      "models": [
+        "src/main/resources/assets/yichederrpg/models/item/xumi_spirit_core_template.json"
+      ],
+      "evidence": [],
+      "notes": null
+    }
+  ]
+}

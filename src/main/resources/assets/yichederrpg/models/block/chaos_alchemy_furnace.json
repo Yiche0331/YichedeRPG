@@ -1,0 +1,7 @@
+{
+  "parent": "yichederrpg:block/template_alchemy_furnace_base",
+  "textures": {
+    "all": "yichederrpg:block/chaos_alchemy_furnace_reworked",
+    "inside": "yichederrpg:block/alchemy_furnace_inner"
+  }
+}

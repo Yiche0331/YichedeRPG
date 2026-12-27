@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "GSG",
+    "RCR"
+  ],
+  "key": {
+    "P": { "item": "yichederrpg:spirit_stone_powder" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "S": { "item": "yichederrpg:spirit_essence" },
+    "R": { "item": "minecraft:redstone" },
+    "C": { "item": "minecraft:polished_deepslate" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_vein_stabilizer",
+    "count": 1
+  }
+}

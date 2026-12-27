@@ -1,0 +1,850 @@
+{
+  "credit": "YichedeRPG paper talismans / 1.1.165",
+  "textures": {
+    "surface": "yichederrpg:item/talisman_surface/skill_talisman_low",
+    "particle": "#surface"
+  },
+  "elements": [
+    {
+      "name": "paper_body",
+      "from": [
+        5.8,
+        2,
+        7.96
+      ],
+      "to": [
+        10.2,
+        12.8,
+        8.04
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "paper_curl",
+      "from": [
+        5.8,
+        12.790000000000001,
+        8.007000000000001
+      ],
+      "to": [
+        10.2,
+        13.49,
+        8.087
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          13.14,
+          8.047
+        ],
+        "axis": "x",
+        "angle": 8,
+        "rescale": false
+      }
+    },
+    {
+      "name": "paper_cut_edge",
+      "from": [
+        5.8,
+        1.6,
+        7.96
+      ],
+      "to": [
+        9.96,
+        2,
+        8.04
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_tier_mark",
+      "from": [
+        7.55,
+        11.92,
+        7.942
+      ],
+      "to": [
+        8.45,
+        12.08,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_spell_crown",
+      "from": [
+        7.834999999999999,
+        9.7425,
+        7.942
+      ],
+      "to": [
+        8.065,
+        12.057500000000001,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.949999999999999,
+          10.9,
+          7.949
+        ],
+        "axis": "z",
+        "angle": -90,
+        "rescale": false
+      }
+    },
+    {
+      "name": "ink_spell_crown",
+      "from": [
+        8.485,
+        9.852187576256714,
+        7.942
+      ],
+      "to": [
+        8.715,
+        11.147812423743286,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.6,
+          10.5,
+          7.949
+        ],
+        "axis": "z",
+        "angle": 128.6598082540901,
+        "rescale": false
+      }
+    },
+    {
+      "name": "ink_spell_trunk",
+      "from": [
+        7.975,
+        3.4925,
+        7.942
+      ],
+      "to": [
+        8.225,
+        10.1075,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.1,
+          6.8,
+          7.949
+        ],
+        "axis": "z",
+        "angle": -180,
+        "rescale": false
+      }
+    },
+    {
+      "name": "ink_spell_trunk",
+      "from": [
+        7.324999999999999,
+        3.076608946836182,
+        7.942
+      ],
+      "to": [
+        7.574999999999999,
+        4.5233910531638175,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.449999999999999,
+          3.8,
+          7.949
+        ],
+        "axis": "z",
+        "angle": 65.2248594311681,
+        "rescale": false
+      }
+    },
+    {
+      "name": "ink_spell_cross",
+      "from": [
+        7.88,
+        7.292499999999999,
+        7.931
+      ],
+      "to": [
+        8.12,
+        10.1075,
+        7.944999999999999
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8.7,
+          7.938
+        ],
+        "axis": "z",
+        "angle": -90,
+        "rescale": false
+      }
+    },
+    {
+      "name": "ink_spell_branch",
+      "from": [
+        8.584999999999999,
+        5.411475032409334,
+        7.931
+      ],
+      "to": [
+        8.815,
+        6.988524967590666,
+        7.944999999999999
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.7,
+          6.2,
+          7.938
+        ],
+        "axis": "z",
+        "angle": -129.80557109226518,
+        "rescale": false
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        8,
+        -18,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

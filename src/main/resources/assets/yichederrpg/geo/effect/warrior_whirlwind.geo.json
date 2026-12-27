@@ -1,0 +1,51 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.yichederrpg.warrior_whirlwind",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 7,
+        "visible_bounds_height": 5,
+        "visible_bounds_offset": [0, 1.8, 0]
+      },
+      "bones": [
+        {
+          "name": "lower_ring",
+          "pivot": [0, 7, 0],
+          "cubes": [
+            {"origin": [-34, 6, -1], "size": [68, 3, 2], "uv": [0, 0]},
+            {"origin": [-1, 6, -34], "size": [2, 3, 68], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "middle_ring",
+          "pivot": [0, 22, 0],
+          "rotation": [0, 45, 0],
+          "cubes": [
+            {"origin": [-30, 21, -1], "size": [60, 3, 2], "uv": [0, 0]},
+            {"origin": [-1, 21, -30], "size": [2, 3, 60], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "upper_blades",
+          "pivot": [0, 34, 0],
+          "cubes": [
+            {"origin": [-3, 10, -32], "size": [6, 34, 3], "uv": [0, 0]},
+            {"origin": [-3, 10, 29], "size": [6, 34, 3], "uv": [0, 0]},
+            {"origin": [-32, 10, -3], "size": [3, 34, 6], "uv": [0, 0]},
+            {"origin": [29, 10, -3], "size": [3, 34, 6], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "core",
+          "pivot": [0, 22, 0],
+          "cubes": [
+            {"origin": [-4, 5, -4], "size": [8, 34, 8], "uv": [0, 0]}
+          ]
+        }
+      ]
+    }
+  ]
+}

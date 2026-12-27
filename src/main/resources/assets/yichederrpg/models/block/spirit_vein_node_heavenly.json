@@ -1,0 +1,8 @@
+{
+  "parent": "yichederrpg:block/spirit_vein_node",
+  "textures": {
+    "particle": "yichederrpg:block/spirit_vein_node_heavenly",
+    "node": "yichederrpg:block/spirit_vein_node_heavenly",
+    "aura": "yichederrpg:block/spirit_vein_node_heavenly_aura"
+  }
+}

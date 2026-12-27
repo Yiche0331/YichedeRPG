@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "yichederrpg:block/qiankun_chest_ii"
+      }
+    }
+  ]
+}

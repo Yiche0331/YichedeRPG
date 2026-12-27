@@ -1,0 +1,6 @@
+{
+    "model":  {
+                  "model":  "yichederrpg:item/skill_upgrade_potion",
+                  "type":  "minecraft:model"
+              }
+}

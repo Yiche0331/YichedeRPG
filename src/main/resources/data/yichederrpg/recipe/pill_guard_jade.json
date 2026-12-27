@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "yichederrpg:stabilizing_powder" },
+    { "item": "yichederrpg:spirit_essence" },
+    { "item": "minecraft:emerald" },
+    { "item": "minecraft:amethyst_shard" }
+  ],
+  "result": {
+    "id": "yichederrpg:pill_guard_jade",
+    "count": 1
+  }
+}

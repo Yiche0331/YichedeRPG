@@ -1,0 +1,18 @@
+{
+  "type": "yichederrpg:rpg_hub",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "yichederrpg:rpg_hub",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

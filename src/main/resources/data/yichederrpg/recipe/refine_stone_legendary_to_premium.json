@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "yichederrpg:refine_stone_legendary"
+    }
+  ],
+  "result": {
+    "id": "yichederrpg:refine_stone_premium",
+    "count": 3
+  }
+}

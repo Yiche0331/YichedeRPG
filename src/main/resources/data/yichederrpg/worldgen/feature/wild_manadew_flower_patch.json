@@ -1,0 +1,9 @@
+{
+  "type": "yichederrpg:wild_herb_patch",
+  "to_place": {
+    "id": "yichederrpg:manadew_flower",
+    "properties": {
+      "age": "7"
+    }
+  }
+}

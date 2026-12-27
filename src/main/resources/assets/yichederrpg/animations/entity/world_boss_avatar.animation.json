@@ -1,0 +1,57 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.yichederrpg.world_boss_avatar.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "body": {"position": {"0.0": [0, 0, 0], "1.0": [0, 0.45, 0], "2.0": [0, 0, 0]}},
+        "halo": {"rotation": {"0.0": [0, 0, 0], "2.0": [0, 90, 0]}},
+        "sword_wheel": {"rotation": {"0.0": [0, 0, 0], "2.0": [0, 0, 360]}},
+        "crown": {"position": {"0.0": [0, 0, 0], "1.0": [0, 0.6, 0], "2.0": [0, 0, 0]}}
+      }
+    },
+    "animation.yichederrpg.world_boss_avatar.walk": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "body": {"rotation": {"0.0": [0, 0, -2], "0.45": [0, 0, 2], "0.9": [0, 0, -2]}},
+        "right_arm": {"rotation": {"0.0": [22, 0, 8], "0.45": [-24, 0, 8], "0.9": [22, 0, 8]}},
+        "left_arm": {"rotation": {"0.0": [-24, 0, -8], "0.45": [22, 0, -8], "0.9": [-24, 0, -8]}},
+        "sword_wheel": {"rotation": {"0.0": [0, 0, 0], "0.9": [0, 0, 180]}}
+      }
+    },
+    "animation.yichederrpg.world_boss_avatar.attack": {
+      "loop": false,
+      "animation_length": 0.65,
+      "bones": {
+        "body": {"rotation": {"0.0": [0, 0, 0], "0.25": [8, -18, 0], "0.45": [-12, 22, 0], "0.65": [0, 0, 0]}},
+        "right_arm": {"rotation": {"0.0": [0, 0, 8], "0.25": [-115, -12, 25], "0.45": [60, 18, -18], "0.65": [0, 0, 8]}},
+        "upper_left_arm": {"rotation": {"0.0": [-12, -22, -34], "0.35": [-90, -30, -55], "0.65": [-12, -22, -34]}}
+      }
+    },
+    "animation.yichederrpg.world_boss_avatar.cast": {
+      "loop": false,
+      "animation_length": 1.1,
+      "bones": {
+        "right_arm": {"rotation": {"0.0": [0, 0, 8], "0.5": [-125, 0, 35], "1.1": [0, 0, 8]}},
+        "left_arm": {"rotation": {"0.0": [0, 0, -8], "0.5": [-125, 0, -35], "1.1": [0, 0, -8]}},
+        "upper_right_arm": {"rotation": {"0.0": [-12, 22, 34], "0.5": [-95, 35, 60], "1.1": [-12, 22, 34]}},
+        "upper_left_arm": {"rotation": {"0.0": [-12, -22, -34], "0.5": [-95, -35, -60], "1.1": [-12, -22, -34]}},
+        "halo": {"scale": {"0.0": [1, 1, 1], "0.55": [1.28, 1.28, 1.28], "1.1": [1, 1, 1]}},
+        "sword_wheel": {"rotation": {"0.0": [0, 0, 0], "1.1": [0, 0, 360]}}
+      }
+    },
+    "animation.yichederrpg.world_boss_avatar.ultimate": {
+      "loop": false,
+      "animation_length": 2.8,
+      "bones": {
+        "body": {"position": {"0.0": [0, 0, 0], "1.2": [0, 3, 0], "2.3": [0, 4, 0], "2.8": [0, 0, 0]}},
+        "right_arm": {"rotation": {"0.0": [0, 0, 8], "1.0": [-155, 0, 24], "2.3": [-170, 0, 5], "2.8": [0, 0, 8]}},
+        "left_arm": {"rotation": {"0.0": [0, 0, -8], "1.0": [-155, 0, -24], "2.3": [-170, 0, -5], "2.8": [0, 0, -8]}},
+        "halo": {"rotation": {"0.0": [0, 0, 0], "2.8": [0, 720, 0]}, "scale": {"0.0": [1, 1, 1], "2.0": [1.55, 1.55, 1.55], "2.8": [1, 1, 1]}},
+        "sword_wheel": {"rotation": {"0.0": [0, 0, 0], "2.8": [0, 0, 1080]}, "scale": {"0.0": [1, 1, 1], "2.0": [1.45, 1.45, 1.45], "2.8": [1, 1, 1]}}
+      }
+    }
+  }
+}

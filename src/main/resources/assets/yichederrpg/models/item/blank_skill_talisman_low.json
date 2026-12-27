@@ -1,0 +1,376 @@
+{
+  "credit": "YichedeRPG paper talismans / 1.1.165",
+  "textures": {
+    "surface": "yichederrpg:item/talisman_surface/blank_skill_talisman_low",
+    "particle": "#surface"
+  },
+  "elements": [
+    {
+      "name": "paper_body",
+      "from": [
+        5.8,
+        2,
+        7.96
+      ],
+      "to": [
+        10.2,
+        12.8,
+        8.04
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "paper_curl",
+      "from": [
+        5.8,
+        12.790000000000001,
+        8.007000000000001
+      ],
+      "to": [
+        10.2,
+        13.49,
+        8.087
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          13.14,
+          8.047
+        ],
+        "axis": "x",
+        "angle": 8,
+        "rescale": false
+      }
+    },
+    {
+      "name": "paper_cut_edge",
+      "from": [
+        5.8,
+        1.6,
+        7.96
+      ],
+      "to": [
+        9.96,
+        2,
+        8.04
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            8.5,
+            7.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "name": "ink_tier_mark",
+      "from": [
+        7.55,
+        11.92,
+        7.942
+      ],
+      "to": [
+        8.45,
+        12.08,
+        7.9559999999999995
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        8,
+        -18,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        20,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

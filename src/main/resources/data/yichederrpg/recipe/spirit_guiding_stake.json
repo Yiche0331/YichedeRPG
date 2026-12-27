@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "PIP",
+    " G "
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "P": { "item": "yichederrpg:spirit_stone_powder" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "yichederrpg:spirit_guiding_array" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_guiding_stake",
+    "count": 4
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "yichederrpg:item/template_alchemy_pill",
+  "textures": {
+    "pill": "yichederrpg:item/barrier_breaking_pill"
+  }
+}

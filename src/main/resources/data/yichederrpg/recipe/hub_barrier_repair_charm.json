@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "DPD",
+    " SI"
+  ],
+  "key": {
+    "S": { "item": "yichederrpg:spirit_tide_shard" },
+    "D": { "item": "yichederrpg:barrier_dew" },
+    "P": { "item": "yichederrpg:spirit_stone_powder" },
+    "I": { "item": "yichederrpg:cinnabar_ink" }
+  },
+  "result": {
+    "id": "yichederrpg:hub_barrier_repair_charm",
+    "count": 2
+  }
+}

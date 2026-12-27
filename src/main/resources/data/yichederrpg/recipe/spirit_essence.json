@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "yichederrpg:herb_essence" },
+    { "item": "yichederrpg:manadew_flower" },
+    { "item": "yichederrpg:spiritroot_herb" },
+    { "item": "minecraft:amethyst_shard" }
+  ],
+  "result": {
+    "id": "yichederrpg:spirit_essence",
+    "count": 2
+  }
+}

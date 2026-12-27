@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "yichederrpg:block/psynergy_teleport_array" },
+    "facing=east": { "model": "yichederrpg:block/psynergy_teleport_array" },
+    "facing=south": { "model": "yichederrpg:block/psynergy_teleport_array" },
+    "facing=west": { "model": "yichederrpg:block/psynergy_teleport_array" }
+  }
+}

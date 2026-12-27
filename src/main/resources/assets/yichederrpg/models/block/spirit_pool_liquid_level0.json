@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "yichederrpg:block/spirit_pool_liquid",
+    "liquid": "yichederrpg:block/spirit_pool_liquid"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 2, 16],
+      "shade": false,
+      "faces": {
+        "up": { "texture": "#liquid", "uv": [0, 0, 16, 16] },
+        "north": { "texture": "#liquid", "uv": [0, 14, 16, 16] },
+        "south": { "texture": "#liquid", "uv": [0, 14, 16, 16] },
+        "west": { "texture": "#liquid", "uv": [0, 14, 16, 16] },
+        "east": { "texture": "#liquid", "uv": [0, 14, 16, 16] }
+      }
+    }
+  ]
+}

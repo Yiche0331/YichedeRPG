@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/armor_inventory/third_job_shadow_dancer_eclipse_chestplate"
+  }
+}

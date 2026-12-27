@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "MLM",
+    " S "
+  ],
+  "key": {
+    "H": { "item": "yichederrpg:herb_essence" },
+    "M": { "item": "yichederrpg:mid_spirit_stone" },
+    "L": { "item": "yichederrpg:low_chaos_gourd" },
+    "S": { "item": "yichederrpg:stabilizing_powder" }
+  },
+  "result": {
+    "id": "yichederrpg:mid_chaos_gourd",
+    "count": 1
+  }
+}

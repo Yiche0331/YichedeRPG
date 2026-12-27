@@ -1,0 +1,6 @@
+{
+  "parent": "yichederrpg:block/psynergy_teleport_array_tile_0_2",
+  "textures": {
+    "base": "yichederrpg:block/broken_psynergy_teleport_array"
+  }
+}

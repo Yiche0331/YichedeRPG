@@ -1,0 +1,6 @@
+{
+  "parent": "yichederrpg:item/template_alchemy_pill",
+  "textures": {
+    "pill": "yichederrpg:item/mana_return_pill"
+  }
+}

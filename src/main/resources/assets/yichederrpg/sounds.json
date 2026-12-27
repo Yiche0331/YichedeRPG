@@ -1,0 +1,90 @@
+{
+  "firearm.spirit_pistol_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_pistol_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_pistol_shot",
+        "volume": 0.92,
+        "pitch": 1.0,
+        "stream": false
+      }
+    ]
+  },
+  "firearm.spirit_rifle_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_rifle_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_rifle_shot",
+        "volume": 0.95,
+        "pitch": 1.0,
+        "stream": false
+      }
+    ]
+  },
+  "firearm.spirit_revolver_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_revolver_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_revolver_shot",
+        "volume": 1.05,
+        "pitch": 0.96,
+        "stream": false
+      }
+    ]
+  },
+  "firearm.spirit_shotgun_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_shotgun_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_shotgun_shot",
+        "volume": 1.18,
+        "pitch": 0.92,
+        "stream": false
+      }
+    ]
+  },
+  "firearm.spirit_smg_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_smg_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_smg_shot",
+        "volume": 0.8,
+        "pitch": 1.08,
+        "stream": false
+      }
+    ]
+  },
+  "firearm.spirit_sniper_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_sniper_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_sniper_shot",
+        "volume": 1.28,
+        "pitch": 0.88,
+        "stream": false
+      }
+    ]
+  },
+  "firearm.spirit_grenade_launcher_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_grenade_launcher_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_grenade_launcher_shot",
+        "volume": 1.1,
+        "pitch": 0.9,
+        "stream": false
+      }
+    ]
+  },
+  "firearm.spirit_machine_gun_shot": {
+    "subtitle": "subtitle.yichederrpg.firearm.spirit_machine_gun_shot",
+    "sounds": [
+      {
+        "name": "yichederrpg:firearm/spirit_machine_gun_shot",
+        "volume": 0.92,
+        "pitch": 0.97,
+        "stream": false
+      }
+    ]
+  }
+}

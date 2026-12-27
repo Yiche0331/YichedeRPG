@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "yichederrpg:block/chaos_fruit_tree_roots_top",
+    "side": "yichederrpg:block/chaos_fruit_tree_roots_side"
+  }
+}

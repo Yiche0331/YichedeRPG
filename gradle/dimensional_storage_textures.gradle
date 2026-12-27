@@ -1,0 +1,677 @@
+import java.awt.Color
+import java.awt.Graphics2D
+import java.awt.BasicStroke
+import java.awt.Polygon
+import java.awt.image.BufferedImage
+import groovy.json.JsonOutput
+import javax.imageio.ImageIO
+
+ext.renderDimensionalStorageTextures = { File outputRoot ->
+    def argb = { String hex ->
+        (0xFF000000L | Long.parseLong(hex.replace('#', ''), 16)) as int
+    }
+    def transparentImage = {
+        new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
+    }
+    def paint = { Graphics2D graphics, int color ->
+        graphics.color = new Color(color, true)
+    }
+    def box = { Graphics2D graphics, int x, int y, int width, int height, int color ->
+        paint(graphics, color)
+        graphics.fillRect(x, y, width, height)
+    }
+    def dot = { Graphics2D graphics, int x, int y, int color ->
+        box(graphics, x, y, 1, 1, color)
+    }
+    def poly = { Graphics2D graphics, List<List<Integer>> points, int color ->
+        paint(graphics, color)
+        int[] xs = points.collect { it[0] } as int[]
+        int[] ys = points.collect { it[1] } as int[]
+        graphics.fillPolygon(new Polygon(xs, ys, points.size()))
+    }
+    def line = { Graphics2D graphics, int x1, int y1, int x2, int y2, int color ->
+        paint(graphics, color)
+        graphics.drawLine(x1, y1, x2, y2)
+    }
+    def oval = { Graphics2D graphics, int x, int y, int width, int height, int color ->
+        paint(graphics, color)
+        graphics.fillOval(x, y, width, height)
+    }
+
+    def palettes = [
+            qiankun1: [edge: argb('221711'), dark: argb('4C2D1E'), base: argb('7B4A2B'), light: argb('B8793F'), metal: argb('B78A42'), glow: argb('E7C66D'), core: argb('67C99B')],
+            qiankun2: [edge: argb('132422'), dark: argb('254B43'), base: argb('397866'), light: argb('63B08C'), metal: argb('C2A152'), glow: argb('EFE09A'), core: argb('65D8D2')],
+            qiankun3: [edge: argb('1D1E27'), dark: argb('4D5263'), base: argb('858A98'), light: argb('D6D7CC'), metal: argb('CDA94C'), glow: argb('FFF0A2'), core: argb('8CB9F1')],
+            xumi1   : [edge: argb('101A23'), dark: argb('183B4A'), base: argb('28657A'), light: argb('4EA7B5'), metal: argb('7198A4'), glow: argb('B5F2EF'), core: argb('5BE1D0')],
+            xumi2   : [edge: argb('11152C'), dark: argb('202F68'), base: argb('3451A4'), light: argb('6986DD'), metal: argb('A4B4D8'), glow: argb('E4EEFF'), core: argb('76C8FF')],
+            xumi3   : [edge: argb('1B102B'), dark: argb('41245E'), base: argb('71409A'), light: argb('AE6AC6'), metal: argb('D0B4DD'), glow: argb('F4D8FF'), core: argb('D273E4')],
+            jiezi  : [edge: argb('121117'), dark: argb('292239'), base: argb('51466A'), light: argb('8A7CA4'), metal: argb('D2A93E'), glow: argb('FFF0A0'), core: argb('57D9B2')]
+    ]
+
+    def drawQiankunSigil = { Graphics2D graphics, Map palette, int tier ->
+        oval(graphics, 8, 8, 16, 16, palette.edge)
+        oval(graphics, 10, 10, 12, 12, palette.metal)
+        oval(graphics, 12, 12, 8, 8, palette.dark)
+        line(graphics, 16, 11, 16, 21, palette.glow)
+        line(graphics, 11, 16, 21, 16, palette.glow)
+        box(graphics, 14, 14, 5, 5, palette.core)
+        dot(graphics, 15, 14, palette.glow)
+        if (tier >= 2) {
+            line(graphics, 7, 10, 11, 10, palette.glow)
+            line(graphics, 21, 22, 25, 22, palette.glow)
+        }
+        if (tier >= 3) {
+            line(graphics, 7, 22, 11, 22, palette.glow)
+            line(graphics, 21, 10, 25, 10, palette.glow)
+            dot(graphics, 5, 16, palette.core)
+            dot(graphics, 26, 16, palette.core)
+        }
+    }
+    def drawXumiSigil = { Graphics2D graphics, Map palette, int tier ->
+        poly(graphics, [[16, 5], [26, 16], [16, 27], [6, 16]], palette.edge)
+        poly(graphics, [[16, 7], [24, 16], [16, 25], [8, 16]], palette.metal)
+        poly(graphics, [[16, 10], [21, 16], [16, 22], [11, 16]], palette.dark)
+        oval(graphics, 13, 13, 7, 7, palette.core)
+        box(graphics, 15, 14, 3, 3, palette.glow)
+        if (tier >= 2) {
+            line(graphics, 7, 7, 11, 11, palette.core)
+            line(graphics, 21, 21, 25, 25, palette.core)
+        }
+        if (tier >= 3) {
+            line(graphics, 21, 11, 25, 7, palette.glow)
+            line(graphics, 7, 25, 11, 21, palette.glow)
+            dot(graphics, 16, 3, palette.glow)
+            dot(graphics, 16, 28, palette.glow)
+        }
+    }
+    def drawJieziSigil = { Graphics2D graphics, Map palette ->
+        poly(graphics, [[16, 4], [25, 10], [27, 20], [20, 28], [12, 28], [5, 20], [7, 10]], palette.edge)
+        poly(graphics, [[16, 6], [23, 11], [24, 20], [19, 26], [13, 26], [8, 20], [9, 11]], palette.metal)
+        poly(graphics, [[16, 9], [21, 13], [21, 20], [16, 24], [11, 20], [11, 13]], palette.dark)
+        oval(graphics, 12, 12, 9, 10, palette.core)
+        oval(graphics, 14, 14, 5, 6, palette.glow)
+        box(graphics, 15, 15, 2, 3, palette.edge)
+        dot(graphics, 7, 7, palette.core)
+        dot(graphics, 24, 7, palette.core)
+        dot(graphics, 5, 25, palette.glow)
+        dot(graphics, 26, 25, palette.glow)
+    }
+
+    def blockSpecs = [
+            qiankun_chest_i  : [palette: palettes.qiankun1, family: 'qiankun', tier: 1],
+            qiankun_chest_ii : [palette: palettes.qiankun2, family: 'qiankun', tier: 2],
+            qiankun_chest_iii: [palette: palettes.qiankun3, family: 'qiankun', tier: 3],
+            xumi_chest_i     : [palette: palettes.xumi1, family: 'xumi', tier: 1],
+            xumi_chest_ii    : [palette: palettes.xumi2, family: 'xumi', tier: 2],
+            xumi_chest_iii   : [palette: palettes.xumi3, family: 'xumi', tier: 3],
+            jiezi_chest      : [palette: palettes.jiezi, family: 'jiezi', tier: 4]
+    ]
+
+    File blockDir = new File(outputRoot, 'block')
+    blockDir.mkdirs()
+    def drawChestFrame = { Graphics2D graphics, Map palette ->
+        box(graphics, 0, 0, 32, 32, palette.edge)
+        box(graphics, 2, 2, 28, 28, palette.dark)
+        box(graphics, 4, 4, 24, 24, palette.base)
+        for (int x : [3, 26]) {
+            for (int y : [3, 26]) {
+                box(graphics, x, y, 3, 3, palette.metal)
+                dot(graphics, x + 1, y, palette.glow)
+            }
+        }
+    }
+    def drawFrontPanel = { Graphics2D graphics, Map palette, String family, int tier ->
+        drawChestFrame(graphics, palette)
+        box(graphics, 4, 4, 24, 5, palette.light)
+        box(graphics, 3, 9, 26, 3, palette.metal)
+        box(graphics, 4, 26, 24, 2, palette.metal)
+        if (family == 'qiankun') {
+            box(graphics, 8, 13, 16, 10, palette.edge)
+            box(graphics, 10, 14, 12, 8, palette.metal)
+            box(graphics, 12, 15, 8, 6, palette.dark)
+            box(graphics, 14, 16, 4, 4, palette.core)
+            box(graphics, 15, 16, 2, 2, palette.glow)
+            line(graphics, 10, 18, 13, 18, palette.glow)
+            line(graphics, 18, 18, 21, 18, palette.glow)
+            if (tier >= 2) {
+                box(graphics, 6, 15, 2, 6, palette.metal)
+                box(graphics, 24, 15, 2, 6, palette.metal)
+            }
+            if (tier >= 3) {
+                dot(graphics, 7, 14, palette.core)
+                dot(graphics, 24, 22, palette.core)
+            }
+        } else if (family == 'xumi') {
+            box(graphics, 8, 13, 16, 11, palette.edge)
+            box(graphics, 10, 14, 12, 9, palette.metal)
+            box(graphics, 12, 15, 8, 7, palette.dark)
+            line(graphics, 12, 17, 20, 17, palette.core)
+            line(graphics, 12, 20, 16, 20, palette.glow)
+            line(graphics, 18, 20, 20, 20, palette.glow)
+            if (tier >= 2) {
+                box(graphics, 6, 15, 2, 7, palette.core)
+                box(graphics, 24, 15, 2, 7, palette.core)
+            }
+            if (tier >= 3) {
+                dot(graphics, 7, 13, palette.glow)
+                dot(graphics, 24, 24, palette.glow)
+            }
+        } else {
+            box(graphics, 7, 13, 18, 11, palette.edge)
+            box(graphics, 9, 14, 14, 9, palette.metal)
+            box(graphics, 11, 15, 10, 7, palette.dark)
+            box(graphics, 13, 16, 6, 5, palette.core)
+            line(graphics, 14, 17, 18, 17, palette.glow)
+            line(graphics, 14, 19, 16, 19, palette.glow)
+        }
+    }
+    def drawSidePanel = { Graphics2D graphics, Map palette, String family, int tier ->
+        drawChestFrame(graphics, palette)
+        box(graphics, 4, 5, 24, 4, palette.light)
+        box(graphics, 3, 9, 26, 3, palette.metal)
+        box(graphics, 7, 4, 3, 24, palette.metal)
+        box(graphics, 22, 4, 3, 24, palette.metal)
+        box(graphics, 11, 14, 10, 8, palette.dark)
+        if (family == 'qiankun') {
+            line(graphics, 12, 16, 20, 16, palette.glow)
+            line(graphics, 12, 19, 16, 19, palette.core)
+            line(graphics, 18, 19, 20, 19, palette.core)
+        } else if (family == 'xumi') {
+            line(graphics, 11, 21, 20, 14, palette.core)
+            line(graphics, 12, 14, 21, 21, palette.glow)
+            box(graphics, 15, 17, 3, 3, palette.metal)
+        } else {
+            box(graphics, 12, 15, 8, 6, palette.metal)
+            box(graphics, 14, 16, 4, 4, palette.core)
+            line(graphics, 11, 23, 21, 23, palette.glow)
+        }
+        if (tier >= 3) {
+            dot(graphics, 5, 16, palette.core)
+            dot(graphics, 26, 16, palette.core)
+        }
+    }
+    def drawTopPanel = { Graphics2D graphics, Map palette, String family, int tier ->
+        drawChestFrame(graphics, palette)
+        box(graphics, 6, 6, 20, 20, palette.dark)
+        box(graphics, 8, 8, 16, 16, palette.base)
+        if (family == 'qiankun') {
+            for (int offset : [11, 16, 21]) {
+                line(graphics, offset, 8, offset, 23, palette.metal)
+                line(graphics, 8, offset, 23, offset, palette.metal)
+            }
+            box(graphics, 9, 9, 3, 3, palette.core)
+            box(graphics, 20, 20, 3, 3, palette.glow)
+        } else if (family == 'xumi') {
+            line(graphics, 8, 8, 23, 23, palette.metal)
+            line(graphics, 23, 8, 8, 23, palette.metal)
+            box(graphics, 9, 9, 4, 4, palette.core)
+            box(graphics, 19, 9, 4, 4, palette.glow)
+            box(graphics, 9, 19, 4, 4, palette.glow)
+            box(graphics, 19, 19, 4, 4, palette.core)
+            box(graphics, 14, 14, 4, 4, palette.dark)
+        } else {
+            line(graphics, 9, 9, 22, 9, palette.metal)
+            line(graphics, 9, 9, 9, 22, palette.metal)
+            line(graphics, 9, 22, 18, 22, palette.metal)
+            line(graphics, 22, 9, 22, 18, palette.metal)
+            line(graphics, 13, 13, 22, 13, palette.core)
+            line(graphics, 13, 13, 13, 22, palette.core)
+            line(graphics, 17, 17, 22, 17, palette.glow)
+            line(graphics, 17, 17, 17, 22, palette.glow)
+            dot(graphics, 7, 7, palette.core)
+            dot(graphics, 24, 7, palette.core)
+            dot(graphics, 7, 24, palette.core)
+            dot(graphics, 24, 24, palette.core)
+        }
+        if (tier >= 2) {
+            dot(graphics, 4, 16, palette.glow)
+            dot(graphics, 27, 16, palette.glow)
+        }
+    }
+    def drawChestBody = { Graphics2D graphics, Map palette, String family, int tier ->
+        box(graphics, 0, 0, 32, 32, palette.edge)
+        box(graphics, 2, 2, 28, 28, palette.dark)
+        box(graphics, 4, 4, 24, 24, palette.base)
+        box(graphics, 3, 7, 26, 3, palette.metal)
+        box(graphics, 3, 24, 26, 3, palette.metal)
+        if (family == 'qiankun') {
+            for (int x : [8, 15, 22]) {
+                line(graphics, x, 11, x, 23, palette.dark)
+                line(graphics, x + 1, 11, x + 1, 23, palette.light)
+            }
+            line(graphics, 5, 17, 27, 17, palette.dark)
+            if (tier >= 2) {
+                dot(graphics, 6, 13, palette.core)
+                dot(graphics, 25, 21, palette.core)
+            }
+        } else if (family == 'xumi') {
+            line(graphics, 5, 12, 11, 18, palette.metal)
+            line(graphics, 11, 18, 5, 23, palette.metal)
+            line(graphics, 27, 12, 21, 18, palette.metal)
+            line(graphics, 21, 18, 27, 23, palette.metal)
+            box(graphics, 13, 12, 6, 12, palette.dark)
+            line(graphics, 15, 13, 15, 23, palette.core)
+            line(graphics, 18, 13, 18, 23, palette.light)
+        } else {
+            box(graphics, 5, 12, 22, 3, palette.metal)
+            box(graphics, 5, 20, 16, 3, palette.metal)
+            box(graphics, 19, 14, 3, 9, palette.metal)
+            line(graphics, 7, 17, 17, 17, palette.core)
+            line(graphics, 23, 16, 26, 16, palette.glow)
+            dot(graphics, 6, 27, palette.core)
+            dot(graphics, 26, 5, palette.core)
+        }
+        for (int x : [3, 26]) {
+            for (int y : [3, 26]) {
+                box(graphics, x, y, 3, 3, palette.metal)
+                dot(graphics, x + 1, y, palette.glow)
+            }
+        }
+    }
+    def drawChestLid = { Graphics2D graphics, Map palette, String family, int tier ->
+        box(graphics, 0, 0, 32, 32, palette.edge)
+        box(graphics, 2, 2, 28, 28, palette.dark)
+        box(graphics, 4, 4, 24, 24, palette.base)
+        box(graphics, 3, 5, 26, 4, palette.light)
+        box(graphics, 3, 11, 26, 3, palette.metal)
+        box(graphics, 3, 23, 26, 4, palette.metal)
+        if (family == 'qiankun') {
+            line(graphics, 6, 17, 26, 17, palette.dark)
+            line(graphics, 6, 19, 26, 19, palette.light)
+            box(graphics, 9, 15, 3, 7, palette.metal)
+            box(graphics, 21, 15, 3, 7, palette.metal)
+        } else if (family == 'xumi') {
+            line(graphics, 6, 15, 12, 21, palette.core)
+            line(graphics, 12, 15, 6, 21, palette.light)
+            line(graphics, 20, 15, 26, 21, palette.light)
+            line(graphics, 26, 15, 20, 21, palette.core)
+        } else {
+            box(graphics, 6, 16, 20, 3, palette.metal)
+            box(graphics, 8, 20, 16, 2, palette.dark)
+            line(graphics, 6, 15, 10, 15, palette.core)
+            line(graphics, 22, 15, 26, 15, palette.core)
+        }
+    }
+    def drawChestTop = { Graphics2D graphics, Map palette, String family, int tier ->
+        box(graphics, 0, 0, 32, 32, palette.edge)
+        box(graphics, 2, 2, 28, 28, palette.dark)
+        box(graphics, 4, 4, 24, 24, palette.base)
+        box(graphics, 5, 5, 22, 2, palette.metal)
+        box(graphics, 5, 25, 22, 2, palette.metal)
+        if (family == 'qiankun') {
+            for (int offset : [10, 16, 22]) {
+                line(graphics, offset, 8, offset, 24, palette.metal)
+                line(graphics, 8, offset, 24, offset, palette.metal)
+            }
+            box(graphics, 8, 8, 3, 3, palette.core)
+            box(graphics, 22, 22, 3, 3, palette.glow)
+        } else if (family == 'xumi') {
+            line(graphics, 7, 7, 24, 24, palette.metal)
+            line(graphics, 24, 7, 7, 24, palette.metal)
+            for (List<Integer> point : [[8, 8], [21, 8], [8, 21], [21, 21]]) {
+                box(graphics, point[0], point[1], 3, 3, palette.core)
+            }
+            box(graphics, 14, 14, 4, 4, palette.dark)
+        } else {
+            line(graphics, 8, 8, 23, 8, palette.metal)
+            line(graphics, 8, 8, 8, 23, palette.metal)
+            line(graphics, 8, 23, 19, 23, palette.metal)
+            line(graphics, 23, 8, 23, 19, palette.metal)
+            line(graphics, 12, 12, 23, 12, palette.core)
+            line(graphics, 12, 12, 12, 23, palette.core)
+            line(graphics, 16, 16, 23, 16, palette.glow)
+            line(graphics, 16, 16, 16, 23, palette.glow)
+        }
+        if (tier >= 3) {
+            dot(graphics, 4, 16, palette.glow)
+            dot(graphics, 27, 16, palette.glow)
+        }
+    }
+    blockSpecs.each { String id, Map spec ->
+        Map palette = spec.palette
+        def panels = [
+                ''     : drawChestBody,
+                '_side': drawChestLid,
+                '_top' : drawChestTop
+        ]
+        panels.each { String suffix, Closure renderer ->
+            BufferedImage image = transparentImage()
+            Graphics2D graphics = image.createGraphics()
+            renderer(graphics, palette, spec.family as String, spec.tier as int)
+            graphics.dispose()
+            ImageIO.write(image, 'png', new File(blockDir, "${id}${suffix}.png"))
+        }
+    }
+
+    def vanillaChestCandidates = project.fileTree(new File(project.buildDir, 'neoForm')) {
+        include '**/steps/transformSource/transformed/assets/minecraft/textures/entity/chest/normal.png'
+    }.files.sort { left, right -> left.absolutePath <=> right.absolutePath }
+    if (vanillaChestCandidates.isEmpty()) {
+        throw new GradleException('Unable to locate the transformed vanilla chest texture.')
+    }
+    File vanillaChestDir = vanillaChestCandidates.last().parentFile
+    File entityChestDir = new File(outputRoot, 'entity/chest')
+    entityChestDir.mkdirs()
+
+    def withAlpha = { int color, int alpha -> ((alpha & 0xFF) << 24) | (color & 0x00FFFFFF) }
+    def drawRune = { Graphics2D graphics, Map spec, int width, int height, boolean topFace ->
+        int center = (width - 1).intdiv(2)
+        int glow = withAlpha(spec.palette.glow as int, topFace ? 210 : 245)
+        int core = withAlpha(spec.palette.core as int, topFace ? 185 : 225)
+        graphics.stroke = new BasicStroke(1.0F)
+        if (spec.family == 'qiankun') {
+            int spread = Math.min(topFace ? 8 : 6, center - 1)
+            line(graphics, center, 1, center, height - 2, core)
+            for (int y : [2, height.intdiv(2), height - 3].unique()) {
+                line(graphics, center - spread, y, center - 2, y, glow)
+                line(graphics, center + 2, y, center + spread, y, glow)
+            }
+            if ((spec.tier as int) >= 2) {
+                line(graphics, center - spread, 1, center - spread, height - 2, core)
+                line(graphics, center + spread, 1, center + spread, height - 2, core)
+            }
+            if ((spec.tier as int) >= 3) {
+                line(graphics, center - spread - 2, height.intdiv(2), center - spread, height.intdiv(2), glow)
+                line(graphics, center + spread, height.intdiv(2), center + spread + 2, height.intdiv(2), glow)
+            }
+        } else if (spec.family == 'xumi') {
+            int spread = Math.min(topFace ? 9 : 7, center - 1)
+            int middle = height.intdiv(2)
+            line(graphics, center, 1, center + spread, middle, glow)
+            line(graphics, center + spread, middle, center, height - 2, core)
+            line(graphics, center, height - 2, center - spread, middle, glow)
+            line(graphics, center - spread, middle, center, 1, core)
+            if ((spec.tier as int) >= 2) {
+                int inner = Math.max(2, spread - 3)
+                line(graphics, center, 3, center + inner, middle, core)
+                line(graphics, center + inner, middle, center, height - 4, glow)
+                line(graphics, center, height - 4, center - inner, middle, core)
+                line(graphics, center - inner, middle, center, 3, glow)
+            }
+            if ((spec.tier as int) >= 3) {
+                line(graphics, center - spread, 1, center + spread, height - 2, core)
+                line(graphics, center + spread, 1, center - spread, height - 2, core)
+            }
+        } else {
+            int spread = Math.min(topFace ? 10 : 7, center - 1)
+            int middle = height.intdiv(2)
+            line(graphics, center - spread, 1, center + spread, 1, glow)
+            line(graphics, center - spread, 1, center - spread, height - 3, core)
+            line(graphics, center - spread, height - 3, center + spread - 3, height - 3, glow)
+            line(graphics, center + spread, 1, center + spread, height - 5, core)
+            line(graphics, center - spread + 3, 3, center + spread, 3, glow)
+            line(graphics, center - spread + 3, 3, center - spread + 3, height - 1, core)
+            line(graphics, center, middle - 2, center, middle + 2, glow)
+            line(graphics, center - 2, middle + 2, center + 2, middle + 2, core)
+        }
+    }
+    def decorateChest = { BufferedImage image, Map spec, boolean doubleChest, int halfOffset ->
+        int faceX = doubleChest ? 43 : 42
+        int faceWidth = doubleChest ? 15 : 14
+        int logicalWidth = doubleChest ? 30 : 14
+
+        Graphics2D body = image.createGraphics().create(faceX, 33, faceWidth, 10) as Graphics2D
+        body.translate(-halfOffset, 0)
+        drawRune(body, spec, logicalWidth, 10, false)
+        body.dispose()
+
+        Graphics2D lid = image.createGraphics().create(faceX, 14, faceWidth, 5) as Graphics2D
+        lid.translate(-halfOffset, 0)
+        line(lid, 1, 2, logicalWidth - 2, 2, withAlpha(spec.palette.glow as int, 225))
+        if ((spec.tier as int) >= 2) {
+            line(lid, logicalWidth.intdiv(2), 0, logicalWidth.intdiv(2), 4, withAlpha(spec.palette.core as int, 215))
+        }
+        lid.dispose()
+
+        int topX = doubleChest ? 29 : 28
+        Graphics2D top = image.createGraphics().create(topX, 0, faceWidth, 14) as Graphics2D
+        top.translate(-halfOffset, 0)
+        drawRune(top, spec, logicalWidth, 14, true)
+        top.dispose()
+    }
+    blockSpecs.each { String id, Map spec ->
+        [
+                [suffix: '', source: 'normal.png', doubleChest: false, halfOffset: 0],
+                [suffix: '_left', source: 'normal_left.png', doubleChest: true, halfOffset: 0],
+                [suffix: '_right', source: 'normal_right.png', doubleChest: true, halfOffset: 15]
+        ].each { Map variant ->
+            BufferedImage source = ImageIO.read(new File(vanillaChestDir, variant.source as String))
+            BufferedImage image = new BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
+            Graphics2D copy = image.createGraphics()
+            copy.drawImage(source, 0, 0, null)
+            copy.dispose()
+            decorateChest(image, spec, variant.doubleChest as boolean, variant.halfOffset as int)
+            ImageIO.write(image, 'png', new File(entityChestDir, "${id}${variant.suffix}.png"))
+        }
+    }
+
+    def renderCircularTeleportArray = { boolean broken ->
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB)
+        Graphics2D graphics = image.createGraphics()
+        graphics.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+        int dark = broken ? argb('21182C') : argb('171128')
+        int border = broken ? argb('4B3A5F') : argb('3B2464')
+        int purple = broken ? argb('685579') : argb('8A48E6')
+        int cyan = broken ? argb('537477') : argb('59DDEB')
+        int gold = broken ? argb('776947') : argb('E3B94F')
+        int light = broken ? argb('8A8790') : argb('E9FCFF')
+
+        paint(graphics, withAlpha(dark, broken ? 205 : 235))
+        graphics.fillOval(2, 2, 60, 60)
+        graphics.stroke = new BasicStroke(3.0F)
+        paint(graphics, border)
+        if (broken) {
+            graphics.drawArc(3, 3, 58, 58, 18, 64)
+            graphics.drawArc(3, 3, 58, 58, 112, 77)
+            graphics.drawArc(3, 3, 58, 58, 231, 83)
+        } else {
+            graphics.drawOval(3, 3, 58, 58)
+        }
+        graphics.stroke = new BasicStroke(1.5F)
+        paint(graphics, purple)
+        if (broken) {
+            graphics.drawArc(8, 8, 48, 48, 35, 96)
+            graphics.drawArc(8, 8, 48, 48, 172, 118)
+        } else {
+            graphics.drawOval(8, 8, 48, 48)
+        }
+        paint(graphics, cyan)
+        if (broken) {
+            graphics.drawArc(16, 16, 32, 32, 8, 126)
+            graphics.drawArc(16, 16, 32, 32, 190, 104)
+        } else {
+            graphics.drawOval(16, 16, 32, 32)
+        }
+
+        for (int index = 0; index < 8; index++) {
+            if (broken && (index == 1 || index == 5)) {
+                continue
+            }
+            double angle = Math.toRadians(index * 45.0D - 90.0D)
+            int innerX = Math.round(32 + Math.cos(angle) * 14) as int
+            int innerY = Math.round(32 + Math.sin(angle) * 14) as int
+            int outerX = Math.round(32 + Math.cos(angle) * 24) as int
+            int outerY = Math.round(32 + Math.sin(angle) * 24) as int
+            line(graphics, innerX, innerY, outerX, outerY, index % 2 == 0 ? gold : purple)
+            paint(graphics, index % 2 == 0 ? cyan : gold)
+            graphics.fillOval(outerX - 2, outerY - 2, 5, 5)
+        }
+
+        paint(graphics, border)
+        graphics.fillPolygon(new Polygon([32, 42, 32, 22] as int[], [20, 32, 44, 32] as int[], 4))
+        graphics.stroke = new BasicStroke(2.0F)
+        paint(graphics, gold)
+        graphics.drawPolygon(new Polygon([32, 42, 32, 22] as int[], [20, 32, 44, 32] as int[], 4))
+        graphics.stroke = new BasicStroke(1.0F)
+        line(graphics, 32, 23, 32, 41, cyan)
+        line(graphics, 25, 28, 39, 28, light)
+        line(graphics, 27, 32, 37, 32, purple)
+        line(graphics, 25, 36, 31, 36, light)
+        line(graphics, 33, 36, 39, 36, light)
+
+        if (broken) {
+            graphics.stroke = new BasicStroke(2.0F)
+            line(graphics, 5, 18, 17, 24, dark)
+            line(graphics, 17, 24, 13, 35, dark)
+            line(graphics, 48, 11, 43, 23, dark)
+            line(graphics, 43, 23, 53, 31, dark)
+            line(graphics, 27, 47, 34, 54, dark)
+            line(graphics, 34, 54, 31, 62, dark)
+        }
+        graphics.dispose()
+        image
+    }
+    ImageIO.write(renderCircularTeleportArray(false), 'png', new File(blockDir, 'psynergy_teleport_array.png'))
+    ImageIO.write(renderCircularTeleportArray(true), 'png', new File(blockDir, 'broken_psynergy_teleport_array.png'))
+
+    def drawTemplate = { Graphics2D graphics, Map palette, String family, int tier ->
+        poly(graphics, [[7, 2], [25, 2], [29, 6], [29, 26], [25, 30], [7, 30], [3, 26], [3, 6]], palette.edge)
+        poly(graphics, [[8, 4], [24, 4], [27, 7], [27, 25], [24, 28], [8, 28], [5, 25], [5, 7]], argb('8A765F'))
+        box(graphics, 8, 7, 16, 17, argb('BBA789'))
+        box(graphics, 10, 9, 12, 13, argb('D1C09E'))
+        if (family == 'qiankun') {
+            oval(graphics, 11, 10, 10, 10, palette.dark)
+            line(graphics, 16, 11, 16, 19, palette.core)
+            line(graphics, 12, 15, 20, 15, palette.core)
+        } else if (family == 'xumi') {
+            poly(graphics, [[16, 9], [22, 15], [16, 21], [10, 15]], palette.dark)
+            poly(graphics, [[16, 11], [20, 15], [16, 19], [12, 15]], palette.core)
+        } else {
+            poly(graphics, [[16, 8], [22, 13], [21, 21], [16, 24], [11, 21], [10, 13]], palette.dark)
+            oval(graphics, 13, 13, 7, 8, palette.core)
+        }
+        for (int index = 0; index < 5; index++) {
+            box(graphics, 7 + index * 4, 26, 2, 2, index < tier + 1 ? palette.glow : palette.dark)
+        }
+        line(graphics, 5, 8, 8, 5, argb('E2D2B1'))
+        line(graphics, 24, 27, 27, 24, argb('665747'))
+    }
+    def drawImprint = { Graphics2D graphics, Map palette, int tier ->
+        poly(graphics, [[16, 2], [24, 5], [30, 13], [29, 21], [22, 29], [10, 29], [3, 21], [2, 13], [8, 5]], palette.edge)
+        poly(graphics, [[16, 4], [23, 7], [27, 13], [26, 20], [21, 26], [11, 26], [6, 20], [5, 13], [9, 7]], palette.metal)
+        poly(graphics, [[16, 7], [22, 9], [25, 15], [23, 21], [19, 24], [12, 23], [8, 19], [8, 12], [12, 8]], palette.base)
+        oval(graphics, 10, 9, 12, 13, palette.dark)
+        oval(graphics, 12, 11, 8, 9, palette.core)
+        box(graphics, 15, 12, 2, 7, palette.glow)
+        line(graphics, 12, 15, 20, 15, palette.glow)
+        if (tier >= 2) {
+            dot(graphics, 7, 8, palette.core)
+            dot(graphics, 24, 8, palette.core)
+        }
+        if (tier >= 3) {
+            dot(graphics, 5, 24, palette.glow)
+            dot(graphics, 26, 24, palette.glow)
+            box(graphics, 14, 3, 5, 2, palette.glow)
+        }
+    }
+    def drawCore = { Graphics2D graphics, Map palette, int tier ->
+        poly(graphics, [[16, 1], [25, 7], [29, 16], [25, 25], [16, 31], [7, 25], [3, 16], [7, 7]], palette.edge)
+        poly(graphics, [[16, 3], [23, 8], [27, 16], [23, 24], [16, 28], [9, 24], [5, 16], [9, 8]], palette.base)
+        poly(graphics, [[16, 5], [20, 10], [23, 16], [20, 23], [16, 26], [12, 23], [9, 16], [12, 10]], palette.light)
+        poly(graphics, [[16, 8], [21, 16], [16, 24], [11, 16]], palette.dark)
+        oval(graphics, 12, 12, 9, 9, palette.core)
+        box(graphics, 15, 13, 3, 5, palette.glow)
+        if (tier >= 2) {
+            line(graphics, 8, 7, 12, 10, palette.glow)
+            line(graphics, 20, 22, 24, 25, palette.glow)
+        }
+        if (tier >= 3) {
+            line(graphics, 20, 10, 24, 7, palette.core)
+            line(graphics, 8, 25, 12, 22, palette.core)
+            dot(graphics, 16, 1, palette.glow)
+        }
+    }
+
+    def itemSpecs = [
+            qiankun_imprint_template       : [palette: palettes.qiankun1, family: 'qiankun', tier: 1, template: true],
+            qiankun_spirit_imprint_template: [palette: palettes.qiankun2, family: 'qiankun', tier: 2, template: true],
+            qiankun_mystic_imprint_template: [palette: palettes.qiankun3, family: 'qiankun', tier: 3, template: true],
+            xumi_core_template             : [palette: palettes.xumi1, family: 'xumi', tier: 1, template: true],
+            xumi_spirit_core_template      : [palette: palettes.xumi2, family: 'xumi', tier: 2, template: true],
+            xumi_mystic_core_template      : [palette: palettes.xumi3, family: 'xumi', tier: 3, template: true],
+            jiezi_true_core_template       : [palette: palettes.jiezi, family: 'jiezi', tier: 4, template: true],
+            qiankun_imprint                : [palette: palettes.qiankun1, family: 'qiankun', tier: 1],
+            qiankun_spirit_imprint         : [palette: palettes.qiankun2, family: 'qiankun', tier: 2],
+            qiankun_mystic_imprint         : [palette: palettes.qiankun3, family: 'qiankun', tier: 3],
+            xumi_core                      : [palette: palettes.xumi1, family: 'xumi', tier: 1],
+            xumi_spirit_core               : [palette: palettes.xumi2, family: 'xumi', tier: 2],
+            xumi_mystic_core               : [palette: palettes.xumi3, family: 'xumi', tier: 3],
+            jiezi_true_core                : [palette: palettes.jiezi, family: 'jiezi', tier: 4]
+    ]
+
+    File itemDir = new File(outputRoot, 'item')
+    itemDir.mkdirs()
+    itemSpecs.each { String id, Map spec ->
+        BufferedImage image = transparentImage()
+        Graphics2D graphics = image.createGraphics()
+        if (spec.template) {
+            drawTemplate(graphics, spec.palette, spec.family as String, spec.tier as int)
+        } else if (spec.family == 'qiankun') {
+            drawImprint(graphics, spec.palette, spec.tier as int)
+        } else if (spec.family == 'xumi') {
+            drawCore(graphics, spec.palette, spec.tier as int)
+        } else {
+            drawJieziSigil(graphics, spec.palette)
+        }
+        graphics.dispose()
+        ImageIO.write(image, 'png', new File(itemDir, "${id}.png"))
+    }
+
+    def face = { String texture, List<Number> uv ->
+        [uv: uv, texture: texture]
+    }
+    def chestElement = { List<Number> from, List<Number> to, String sideTexture, String topTexture, String bottomTexture ->
+        [
+                from : from,
+                to   : to,
+                faces: [
+                        down : face(bottomTexture, [0, 0, 16, 16]),
+                        up   : face(topTexture, [0, 0, 16, 16]),
+                        north: face(sideTexture, [0, 0, 16, 16]),
+                        south: face(sideTexture, [16, 0, 0, 16]),
+                        west : face(sideTexture, [0, 0, 16, 16]),
+                        east : face(sideTexture, [16, 0, 0, 16])
+                ]
+        ]
+    }
+    def lockElement = { List<Number> from, List<Number> to ->
+        [
+                from : from,
+                to   : to,
+                faces: [
+                        down : face('#trim', [5, 10, 11, 12]),
+                        up   : face('#trim', [5, 4, 11, 6]),
+                        north: face('#trim', [5, 4, 11, 12]),
+                        south: face('#trim', [5, 4, 11, 12]),
+                        west : face('#trim', [5, 4, 6, 12]),
+                        east : face('#trim', [10, 4, 11, 12])
+                ]
+        ]
+    }
+    def modelSpecs = [
+            condensed_chest_qiankun_i  : [body: [[1, 0, 1], [15, 10, 15]], lid: [[1, 10, 1], [15, 14, 15]], ridge: [[2, 14, 2], [14, 14.5, 14]], lock: [[7, 6, 0], [9, 11, 1]]],
+            condensed_chest_qiankun_ii : [body: [[1, 0, 1], [15, 10, 15]], lid: [[1, 10, 1], [15, 14, 15]], ridge: [[2, 14, 2], [14, 14.5, 14]], lock: [[7, 6, 0], [9, 11, 1]]],
+            condensed_chest_qiankun_iii: [body: [[1, 0, 1], [15, 10, 15]], lid: [[1, 10, 1], [15, 14, 15]], ridge: [[2, 14, 2], [14, 14.5, 14]], lock: [[7, 6, 0], [9, 11, 1]]],
+            condensed_chest_xumi_i     : [body: [[1, 0, 1], [15, 10, 15]], lid: [[1, 10, 1], [15, 14, 15]], ridge: [[2, 14, 2], [14, 14.5, 14]], lock: [[7, 6, 0], [9, 11, 1]]],
+            condensed_chest_xumi_ii    : [body: [[1, 0, 1], [15, 10, 15]], lid: [[1, 10, 1], [15, 14, 15]], ridge: [[2, 14, 2], [14, 14.5, 14]], lock: [[7, 6, 0], [9, 11, 1]]],
+            condensed_chest_xumi_iii   : [body: [[1, 0, 1], [15, 10, 15]], lid: [[1, 10, 1], [15, 14, 15]], ridge: [[2, 14, 2], [14, 14.5, 14]], lock: [[7, 6, 0], [9, 11, 1]]],
+            condensed_chest_jiezi      : [body: [[1, 0, 1], [15, 10, 15]], lid: [[1, 10, 1], [15, 14, 15]], ridge: [[2, 14, 2], [14, 14.5, 14]], lock: [[7, 6, 0], [9, 11, 1]]]
+    ]
+
+    File modelDir = new File(outputRoot.parentFile, 'models/block')
+    modelDir.mkdirs()
+    modelSpecs.each { String id, Map spec ->
+        def model = [
+                ambientocclusion: true,
+                textures       : [particle: '#body'],
+                elements       : [
+                        chestElement(spec.body[0], spec.body[1], '#body', '#body', '#body'),
+                        chestElement(spec.lid[0], spec.lid[1], '#lid', '#top', '#body'),
+                        chestElement(spec.ridge[0], spec.ridge[1], '#lid', '#top', '#lid'),
+                        lockElement(spec.lock[0], spec.lock[1])
+                ]
+        ]
+        new File(modelDir, "${id}.json").setText(JsonOutput.prettyPrint(JsonOutput.toJson(model)) + System.lineSeparator(), 'UTF-8')
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "RBR",
+    "CIC"
+  ],
+  "key": {
+    "C": {"item": "yichederrpg:copper_plate"},
+    "P": {"item": "yichederrpg:spirit_stone_powder"},
+    "R": {"item": "minecraft:redstone"},
+    "B": {"item": "minecraft:bucket"},
+    "I": {"item": "minecraft:iron_ingot"}
+  },
+  "result": {
+    "id": "yichederrpg:spirit_fluid_pump",
+    "count": 1
+  }
+}

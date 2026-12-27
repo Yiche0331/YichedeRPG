@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SHS",
+    "OCO",
+    "SHS"
+  ],
+  "key": {
+    "S": { "item": "yichederrpg:space_stone" },
+    "H": { "tag": "yichederrpg:spirit_stones" },
+    "O": { "item": "minecraft:obsidian" },
+    "C": { "item": "yichederrpg:psynergy_teleport_core" }
+  },
+  "result": {
+    "id": "yichederrpg:psynergy_teleport_array",
+    "count": 1
+  }
+}

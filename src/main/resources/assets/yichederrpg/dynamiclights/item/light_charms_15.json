@@ -1,0 +1,27 @@
+{
+  "match": {
+    "items": [
+      "yichederrpg:lantern_charm",
+      "yichederrpg:torch_charm",
+      "yichederrpg:glowstone_charm",
+      "yichederrpg:sea_lantern_charm",
+      "yichederrpg:ochre_froglight_charm",
+      "yichederrpg:verdant_froglight_charm",
+      "yichederrpg:pearlescent_froglight_charm",
+      "yichederrpg:end_rod_charm",
+      "yichederrpg:jack_o_lantern_charm",
+      "yichederrpg:shroomlight_charm",
+      "yichederrpg:stable_lantern_charm",
+      "yichederrpg:stable_torch_charm",
+      "yichederrpg:stable_glowstone_charm",
+      "yichederrpg:stable_sea_lantern_charm",
+      "yichederrpg:stable_ochre_froglight_charm",
+      "yichederrpg:stable_verdant_froglight_charm",
+      "yichederrpg:stable_pearlescent_froglight_charm",
+      "yichederrpg:stable_end_rod_charm",
+      "yichederrpg:stable_jack_o_lantern_charm",
+      "yichederrpg:stable_shroomlight_charm"
+    ]
+  },
+  "luminance": 15
+}

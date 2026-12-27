@@ -1,0 +1,214 @@
+{
+  "entries": [
+    {
+      "id": "source/wild_herb_biomes",
+      "category": "取得來源",
+      "title": "野生藥草分布",
+      "item": "yichederrpg:spiritroot_herb",
+      "summary": "十二種靈草會透過世界生成出現在主世界指定生態域，生成時會把下方土壤轉成濕潤耕地並生成成熟藥草。",
+      "how_to_get": "到對應生態域尋找成熟野生藥草，採收後可把掉落的藥草當種子帶回農田或靈田種植。",
+      "details": [
+        "血芽草、靈髓根：森林、平原、向日葵平原、草甸。",
+        "魔露花：沼澤、紅樹林沼澤、黑森林、蘑菇島。",
+        "風息草：丘陵、山地、莽原、莽原高原、破碎莽原、草甸。",
+        "赤焰芝、日焰花：沙漠、惡地、侵蝕惡地、莽原系生態域。",
+        "玄霜蓮：雪原、冰刺、雪林、凍河、雪坡林。",
+        "雷紋草：風襲丘陵、風襲森林、礫石丘陵、裸岩山峰、尖峭山峰。",
+        "月影葉：黑森林、森林、沼澤、紅樹林沼澤。",
+        "地髓根：裸岩山峰、風襲丘陵、礫石丘陵、草甸。",
+        "玉心草：叢林、竹林、疏林叢林。",
+        "魂蘭：櫻花林、繁花森林、草甸。"
+      ],
+      "keywords": ["wild_herb", "野生藥草", "生態域", "森林", "平原", "沼澤", "沙漠", "雪原", "山地", "叢林", "櫻花林"]
+    },
+    {
+      "id": "source/spirit_farmland_and_mutation",
+      "category": "取得來源",
+      "title": "靈田、成熟收成與變異精粹",
+      "item": "yichederrpg:mutated_herb_essence",
+      "summary": "靈草可種在普通耕地或靈田上；靈田會額外加速成長，成熟收成時可能產生變異藥材精粹。",
+      "how_to_get": "用草木精華右鍵普通耕地可轉為靈田；成熟藥草種在靈田、有效靈脈範圍或主城聚靈池附近時，收成有機率掉落變異藥材精粹。",
+      "details": [
+        "靈田基礎變異機率為 4%。",
+        "有效靈脈會依靈脈階級追加變異機率，且靈脈靈氣需至少 50%。",
+        "主城聚靈池半徑內若仍有靈液，會追加變異機率；聚靈池盈餘狀態會再提高機率。",
+        "總變異機率最高 10%。",
+        "收成成熟藥草時會消耗下方靈田狀態，建議把高階藥草種在靈田或靈脈附近。"
+      ],
+      "keywords": ["spirit_farmland", "mutated_herb_essence", "靈田", "變異藥材精粹", "聚靈池", "靈脈", "收成"]
+    },
+    {
+      "id": "recipe/early_crafting_sources",
+      "category": "配方",
+      "title": "前期功能道具配方",
+      "item": "yichederrpg:teleport_book",
+      "summary": "傳送書、生物運輸、動物飼料與接駁定位點都有實際製作配方。",
+      "how_to_get": "在工作台依配方製作；任務或管理員也可以作為新手補發來源。",
+      "details": [
+        "傳送書：黑曜石、書、終界珍珠。",
+        "空島生物通行證：紙、拴繩、終界珍珠。",
+        "動物飼料：小麥與小麥種子，1 次製作 4 個。",
+        "接駁定位點：紫水晶碎片、終界珍珠、石磚、指南針、紅石。",
+        "靈草萃取器：銅錠、玻璃、漏斗、石磚、紅石。"
+      ],
+      "keywords": ["teleport_book", "animal_transport_pass", "animal_feed", "animal_docking_anchor", "herb_essence_extractor", "配方", "製作"]
+    },
+    {
+      "id": "recipe/alchemy_workstations",
+      "category": "配方",
+      "title": "煉丹工作方塊配方",
+      "item": "yichederrpg:rough_alchemy_furnace",
+      "summary": "丹爐與煉丹相關工作方塊以逐階升級為主，越高階越依賴靈氣、精華與稀有材料。",
+      "how_to_get": "先製作粗製丹爐，再依序升級青銅、玄鐵、靈紋、天品丹爐；其他工作方塊可透過工作台製作。",
+      "details": [
+        "粗製丹爐：磚、銅錠、營火。",
+        "青銅丹爐：粗製丹爐、銅錠、鐵錠。",
+        "玄鐵丹爐：青銅丹爐、鐵方塊、黑曜石。",
+        "靈紋丹爐：玄鐵丹爐、紫水晶碎片、靈氣精華、綠寶石。",
+        "天品丹爐：靈紋丹爐、鑽石方塊、雷紋精華、靈氣精華、下界之星。",
+        "靈田灌注器、靈石研磨台、靈能爐、靈鍛砧、聚靈台與靈脈穩定器都有工作台配方，可搜尋對應名稱查找。"
+      ],
+      "keywords": ["rough_alchemy_furnace", "bronze_alchemy_furnace", "black_iron_alchemy_furnace", "spirit_alchemy_furnace", "heavenly_alchemy_furnace", "spirit_farmland_infuser", "spirit_stone_grinding_table", "spirit_energy_furnace", "spirit_forging_anvil", "spirit_gathering_platform", "spirit_vein_stabilizer", "丹爐配方"]
+    },
+    {
+      "id": "recipe/alchemy_formulas_and_pills",
+      "category": "配方",
+      "title": "丹方研究與丹藥材料",
+      "item": "yichederrpg:alchemy_formula_fragment",
+      "summary": "低階丹方可直接以紙、墨囊、草木精華與指定靈草製作；中高階丹方需要丹方殘頁、精華與特殊材料研究。",
+      "how_to_get": "先取得丹方線索或丹方殘頁，再依配方研究中高階丹方；拿到丹方後放入丹爐煉製對應丹藥。",
+      "details": [
+        "丹方殘頁：紙、墨囊、4 個丹方線索。",
+        "回春丹方：紙、墨囊、草木精華、血芽草。",
+        "回靈丹方：紙、墨囊、草木精華、魔露花。",
+        "回氣丹方：紙、墨囊、草木精華、風息草。",
+        "清毒丹方：紙、墨囊、草木精華、玄霜蓮。",
+        "聚靈、凝神、淬體、疾風、避火、避水等丹方需要丹方殘頁與對應精華或藥草。",
+        "破障、護脈、玄元等高階丹方會消耗更多丹方殘頁，並需要變異藥材精粹或高階精華。"
+      ],
+      "keywords": ["alchemy_formula_clue", "alchemy_formula_fragment", "rejuvenation_pill_formula", "mana_return_pill_formula", "vigor_return_pill_formula", "cleansing_pill_formula", "spirit_gathering_pill_formula", "barrier_breaking_pill_formula", "meridian_guard_pill_formula", "mystic_origin_pill_formula", "丹方研究", "丹藥材料"]
+    },
+    {
+      "id": "recipe/essence_processing",
+      "category": "配方",
+      "title": "精華加工",
+      "item": "yichederrpg:spirit_essence",
+      "summary": "草木精華與靈草可進一步加工成靈氣、火焰、寒霜與雷紋精華，供丹方、丹藥與高階工作方塊使用。",
+      "how_to_get": "先用靈草萃取器處理草藥與作物取得基礎材料，再用工作台配方合成屬性精華。",
+      "details": [
+        "靈氣精華：草木精華、魔露花、靈髓根、紫水晶碎片。",
+        "赤焰精華：草木精華、赤焰芝、烈焰粉。",
+        "玄霜精華：草木精華、玄霜蓮、雪塊。",
+        "雷紋精華：草木精華、雷紋草、紅石、銅錠。",
+        "凝爐粉：丹灰、黏土球、紫水晶碎片。",
+        "護丹玉：凝爐粉、靈氣精華、綠寶石、紫水晶碎片。"
+      ],
+      "keywords": ["herb_essence", "spirit_essence", "flame_essence", "frost_essence", "thunder_essence", "stabilizing_powder", "pill_guard_jade", "精華", "加工"]
+    },
+    {
+      "id": "recipe/combat_and_firearms",
+      "category": "配方",
+      "title": "箭矢、靈槍與彈藥配方",
+      "item": "yichederrpg:spirit_bullet",
+      "summary": "箭矢、靈槍與彈藥有完整工作台配方，靈槍流派前中期可以靠製作補足武器與消耗品。",
+      "how_to_get": "金屬箭矢以金屬材料、木棒與羽毛製作；靈槍以鐵、銅、紅石、靈石粉等材料製作；彈藥以靈石粉、火藥與金屬材料製作。",
+      "details": [
+        "銅、鐵、金、鑽石箭矢：對應材料、木棒、羽毛，1 次 8 支。",
+        "獄髓箭矢：可用 8 支箭矢 + 獄髓錠做 16 支，或 8 支鐵箭 + 獄髓碎片做 8 支。",
+        "普通靈彈：銅錠、鐵粒、靈石粉、火藥，1 次 16 發。",
+        "高純度靈彈：普通靈彈、高純度靈石粉、紅石，1 次 8 發。",
+        "手槍、步槍、左輪、霰彈、衝鋒、狙擊、榴彈、機槍都可製作；高階槍械通常需要高純度靈石粉或特殊元件。"
+      ],
+      "keywords": ["copper_arrow", "iron_arrow", "gold_arrow", "diamond_arrow", "netherite_arrow", "spirit_bullet", "high_purity_spirit_bullet", "spirit_pistol", "spirit_rifle", "spirit_revolver", "spirit_shotgun", "spirit_smg", "spirit_sniper", "spirit_grenade_launcher", "spirit_machine_gun", "靈槍配方", "彈藥配方"]
+    },
+    {
+      "id": "recipe/spirit_vein_tools",
+      "category": "配方",
+      "title": "靈脈工具配方",
+      "item": "yichederrpg:spirit_vein_record_book",
+      "summary": "靈脈工具主要用於記錄、導引、穩定與延伸靈脈網路。",
+      "how_to_get": "完成靈脈主線後，可用靈石粉、靈氣精華、紫水晶、紅石與石材逐步製作。",
+      "details": [
+        "靈脈記錄冊：紙、紫水晶碎片、靈氣精華、書。",
+        "引靈陣：靈石粉、紫水晶碎片、金粒、紅石、平滑石半磚，1 次 4 個。",
+        "引靈中繼陣：引靈陣、中品靈石、紫水晶碎片、紅石。",
+        "引靈樁：引靈陣、靈石粉、鐵錠、紫水晶碎片，1 次 4 個。",
+        "靈脈穩定器：靈石粉、紫水晶碎片、金錠、靈氣精華、紅石、深板岩。"
+      ],
+      "keywords": ["spirit_vein_record_book", "spirit_guiding_array", "spirit_guiding_relay", "spirit_guiding_stake", "spirit_vein_stabilizer", "靈脈工具", "引靈"]
+    },
+    {
+      "id": "equipment/accessory_attributes",
+      "category": "飾品",
+      "title": "飾品屬性明細",
+      "item": "yichederrpg:star_guard_ring",
+      "summary": "裂隙飾品分成套裝飾品與單件高階飾品，適合依武器流派與副本需求選擇。",
+      "how_to_get": "主要從裂隙飾品箱、裂隙飾品碎片兌換、主線後段、高階副本或活動取得。",
+      "details": [
+        "星痕守護：戒指生命 +30、物理減傷 +3%；項鍊生命 +50、魔法減傷 +3%。",
+        "烈焰征服：戒指物攻 +35、暴擊率 +3%；項鍊物攻 +45、暴擊傷害 +12%。",
+        "霜月祕儀：戒指魔攻 +40、魔力 +80；項鍊魔攻 +55、魔力 +60、冷卻縮減 +3%。",
+        "風穿者：戒指遠程傷害 +8%、弓拉弦速度 +15%；項鍊暴擊率 +4%、遠程傷害 +10%。",
+        "深淵汲取：戒指物理吸血 +2%、物攻 +25；項鍊生命 +40、魔法吸血 +2%。",
+        "漂泊者幸運：戒指幸運 +12；項鍊幸運 +18。",
+        "鋼心項鍊：生命 +100、物理減傷 +5%。",
+        "祕法迴路戒指：魔力 +120、魔攻 +30。",
+        "破戰者戒指：物攻 +80、暴擊傷害 +20%、物理減傷 -3%。",
+        "時砂項鍊：魔力 +60、耐力 +60、冷卻縮減 +5%。"
+      ],
+      "keywords": ["accessory", "star_guard", "flame_conqueror", "frostmoon_arcana", "windpiercer", "abyss_siphon", "wanderer_luck", "steelheart", "arcane_circuit", "warbreaker", "timesand", "飾品屬性", "戒指", "項鍊"]
+    },
+    {
+      "id": "equipment/first_job_armor_flow",
+      "category": "進階",
+      "title": "冒險者補給裝備與推薦",
+      "item": "yichederrpg:first_job_training_chestplate",
+      "summary": "冒險者補給裝備依流派與等級區間分成五段，讓玩家在 1-100 級都有基本裝備銜接。",
+      "how_to_get": "向技能教官選擇目前可領取的流派補給。生命位階成長與裝備選擇分開，不需要接舊轉職任務。",
+      "details": [
+        "1-20：入門裝備區間，可搭配已達學習門檻的技能。",
+        "21-40：初階副本階段，建議開始搭配技能殘頁與精煉。",
+        "41-60：中階副本階段，開始需要注意飾品與補給。",
+        "61-80：巢穴與裂隙前置階段，裝備落後會明顯增加死亡風險。",
+        "81-100：高階裂隙與後段主線階段，建議搭配裂隙武器與飾品。"
+      ],
+      "keywords": ["first_job", "training_armor", "階級補給", "冒險者裝備", "近戰裝備", "刺殺裝備", "射擊裝備", "靈槍裝備", "魔導裝備"]
+    },
+    {
+      "id": "quest/main_story_flow",
+      "category": "任務流程",
+      "title": "系統學習順序（非任務章節）",
+      "item": "yichederrpg:spirit_vein_record_book",
+      "summary": "以下是熟悉現有系統的建議順序，不代表已實作的任務章節，也不會更動或解鎖你的主線。",
+      "how_to_get": "實際任務依右側 HUD 與 NPC 符號推進；不知道系統用途時可按下列順序查閱手冊。",
+      "details": [
+        "先熟悉：主城認識、傳送書、補給券、技能書與任務 HUD。",
+        "接著認識：進階教學，導入精煉、技能升級、日常任務與第一個副本。",
+        "成長準備：生命位階突破、技能學習門檻與教官補給，與職業無綁定。",
+        "戰鬥挑戰：副本事件，學會核心、祭壇、寶藏、救援、追獵與動態經驗獎勵。",
+        "材料加工：煉丹與靈草，取得靈草萃取器、粗製丹爐、低階丹方與基礎恢復丹藥。",
+        "野外探索：靈脈探索，取得靈脈記錄冊、靈石、靈田、穩定器與引靈裝置。",
+        "巢穴目標：怪物巢穴，清理連鎖巢穴、取得裂隙碎片並準備進入裂隙副本。",
+        "裂隙目標：裂隙核心與守衛，處理有限增援、追獵者、守衛與裂隙飾品箱。",
+        "後期養成：高階養成，導向天品丹爐、九轉還魂丹、裂隙武器與套裝飾品。"
+      ],
+      "keywords": ["main_story_flow", "主線流程", "章節", "下一步", "卡任務", "後續規劃"]
+    },
+    {
+      "id": "quest/daily_and_reward_sources",
+      "category": "任務流程",
+      "title": "日常與獎勵來源定位",
+      "item": "yichederrpg:supply_ticket",
+      "summary": "日常任務適合提供穩定經驗與基礎養成材料，但不應取代主線、副本與裂隙的核心推進。",
+      "how_to_get": "與任務管理員對話選擇日常任務；完成後依任務板回報取得獎勵。",
+      "details": [
+        "日常任務：穩定給經驗、補給券、強化券、精煉石與基礎材料。",
+        "副本事件：提供動態經驗、潛能方塊、丹方線索、精煉材料、技能升級藥水與事件獎勵。",
+        "怪物巢穴：偏向裂隙前置材料、精英怪清除與裂隙碎片。",
+        "裂隙副本：偏向裂隙碎片、裂隙飾品箱、裂隙武器與高階主線材料。",
+        "主線任務：負責解鎖系統與給關鍵道具，不建議只把重要道具塞進日常。"
+      ],
+      "keywords": ["daily_reward", "日常獎勵", "補給券", "強化券", "精煉石", "副本獎勵", "裂隙獎勵"]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "M M",
+    "FDF"
+  ],
+  "key": {
+    "M": "minecraft:phantom_membrane",
+    "F": "minecraft:feather",
+    "D": "minecraft:diamond"
+  },
+  "result": {
+    "id": "minecraft:elytra",
+    "count": 1
+  }
+}

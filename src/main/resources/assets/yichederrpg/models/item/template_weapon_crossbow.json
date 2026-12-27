@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [0, 0, 0],
+      "scale": [1.06, 1.06, 1.06]
+    },
+    "ground": {
+      "translation": [0, 2.5, 0],
+      "scale": [0.55, 0.55, 0.55]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "scale": [0.94, 0.94, 0.94]
+    }
+  }
+}

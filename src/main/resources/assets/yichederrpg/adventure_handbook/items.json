@@ -1,0 +1,404 @@
+{
+  "entries": [
+    {
+      "id": "item/teleport_book",
+      "category": "物品",
+      "title": "傳送書",
+      "item": "yichederrpg:teleport_book",
+      "summary": "回到 RPG 主城的基礎道具。",
+      "how_to_get": "依照新手教學收集黑曜石、書與終界珍珠後製作。",
+      "details": ["建議新玩家身上常備一本。"],
+      "keywords": ["teleport_book", "回城", "hub"]
+    },
+    {
+      "id": "item/supply_ticket",
+      "category": "物品",
+      "title": "補給券",
+      "item": "yichederrpg:supply_ticket",
+      "summary": "打開後取得補給品，前期常見於教學與副本獎勵。",
+      "how_to_get": "新手教學、進階教學、副本核心獎勵、貪婪祭壇與部分抽獎獎勵會給。",
+      "details": ["適合前中期補血、補魔與補食物。"],
+      "keywords": ["supply_ticket", "補給", "ticket"]
+    },
+    {
+      "id": "item/enhancement_ticket",
+      "category": "物品",
+      "title": "強化券",
+      "item": "yichederrpg:enhancement_ticket",
+      "summary": "打開後取得裝備養成相關資源。",
+      "how_to_get": "新手教學、副本核心獎勵、貪婪祭壇、主線與部分抽獎獎勵會給。",
+      "details": ["常與精煉石、保護卷軸與祝福卷軸一起使用。"],
+      "keywords": ["enhancement_ticket", "強化", "ticket"]
+    },
+    {
+      "id": "item/refine_stone",
+      "category": "材料",
+      "title": "精煉石",
+      "item": "yichederrpg:refine_stone_advanced",
+      "summary": "裝備精煉的核心材料，分成普通、高級、優質與傳說品質。",
+      "how_to_get": "教學、拆解裝備、副本事件、怪物巢穴、裂隙事件與抽獎可取得不同品質。",
+      "details": [
+        "普通精煉石適合早期裝備。",
+        "高級精煉石常見於中期副本事件。",
+        "優質與傳說精煉石建議留給冒險者補給或高階裝備。"
+      ],
+      "keywords": ["refine_stone_normal", "refine_stone_advanced", "refine_stone_premium", "refine_stone_legendary", "精煉"]
+    },
+    {
+      "id": "item/repair_stone",
+      "category": "材料",
+      "title": "修復石",
+      "item": "yichederrpg:repair_stone",
+      "summary": "修復或維護 RPG 裝備的材料。",
+      "how_to_get": "新手教學、拆解裝備、副本核心獎勵、廢棄農場與失落守衛救援事件可取得。",
+      "details": ["拆解不需要的裝備是穩定來源。"],
+      "keywords": ["repair_stone", "修復", "拆解"]
+    },
+    {
+      "id": "item/scrolls",
+      "category": "物品",
+      "title": "祝福卷軸與保護卷軸",
+      "item": "yichederrpg:protection_scroll",
+      "summary": "裝備精煉輔助道具。",
+      "how_to_get": "祝福卷軸可從新手教學、抽獎或獎勵取得；保護卷軸可從雪暴區域、揮發區域、抽獎與高階獎勵取得。",
+      "details": ["中後期裝備精煉前建議先確認是否需要保護卷軸。"],
+      "keywords": ["blessing_scroll", "protection_scroll", "祝福", "保護"]
+    },
+    {
+      "id": "item/potential_cube",
+      "category": "物品",
+      "title": "潛能方塊",
+      "item": "yichederrpg:potential_cube_basic",
+      "summary": "用於潛能相關養成的方塊，分成基礎、進階與輝光。",
+      "how_to_get": "基礎潛能方塊來自多數副本事件；進階潛能方塊來自高等埋藏寶藏、貪婪祭壇與抽獎；輝光潛能方塊主要來自抽獎高獎級或活動。",
+      "details": ["越高階的潛能方塊越建議留給重要裝備。"],
+      "keywords": ["potential_cube_basic", "potential_cube_advanced", "potential_cube_radiant", "潛能"]
+    },
+    {
+      "id": "item/skill_book",
+      "category": "技能",
+      "title": "技能書與技能書包",
+      "item": "yichederrpg:skill_book",
+      "summary": "學習技能的核心道具，技能書包可開出不同技能書。",
+      "how_to_get": "新手教學、任務、副本、獎勵箱、抽獎或技能書包取得。",
+      "details": [
+        "自選技能書包可搜尋名稱，並依主動／被動、可學／已學及 MP／SP 基礎消耗篩選；取得書不代表已學會。",
+        "學習需要達到指定等級與已完成生命位階；施放時是否需要武器是另一項條件，詳見技能提示。"
+      ],
+      "keywords": ["skill_book", "random_skill_book", "select_skill_book", "sp_skill_book", "mp_skill_book", "技能"]
+    },
+    {
+      "id": "item/skill_pages",
+      "category": "技能",
+      "title": "技能殘頁",
+      "item": "yichederrpg:class_skill_page_pack",
+      "summary": "技能書兌換與武器流派技能養成材料。",
+      "how_to_get": "技能教官商店、類型技能殘頁包、副本事件與任務獎勵可取得；實際獎勵以任務畫面為準。",
+      "details": [
+        "包含近戰、刺殺、射擊、魔導、靈槍與通用技能殘頁包。",
+        "靈槍技能殘頁由槍械子系統與技能教官內容提供。"
+      ],
+      "keywords": ["warrior_skill_page", "assassin_skill_page", "hunter_skill_page", "mage_skill_page", "common_skill_page", "class_skill_page_pack", "殘頁"]
+    },
+    {
+      "id": "item/skill_upgrade_potion",
+      "category": "技能",
+      "title": "技能升級藥水",
+      "item": "yichederrpg:skill_upgrade_potion",
+      "summary": "提升技能等級或技能養成用道具。",
+      "how_to_get": "新手教學、進階引導、木乃伊伏擊、冰封祭壇、裂隙追獵者狩獵、主線後段與抽獎可取得。",
+      "details": ["副本事件是中期穩定來源。"],
+      "keywords": ["skill_upgrade_potion", "技能升級"]
+    },
+    {
+      "id": "item/rift_fragments",
+      "category": "裂隙",
+      "title": "裂隙碎片",
+      "item": "yichederrpg:rift_weapon_fragment",
+      "summary": "裂隙武器碎片與裂隙飾品碎片是裂隙裝備與後段主線材料。",
+      "how_to_get": "裂隙封印序列、裂隙追獵者狩獵、主線裂隙迴響、連鎖巢穴、裂隙守衛等內容可取得。",
+      "details": [
+        "裂隙武器碎片偏向武器與主線材料。",
+        "裂隙飾品碎片偏向飾品箱與飾品養成。"
+      ],
+      "keywords": ["rift_weapon_fragment", "rift_accessory_fragment", "裂隙碎片"]
+    },
+    {
+      "id": "item/rift_accessory_boxes",
+      "category": "裂隙",
+      "title": "裂隙飾品箱",
+      "item": "yichederrpg:rift_unidentified_accessory_box",
+      "summary": "可取得裂隙飾品的箱子，包含未鑑定、戒指與項鍊箱。",
+      "how_to_get": "主線裂隙守衛獎勵可取得未鑑定飾品箱；戒指箱與項鍊箱可作為高階裂隙內容、活動或後續兌換來源。",
+      "details": ["想補指定部位時，戒指箱與項鍊箱比未鑑定箱更精準。"],
+      "keywords": ["rift_unidentified_accessory_box", "rift_ring_accessory_box", "rift_necklace_accessory_box", "飾品箱"]
+    },
+    {
+      "id": "item/rift_weapons",
+      "category": "裂隙",
+      "title": "裂隙武器系列",
+      "item": "yichederrpg:rift_judicator",
+      "summary": "裂隙守衛與裂隙獵人武器池，包含劍、斧、弓、弩、三叉戟、錘、短刃與法杖等模板。",
+      "how_to_get": "高階裂隙守衛武器內容、裂隙獵弓箱、階段補給或後續兌換取得。",
+      "details": ["階段補給會借用部分裂隙武器模板。"],
+      "keywords": ["rift_judicator", "void_fault_axe", "starfall_hunter_bow", "rift_hunter_bow_box", "shadowstep_dagger", "apprentice_staff"]
+    },
+    {
+      "id": "item/minor_potions",
+      "category": "物品",
+      "title": "小型恢復藥水",
+      "item": "yichederrpg:minor_health_potion",
+      "summary": "前期生命、魔力與耐力恢復藥水。",
+      "how_to_get": "新手教學、補給券與前期獎勵可取得。",
+      "details": ["進副本前可準備生命藥水、魔力藥水與耐力藥水。"],
+      "keywords": ["minor_health_potion", "minor_mana_potion", "minor_stamina_potion", "恢復"]
+    },
+    {
+      "id": "item/herb_essence_extractor",
+      "category": "煉丹",
+      "title": "靈草萃取器",
+      "item": "yichederrpg:herb_essence_extractor",
+      "summary": "把草藥、作物與靈石加工成煉丹材料的工作方塊。",
+      "how_to_get": "透過靈脈、煉丹線或製作取得。",
+      "details": [
+        "草藥可萃取草藥精華。",
+        "小麥、馬鈴薯與紅蘿蔔可萃取對應基底材料。"
+      ],
+      "keywords": ["herb_essence_extractor", "萃取", "煉丹"]
+    },
+    {
+      "id": "item/alchemy_materials",
+      "category": "煉丹",
+      "title": "煉丹基礎材料",
+      "item": "yichederrpg:herb_essence",
+      "summary": "草藥精華、小麥靈粉、馬鈴薯澱粉膠、明目萃取液與各屬性精華是煉丹基礎材料。",
+      "how_to_get": "草藥與作物主要透過靈草萃取器加工；靈氣、火焰、寒霜、雷霆精華來自靈脈、靈植或煉丹相關內容。",
+      "details": ["中高階丹藥會大量消耗靈氣精華與屬性精華。"],
+      "keywords": ["herb_essence", "wheat_spirit_powder", "potato_starch_gel", "bright_eye_extract", "spirit_essence", "flame_essence", "frost_essence", "thunder_essence"]
+    },
+    {
+      "id": "item/alchemy_formulas",
+      "category": "煉丹",
+      "title": "丹方、丹方線索與丹方碎片",
+      "item": "yichederrpg:alchemy_formula_clue",
+      "summary": "丹方用於煉製指定丹藥；線索與碎片是取得高階丹方的重要材料。",
+      "how_to_get": "主線靈脈任務、副本事件、不穩定核心、裂隙封印序列與丹方拆解可取得。",
+      "details": [
+        "等級 15 以上副本事件開始有機率給丹方線索。",
+        "等級 45 以上副本事件有機率給高階丹方。"
+      ],
+      "keywords": ["alchemy_formula_clue", "alchemy_formula_fragment", "broken_alchemy_formula", "丹方"]
+    },
+    {
+      "id": "item/spirit_stones",
+      "category": "靈脈",
+      "title": "靈石與靈石粉",
+      "item": "yichederrpg:mid_spirit_stone",
+      "summary": "靈石是靈脈、靈池與靈脈裝置的核心材料。",
+      "how_to_get": "靈脈主線、靈脈探索、靈池任務與後期主線可取得不同品級靈石；靈石粉由靈石研磨台加工。",
+      "details": [
+        "靈石粉與高純度靈石粉供靈田注能器與靈脈穩定器使用。",
+        "下品、中品、上品、極品、天品靈石對應不同進度。"
+      ],
+      "keywords": ["low_spirit_stone", "mid_spirit_stone", "high_spirit_stone", "peak_spirit_stone", "heavenly_spirit_stone", "spirit_stone_powder", "high_purity_spirit_stone_powder"]
+    },
+    {
+      "id": "item/spirit_tools",
+      "category": "靈脈",
+      "title": "靈脈工具與裝置",
+      "item": "yichederrpg:spirit_vein_record_book",
+      "summary": "靈脈記錄冊、指南針、聚靈台、穩定器與引靈裝置構成靈脈探索與網路。",
+      "how_to_get": "依照靈脈主線推進，或透過靈脈工藝製作取得。",
+      "details": [
+        "靈脈記錄冊可記錄已知靈脈。",
+        "引靈陣、中繼與引靈樁用於靈脈網路路由。"
+      ],
+      "keywords": ["spirit_vein_record_book", "spirit_vein_compass", "spirit_gathering_platform", "spirit_vein_stabilizer", "spirit_guiding_array", "spirit_guiding_relay", "spirit_guiding_stake"]
+    },
+    {
+      "id": "item/storage_rings",
+      "category": "物品",
+      "title": "儲存戒指",
+      "item": "yichederrpg:space_ring",
+      "summary": "靈草戒、煉丹儲存戒與空間戒是不同用途的儲存戒指。",
+      "how_to_get": "透過精煉師、儲存戒指內容、製作或升級取得。",
+      "details": ["精煉師介面可辨識並使用這些戒指。"],
+      "keywords": ["spirit_herb_ring", "alchemy_storage_ring", "space_ring", "space_stone"]
+    },
+    {
+      "id": "item/light_charms",
+      "category": "物品",
+      "title": "光源護符",
+      "item": "yichederrpg:lantern_charm",
+      "summary": "提供隨身照明的護符系列。",
+      "how_to_get": "製作、活動、獎勵或後續商店取得。",
+      "details": [
+        "包含燈籠、火把、紅石火把、螢光石、海燈籠、蛙明燈等變體。",
+        "穩定版光源護符持續時間更長。"
+      ],
+      "keywords": ["lantern_charm", "torch_charm", "glowstone_charm", "sea_lantern_charm", "light"]
+    },
+    {
+      "id": "item/animal_transport",
+      "category": "物品",
+      "title": "空島生物運輸",
+      "item": "yichederrpg:animal_transport_pass",
+      "summary": "用來把動物送回或安置到空島相關區域的便利系統。",
+      "how_to_get": "主要透過空島、牧場、任務補給或管理員發放取得；接駁定位點可透過製作或任務線取得。",
+      "details": [
+        "空島生物通行證用於運輸生物。",
+        "動物飼料可協助處理生物互動或後續牧場玩法。",
+        "接駁定位點是運輸落點，建議先放好再操作通行證。"
+      ],
+      "keywords": ["animal_transport_pass", "animal_feed", "animal_docking_anchor", "動物", "牧場", "空島", "接駁"]
+    },
+    {
+      "id": "item/combat_arrows",
+      "category": "戰鬥",
+      "title": "金屬箭矢",
+      "item": "yichederrpg:diamond_arrow",
+      "summary": "銅、鐵、金、鑽石與獄髓箭矢是射擊流派與弓系武器常用的消耗品。",
+      "how_to_get": "可透過製作、戰鬥補給、射擊流派獎勵、副本準備或後續商店取得。",
+      "details": [
+        "品質越高通常越適合高階副本或裂隙武器。",
+        "若玩家常使用裂隙獵弓，建議在進副本前準備足量箭矢。"
+      ],
+      "keywords": ["copper_arrow", "iron_arrow", "gold_arrow", "diamond_arrow", "netherite_arrow", "箭矢", "射擊"]
+    },
+    {
+      "id": "item/forget_scrolls",
+      "category": "技能",
+      "title": "遺忘卷軸與技能遺忘卷軸",
+      "item": "yichederrpg:skill_forget_scroll",
+      "summary": "用於重置部分技能或角色養成選擇的道具。",
+      "how_to_get": "通常應放在技能教官、活動、主線補償、管理員發放或高階任務獎勵中。",
+      "details": [
+        "遺忘類道具會影響養成規劃，建議不要設計成過於稀有。",
+        "若未來有完整重置介面，可以在這裡補上對應 NPC 與操作說明。"
+      ],
+      "keywords": ["forget_scroll", "skill_forget_scroll", "遺忘", "重置", "洗點"]
+    },
+    {
+      "id": "item/alchemy_furnaces",
+      "category": "煉丹",
+      "title": "丹爐階級",
+      "item": "yichederrpg:spirit_alchemy_furnace",
+      "summary": "丹爐分為粗製、青銅、玄鐵、靈紋、天品與混沌，階級越高可支援越高階丹藥並降低失敗壓力。",
+      "how_to_get": "透過煉丹主線、靈脈工藝、材料製作、高階副本或後續兌換逐步取得。",
+      "details": [
+        "粗製丹爐支援低階丹藥，適合入門。",
+        "青銅丹爐開始支援中階丹藥。",
+        "玄鐵與靈紋丹爐支援高階丹藥，品質與速度表現更好。",
+        "天品與混沌丹爐屬於傳說階段，適合後期主線或高階裂隙。"
+      ],
+      "keywords": ["rough_alchemy_furnace", "bronze_alchemy_furnace", "black_iron_alchemy_furnace", "spirit_alchemy_furnace", "heavenly_alchemy_furnace", "chaos_alchemy_furnace", "丹爐"]
+    },
+    {
+      "id": "item/alchemy_pills",
+      "category": "煉丹",
+      "title": "丹藥種類",
+      "item": "yichederrpg:spirit_gathering_pill",
+      "summary": "丹藥包含恢復、淨化、經驗、增益、生存與保命類效果。",
+      "how_to_get": "取得對應丹方後，在支援階級足夠的丹爐中投入材料煉製。",
+      "details": [
+        "回春丹、回靈丹與回氣丹是低階恢復丹藥。",
+        "聚靈丹提升取得經驗；凝神丹提升技能熟練累積。",
+        "淬體丹、疾風丹、破障丹、護脈丹與玄元丹偏向戰鬥或養成增益。",
+        "九轉還魂丹可在效果期間抵擋一次致命傷害，適合高階副本。"
+      ],
+      "keywords": ["rejuvenation_pill", "mana_return_pill", "vigor_return_pill", "cleansing_pill", "spirit_gathering_pill", "mind_focus_pill", "body_tempering_pill", "gale_pill", "fire_ward_pill", "water_ward_pill", "barrier_breaking_pill", "meridian_guard_pill", "mystic_origin_pill", "nine_turn_revival_pill", "丹藥", "聚靈丹", "九轉還魂丹"]
+    },
+    {
+      "id": "item/alchemy_herbs",
+      "category": "煉丹",
+      "title": "靈草與藥材",
+      "item": "yichederrpg:spiritroot_herb",
+      "summary": "靈草是煉丹配方的主要材料，會依丹藥種類消耗不同草藥與精華。",
+      "how_to_get": "主要來源是主世界野生藥草群落：森林、平原、草甸、沼澤、黑森林、沙漠、惡地、莽原、雪原、冰刺、雪林、山地、叢林、櫻花林與繁花森林都會依種類生成。取得一株後可把藥草本身當種子種在耕地或靈田上。",
+      "details": [
+        "血芽草與靈髓根：森林、平原、向日葵平原、草甸。",
+        "魔露花：沼澤、紅樹林沼澤、黑森林、蘑菇島。",
+        "風息草：丘陵、山地、莽原、莽原高原、破碎莽原、草甸。",
+        "赤焰芝與日焰花：沙漠、惡地、侵蝕惡地、莽原系生態域。",
+        "玄霜蓮：雪原、冰刺、雪林、凍河、雪坡林。",
+        "雷紋草與地髓根：風襲丘陵、礫石丘陵、裸岩山峰、尖峭山峰等山地。",
+        "月影葉：黑森林、森林、沼澤、紅樹林沼澤。",
+        "玉心草：叢林、竹林、疏林叢林。",
+        "魂蘭：櫻花林、繁花森林、草甸。",
+        "成熟藥草會掉回藥草本身；種在靈田上會額外加速生長。",
+        "成熟藥草在靈田、有效靈脈影響範圍或主城聚靈池附近收成時，有機率額外產生變異藥材精粹。"
+      ],
+      "keywords": ["bloodbud_herb", "manadew_flower", "windbreath_herb", "spiritroot_herb", "embercap_fungus", "frostlotus_flower", "thundervein_herb", "moonshade_leaf", "sunflare_blossom", "earthmarrow_root", "jadeheart_herb", "soulbloom_orchid", "靈草", "藥材", "野生藥草", "種子", "生態域", "變異藥材精粹"]
+    },
+    {
+      "id": "item/alchemy_support_materials",
+      "category": "煉丹",
+      "title": "煉丹輔材與失敗產物",
+      "item": "yichederrpg:stabilizing_powder",
+      "summary": "凝爐粉、護丹玉、變異藥材精粹、廢丹與丹灰會影響煉丹穩定度與後續回收。",
+      "how_to_get": "輔材可從煉丹、靈脈、草藥變異、副本事件或材料加工取得；失敗產物來自煉製失敗。",
+      "details": [
+        "凝爐粉偏向降低煉製波動。",
+        "護丹玉偏向抵消炸爐或雷劫風險。",
+        "廢丹可進一步轉為丹灰，適合做回收或後續研究材料。"
+      ],
+      "keywords": ["mutated_herb_essence", "stabilizing_powder", "pill_guard_jade", "failed_pill", "pill_ash", "輔材", "廢丹", "丹灰"]
+    },
+    {
+      "id": "item/spirit_firearms",
+      "category": "槍械",
+      "title": "靈槍與彈藥",
+      "item": "yichederrpg:spirit_pistol",
+      "summary": "靈槍流派使用的槍械系列，包含手槍、步槍、左輪、霰彈、衝鋒、狙擊、榴彈與機槍。",
+      "how_to_get": "優先從靈槍流派補給、槍械補給、管理員測試物品、主線後段或後續商店取得。",
+      "details": [
+        "普通靈彈是基礎彈藥，高純度靈彈偏向高階戰鬥。",
+        "槍械需要留意裝填、彈藥類型與技能搭配。",
+        "靈槍技能殘頁可從技能教官或槍械相關內容取得。"
+      ],
+      "keywords": ["spirit_pistol", "spirit_rifle", "spirit_revolver", "spirit_shotgun", "spirit_smg", "spirit_sniper", "spirit_grenade_launcher", "spirit_machine_gun", "spirit_bullet", "high_purity_spirit_bullet", "spirit_gunner_skill_page", "靈槍", "彈藥"]
+    },
+    {
+      "id": "item/accessory_sets",
+      "category": "飾品",
+      "title": "裂隙飾品與套裝",
+      "item": "yichederrpg:star_guard_ring",
+      "summary": "飾品可提供生命、攻擊、魔力、穿透、冷卻、幸運或吸血等 RPG 屬性，部分戒指與項鍊有套裝效果。",
+      "how_to_get": "主要從裂隙飾品箱、裂隙飾品碎片、高階副本、活動或後段主線獎勵取得。",
+      "details": [
+        "星痕守護偏防禦，烈焰征服偏物理輸出。",
+        "霜月祕儀偏魔法與魔力，風穿者偏遠程。",
+        "深淵汲取偏吸血，漂泊者幸運偏掉寶與收益。",
+        "鋼心、祕法迴路、破戰者與時砂屬於單件高階飾品。"
+      ],
+      "keywords": ["star_guard_ring", "star_guard_necklace", "flame_conqueror_ring", "flame_conqueror_necklace", "frostmoon_arcana_ring", "frostmoon_arcana_necklace", "windpiercer_ring", "windpiercer_necklace", "abyss_siphon_ring", "abyss_siphon_necklace", "wanderer_luck_ring", "wanderer_luck_necklace", "steelheart_necklace", "arcane_circuit_ring", "warbreaker_ring", "timesand_necklace", "飾品", "戒指", "項鍊"]
+    },
+    {
+      "id": "item/first_job_armor",
+      "category": "進階",
+      "title": "冒險者補給裝備",
+      "item": "yichederrpg:first_job_training_chestplate",
+      "summary": "成為冒險者後依流派與等級區間使用的補給裝備，協助玩家從進階入門銜接到高階內容。",
+      "how_to_get": "向技能教官查看目前階段可領取的流派補給；各階段領取紀錄獨立，已領取不能重複領。",
+      "details": [
+        "每種流派依 1-20、21-40、41-60、61-80、81-100 分成五個裝備階段。",
+        "近戰、刺殺、射擊、靈槍與魔導都有各自系列。",
+        "若玩家等級提升後覺得裝備落後，應回頭檢查階段補給或主線後續。"
+      ],
+      "keywords": ["first_job_training_helmet", "first_job_training_chestplate", "first_job_training_leggings", "first_job_training_boots", "first_job_warrior", "first_job_assassin", "first_job_hunter", "first_job_spirit_gunner", "first_job_mage", "訓練裝備", "冒險者補給"]
+    },
+    {
+      "id": "item/lottery_and_special",
+      "category": "物品",
+      "title": "抽獎與特殊消耗品",
+      "item": "yichederrpg:mai_lottery",
+      "summary": "抽獎券、縮小符與其他特殊消耗品通常作為活動、補償或特殊系統入口。",
+      "how_to_get": "可放入活動、主線節點、每日任務、管理員發放或特殊商店。",
+      "details": [
+        "抽獎內容適合放稀有但不影響主線推進的物品。",
+        "縮小符屬於特殊用途道具，建議在手冊或任務文本中明確提示用途。"
+      ],
+      "keywords": ["mai_lottery", "shrinking_charm", "抽獎", "縮小符", "特殊道具"]
+    }
+  ]
+}

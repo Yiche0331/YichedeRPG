@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "functions": [{ "function": "minecraft:explosion_decay" }],
+  "pools": [{
+    "rolls": 1,
+    "entries": [{
+      "type": "minecraft:alternatives",
+      "children": [{
+        "type": "minecraft:item",
+        "conditions": [{
+          "block": "yichederrpg:earthmarrow_root",
+          "condition": "minecraft:block_state_property",
+          "properties": { "age": "7" }
+        }],
+        "functions": [{
+          "function": "minecraft:set_count",
+          "count": { "type": "minecraft:uniform", "min": 2, "max": 3 }
+        }],
+        "name": "yichederrpg:earthmarrow_root"
+      }, {
+        "type": "minecraft:item",
+        "name": "yichederrpg:earthmarrow_root"
+      }]
+    }]
+  }],
+  "random_sequence": "yichederrpg:blocks/earthmarrow_root"
+}

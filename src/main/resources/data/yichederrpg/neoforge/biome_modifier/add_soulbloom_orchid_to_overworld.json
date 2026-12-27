@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_soulbloom_orchid",
+  "features": "yichederrpg:wild_soulbloom_orchid_patch",
+  "step": "vegetal_decoration"
+}

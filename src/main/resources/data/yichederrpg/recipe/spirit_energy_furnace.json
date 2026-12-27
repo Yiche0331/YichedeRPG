@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AMA",
+    "CFC",
+    "SRS"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "M": { "item": "yichederrpg:mid_spirit_stone" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "F": { "item": "minecraft:furnace" },
+    "S": { "item": "minecraft:smooth_stone" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_energy_furnace",
+    "count": 1
+  }
+}

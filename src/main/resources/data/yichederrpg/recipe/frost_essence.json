@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "yichederrpg:herb_essence" },
+    { "item": "yichederrpg:frostlotus_flower" },
+    { "item": "minecraft:snow_block" }
+  ],
+  "result": {
+    "id": "yichederrpg:frost_essence",
+    "count": 2
+  }
+}

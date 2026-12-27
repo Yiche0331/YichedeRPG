@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GSG",
+    "EHE",
+    "GSG"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "E": { "item": "minecraft:ender_pearl" },
+    "S": { "item": "yichederrpg:space_stone" },
+    "H": { "item": "yichederrpg:herb_essence" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_herb_ring",
+    "count": 1
+  }
+}

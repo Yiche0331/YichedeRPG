@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AEA",
+    "OPO",
+    "DDD"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "E": { "item": "minecraft:ender_eye" },
+    "O": { "item": "minecraft:obsidian" },
+    "P": { "item": "yichederrpg:spirit_stone_powder" },
+    "D": { "item": "minecraft:polished_deepslate" }
+  },
+  "result": {
+    "id": "yichederrpg:five_domain_altar",
+    "count": 1
+  }
+}

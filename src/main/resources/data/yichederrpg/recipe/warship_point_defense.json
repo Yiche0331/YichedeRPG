@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["ICI","CEC","ICI"],"key":{"I":{"item":"minecraft:iron_block"},"C":{"item":"yichederrpg:psynergy_copper_plate"},"E":{"item":"yichederrpg:spirit_warship_engine_low"}},"result":{"id":"yichederrpg:warship_point_defense","count":1}}

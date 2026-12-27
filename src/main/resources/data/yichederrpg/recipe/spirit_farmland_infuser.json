@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "GCG",
+    "SRS"
+  ],
+  "key": {
+    "P": { "item": "yichederrpg:spirit_stone_powder" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:glass" },
+    "C": { "item": "minecraft:copper_block" },
+    "S": { "item": "minecraft:composter" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "yichederrpg:spirit_farmland_infuser",
+    "count": 1
+  }
+}

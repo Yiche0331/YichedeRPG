@@ -1,0 +1,566 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/skill_book"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 42101
+      },
+      "model": "yichederrpg:item/skill_book_life_steal"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42102
+      },
+      "model": "yichederrpg:item/skill_book_health_regen"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42103
+      },
+      "model": "yichederrpg:item/skill_book_thorns"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42104
+      },
+      "model": "yichederrpg:item/skill_book_holy_counter"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42105
+      },
+      "model": "yichederrpg:item/skill_book_heal"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42106
+      },
+      "model": "yichederrpg:item/skill_book_arrow_rain"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42107
+      },
+      "model": "yichederrpg:item/skill_book_blade_storm"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42108
+      },
+      "model": "yichederrpg:item/skill_book_berserk"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42109
+      },
+      "model": "yichederrpg:item/skill_book_mana_shield"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42110
+      },
+      "model": "yichederrpg:item/skill_book_poison_touch"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42111
+      },
+      "model": "yichederrpg:item/skill_book_combo_master"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42112
+      },
+      "model": "yichederrpg:item/skill_book_frost_aura"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42113
+      },
+      "model": "yichederrpg:item/skill_book_indomitable_will"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42114
+      },
+      "model": "yichederrpg:item/skill_book_critical_strike"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42115
+      },
+      "model": "yichederrpg:item/skill_book_treasure_hunter"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42116
+      },
+      "model": "yichederrpg:item/skill_book_mana_drain"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42117
+      },
+      "model": "yichederrpg:item/skill_book_experience_master"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42118
+      },
+      "model": "yichederrpg:item/skill_book_thunder_strike"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42119
+      },
+      "model": "yichederrpg:item/skill_book_armor_break"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42120
+      },
+      "model": "yichederrpg:item/skill_book_evasion"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42121
+      },
+      "model": "yichederrpg:item/skill_book_iron_will"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42122
+      },
+      "model": "yichederrpg:item/skill_book_flame_enchant"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42123
+      },
+      "model": "yichederrpg:item/skill_book_battle_focus"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42124
+      },
+      "model": "yichederrpg:item/skill_book_berserker_soul"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42125
+      },
+      "model": "yichederrpg:item/skill_book_precision_shot"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42126
+      },
+      "model": "yichederrpg:item/skill_book_steady_aim"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42127
+      },
+      "model": "yichederrpg:item/skill_book_piercing_shot"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42128
+      },
+      "model": "yichederrpg:item/skill_book_explosive_impact"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42129
+      },
+      "model": "yichederrpg:item/skill_book_marksman"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42130
+      },
+      "model": "yichederrpg:item/skill_book_flight"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42131
+      },
+      "model": "yichederrpg:item/skill_book_fireball_spell"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42132
+      },
+      "model": "yichederrpg:item/skill_book_lightning_spell"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42133
+      },
+      "model": "yichederrpg:item/skill_book_freeze_spell"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42134
+      },
+      "model": "yichederrpg:item/skill_book_tornado_spell"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42135
+      },
+      "model": "yichederrpg:item/skill_book_earth_spike"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42136
+      },
+      "model": "yichederrpg:item/skill_book_furious_thunder"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42137
+      },
+      "model": "yichederrpg:item/skill_book_blizzard_spell"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42138
+      },
+      "model": "yichederrpg:item/skill_book_meteor_spell"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42139
+      },
+      "model": "yichederrpg:item/skill_book_dual_wield_combo"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42140
+      },
+      "model": "yichederrpg:item/skill_book_backstab_mastery"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42141
+      },
+      "model": "yichederrpg:item/skill_book_bleeding_cut"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42142
+      },
+      "model": "yichederrpg:item/skill_book_execution"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42143
+      },
+      "model": "yichederrpg:item/skill_book_shadow_step"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42144
+      },
+      "model": "yichederrpg:item/skill_book_smoke_bomb"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42145
+      },
+      "model": "yichederrpg:item/skill_book_assassins_mark"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42146
+      },
+      "model": "yichederrpg:item/skill_book_sonic_throw"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42147
+      },
+      "model": "yichederrpg:item/skill_book_mighty_strike"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42148
+      },
+      "model": "yichederrpg:item/skill_book_sunder_slash"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42149
+      },
+      "model": "yichederrpg:item/skill_book_charge_slash"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42150
+      },
+      "model": "yichederrpg:item/skill_book_ground_cleave"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42151
+      },
+      "model": "yichederrpg:item/skill_book_whirlwind_slash"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42152
+      },
+      "model": "yichederrpg:item/skill_book_battle_cry"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42153
+      },
+      "model": "yichederrpg:item/skill_book_ironwall_stance"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42154
+      },
+      "model": "yichederrpg:item/skill_book_execute_slash"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42155
+      },
+      "model": "yichederrpg:item/skill_book_charged_shot"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42156
+      },
+      "model": "yichederrpg:item/skill_book_binding_trap"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42157
+      },
+      "model": "yichederrpg:item/skill_book_retreat_roll"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42158
+      },
+      "model": "yichederrpg:item/skill_book_courage_slash"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42159
+      },
+      "model": "yichederrpg:item/skill_book_ground_stomp"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42160
+      },
+      "model": "yichederrpg:item/skill_book_stone_throw"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42161
+      },
+      "model": "yichederrpg:item/skill_book_sword_flight"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42162
+      },
+      "model": "yichederrpg:item/skill_book_mana_bolt"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42163
+      },
+      "model": "yichederrpg:item/skill_book_tracking_shot"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42164
+      },
+      "model": "yichederrpg:item/skill_book_jump_slash"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42165
+      },
+      "model": "yichederrpg:item/skill_book_steady_grip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42166
+      },
+      "model": "yichederrpg:item/skill_book_spirit_round"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42167
+      },
+      "model": "yichederrpg:item/skill_book_overcharged_shot"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42168
+      },
+      "model": "yichederrpg:item/skill_book_spirit_bullet_sweep"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42169
+      },
+      "model": "yichederrpg:item/skill_book_startrail_bullet_rain"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42170
+      },
+      "model": "yichederrpg:item/skill_book_heartpiercer_snipe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42171
+      },
+      "model": "yichederrpg:item/skill_book_formation_breaker_grenade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42172
+      },
+      "model": "yichederrpg:item/skill_book_echo_ricochet"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42173
+      },
+      "model": "yichederrpg:item/skill_book_bullet_storm"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42174
+      },
+      "model": "yichederrpg:item/skill_book_judgment_gun_array"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42175
+      },
+      "model": "yichederrpg:item/skill_book_point_blank_blast"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42176
+      },
+      "model": "yichederrpg:item/skill_book_wind_wings"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42177
+      },
+      "model": "yichederrpg:item/skill_book_spirit_aura_wings"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42178
+      },
+      "model": "yichederrpg:item/skill_book_shadow_wings"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42179
+      },
+      "model": "yichederrpg:item/skill_book_thunder_wings"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42180
+      },
+      "model": "yichederrpg:item/skill_book_heaven_splitter"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42181
+      },
+      "model": "yichederrpg:item/skill_book_guardian_oath"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42182
+      },
+      "model": "yichederrpg:item/skill_book_radiant_sword_domain"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42183
+      },
+      "model": "yichederrpg:item/skill_book_titan_breaker"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42184
+      },
+      "model": "yichederrpg:item/skill_book_void_chain_slash"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42185
+      },
+      "model": "yichederrpg:item/skill_book_shadow_lotus"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42186
+      },
+      "model": "yichederrpg:item/skill_book_nightfall_execution"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42187
+      },
+      "model": "yichederrpg:item/skill_book_gale_piercer"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42188
+      },
+      "model": "yichederrpg:item/skill_book_storm_arrow_volley"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42189
+      },
+      "model": "yichederrpg:item/skill_book_falcon_focus"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42190
+      },
+      "model": "yichederrpg:item/skill_book_arcane_lance"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42191
+      },
+      "model": "yichederrpg:item/skill_book_gravity_well"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42192
+      },
+      "model": "yichederrpg:item/skill_book_mana_barrier"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 42193
+      },
+      "model": "yichederrpg:item/skill_book_starburst_stream"
+    }
+  ]
+}

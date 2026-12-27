@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_sunflare_blossom",
+  "features": "yichederrpg:wild_sunflare_blossom_patch",
+  "step": "vegetal_decoration"
+}

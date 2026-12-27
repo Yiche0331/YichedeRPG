@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/armor_inventory/first_job_assassin_voidshadow_boots"
+  }
+}

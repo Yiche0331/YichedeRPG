@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "yichederrpg:herb_essence" },
+    { "item": "yichederrpg:thundervein_herb" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:copper_ingot" }
+  ],
+  "result": {
+    "id": "yichederrpg:thunder_essence",
+    "count": 2
+  }
+}

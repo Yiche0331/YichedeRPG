@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_embercap_fungus",
+  "features": "yichederrpg:wild_embercap_fungus_patch",
+  "step": "vegetal_decoration"
+}

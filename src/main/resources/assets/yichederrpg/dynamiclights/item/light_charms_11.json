@@ -1,0 +1,11 @@
+{
+  "match": {
+    "items": [
+      "yichederrpg:soul_lantern_charm",
+      "yichederrpg:soul_torch_charm",
+      "yichederrpg:stable_soul_lantern_charm",
+      "yichederrpg:stable_soul_torch_charm"
+    ]
+  },
+  "luminance": 11
+}

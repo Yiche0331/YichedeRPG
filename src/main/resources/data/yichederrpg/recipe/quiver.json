@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "LAL",
+    "LLL"
+  ],
+  "key": {
+    "L": { "item": "minecraft:leather" },
+    "S": { "item": "minecraft:string" },
+    "A": { "item": "minecraft:arrow" }
+  },
+  "result": {
+    "id": "yichederrpg:quiver",
+    "count": 1
+  }
+}

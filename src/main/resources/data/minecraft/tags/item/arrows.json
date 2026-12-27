@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "yichederrpg:pesticide",
+    "yichederrpg:copper_arrow",
+    "yichederrpg:iron_arrow",
+    "yichederrpg:gold_arrow",
+    "yichederrpg:diamond_arrow",
+    "yichederrpg:netherite_arrow"
+  ]
+}

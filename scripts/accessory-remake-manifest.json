@@ -1,0 +1,121 @@
+{
+  "version": "1.1.162",
+  "batch": 1,
+  "revision": 2,
+  "items": [
+    {
+      "id": "star_guard_ring",
+      "kind": "ring",
+      "concept": "六面護甲戒身，星芒嵌於承力上緣",
+      "cubes": 17
+    },
+    {
+      "id": "flame_conqueror_ring",
+      "kind": "ring",
+      "concept": "不對稱開口焰環，戒臂直接延伸為火舌",
+      "cubes": 31
+    },
+    {
+      "id": "frostmoon_arcana_ring",
+      "kind": "ring",
+      "concept": "錯位開口雙月弧與懸尖冰晶",
+      "cubes": 35
+    },
+    {
+      "id": "windpiercer_ring",
+      "kind": "ring",
+      "concept": "斜掠翼形戒臂與鏤空羽脈",
+      "cubes": 16
+    },
+    {
+      "id": "abyss_siphon_ring",
+      "kind": "ring",
+      "concept": "粗暗鐵戒身捲成吸魂鉤",
+      "cubes": 24
+    },
+    {
+      "id": "wanderer_luck_ring",
+      "kind": "ring",
+      "concept": "編結細繩與雙瓣鏤空戒身",
+      "cubes": 22
+    },
+    {
+      "id": "arcane_circuit_ring",
+      "kind": "ring",
+      "concept": "雙層六角迴路戒套與側向導能橋",
+      "cubes": 21
+    },
+    {
+      "id": "warbreaker_ring",
+      "kind": "ring",
+      "concept": "厚重斷甲指虎戒，斷口為主輪廓",
+      "cubes": 10
+    },
+    {
+      "id": "space_ring",
+      "kind": "ring",
+      "concept": "縱橫交錯空間環，具有前後立體層次",
+      "cubes": 48
+    },
+    {
+      "id": "spirit_herb_ring",
+      "kind": "ring",
+      "concept": "藤蔓穿繞成戒身，葉片沿枝生長",
+      "cubes": 36
+    },
+    {
+      "id": "alchemy_storage_ring",
+      "kind": "ring",
+      "concept": "寬筒納戒，丹匣整合於戒壁",
+      "cubes": 34
+    },
+    {
+      "id": "star_guard_necklace",
+      "kind": "necklace",
+      "concept": "寬護領式星盾項鍊，護片分布整段前襟",
+      "cubes": 21
+    },
+    {
+      "id": "flame_conqueror_necklace",
+      "kind": "necklace",
+      "concept": "偏心焰墜，厚鍊與細索不對稱相接",
+      "cubes": 18
+    },
+    {
+      "id": "frostmoon_arcana_necklace",
+      "kind": "necklace",
+      "concept": "短束頸銀鍊與偏側月墜、垂落冰滴",
+      "cubes": 27
+    },
+    {
+      "id": "windpiercer_necklace",
+      "kind": "necklace",
+      "concept": "長 Y 字束索，羽飾高低錯落",
+      "cubes": 17
+    },
+    {
+      "id": "abyss_siphon_necklace",
+      "kind": "necklace",
+      "concept": "雙股沉重頸鍊與空心獠牙深垂輪廓",
+      "cubes": 21
+    },
+    {
+      "id": "wanderer_luck_necklace",
+      "kind": "necklace",
+      "concept": "串珠旅行繩與偏心三枚銅錢",
+      "cubes": 42
+    },
+    {
+      "id": "steelheart_necklace",
+      "kind": "necklace",
+      "concept": "鋼製短鍊與折面護心甲，低寬厚實",
+      "cubes": 14
+    },
+    {
+      "id": "timesand_necklace",
+      "kind": "necklace",
+      "concept": "長方吊架與長短雙鍊，沙漏構成整個主體",
+      "cubes": 19
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "crack": "minecraft:block/destroy_stage_8",
+    "particle": "minecraft:block/destroy_stage_8"
+  },
+  "elements": [
+    {
+      "from": [2.0, 4.0, 1.94],
+      "to": [14.0, 14.8, 1.94],
+      "shade": false,
+      "faces": {
+        "north": { "texture": "#crack" }
+      }
+    },
+    {
+      "from": [2.0, 4.0, 14.06],
+      "to": [14.0, 14.8, 14.06],
+      "shade": false,
+      "faces": {
+        "south": { "texture": "#crack" }
+      }
+    },
+    {
+      "from": [1.94, 4.0, 2.0],
+      "to": [1.94, 14.8, 14.0],
+      "shade": false,
+      "faces": {
+        "west": { "texture": "#crack" }
+      }
+    },
+    {
+      "from": [14.06, 4.0, 2.0],
+      "to": [14.06, 14.8, 14.0],
+      "shade": false,
+      "faces": {
+        "east": { "texture": "#crack" }
+      }
+    },
+    {
+      "from": [3.2, 14.09, 3.2],
+      "to": [12.8, 14.09, 12.8],
+      "shade": false,
+      "faces": {
+        "up": { "texture": "#crack" }
+      }
+    }
+  ]
+}

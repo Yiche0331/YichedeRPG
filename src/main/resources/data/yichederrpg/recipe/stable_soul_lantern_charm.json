@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "yichederrpg:soul_lantern_charm" },
+    { "item": "yichederrpg:mid_spirit_stone" },
+    { "item": "yichederrpg:spirit_essence" },
+    { "item": "yichederrpg:stabilizing_powder" },
+    { "item": "minecraft:amethyst_shard" }
+  ],
+  "result": {
+    "id": "yichederrpg:stable_soul_lantern_charm",
+    "count": 1
+  }
+}

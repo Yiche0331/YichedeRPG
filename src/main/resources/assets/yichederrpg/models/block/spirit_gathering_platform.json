@@ -1,0 +1,81 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "yichederrpg:block/spirit_gathering_platform_reworked",
+    "platform": "yichederrpg:block/spirit_gathering_platform_reworked"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 3, 15],
+      "faces": {
+        "down": { "texture": "#platform", "uv": [0, 0, 14, 14] },
+        "up": { "texture": "#platform", "uv": [0, 0, 14, 14] },
+        "north": { "texture": "#platform", "uv": [0, 0, 14, 3] },
+        "south": { "texture": "#platform", "uv": [0, 0, 14, 3] },
+        "west": { "texture": "#platform", "uv": [0, 0, 14, 3] },
+        "east": { "texture": "#platform", "uv": [0, 0, 14, 3] }
+      }
+    },
+    {
+      "from": [3, 3, 3],
+      "to": [13, 6, 13],
+      "faces": {
+        "down": { "texture": "#platform", "uv": [2, 2, 12, 12] },
+        "up": { "texture": "#platform", "uv": [2, 2, 12, 12] },
+        "north": { "texture": "#platform", "uv": [2, 4, 12, 7] },
+        "south": { "texture": "#platform", "uv": [2, 4, 12, 7] },
+        "west": { "texture": "#platform", "uv": [2, 4, 12, 7] },
+        "east": { "texture": "#platform", "uv": [2, 4, 12, 7] }
+      }
+    },
+    {
+      "from": [5, 6, 5],
+      "to": [11, 10, 11],
+      "faces": {
+        "down": { "texture": "#platform", "uv": [5, 5, 11, 11] },
+        "up": { "texture": "#platform", "uv": [5, 5, 11, 11] },
+        "north": { "texture": "#platform", "uv": [5, 6, 11, 10] },
+        "south": { "texture": "#platform", "uv": [5, 6, 11, 10] },
+        "west": { "texture": "#platform", "uv": [5, 6, 11, 10] },
+        "east": { "texture": "#platform", "uv": [5, 6, 11, 10] }
+      }
+    },
+    {
+      "from": [7, 10, 7],
+      "to": [9, 14, 9],
+      "faces": {
+        "down": { "texture": "#platform", "uv": [7, 7, 9, 9] },
+        "up": { "texture": "#platform", "uv": [7, 7, 9, 9] },
+        "north": { "texture": "#platform", "uv": [7, 10, 9, 14] },
+        "south": { "texture": "#platform", "uv": [7, 10, 9, 14] },
+        "west": { "texture": "#platform", "uv": [7, 10, 9, 14] },
+        "east": { "texture": "#platform", "uv": [7, 10, 9, 14] }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.38, 0.38, 0.38]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.62, 0.62, 0.62]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "fixed": {
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
+}

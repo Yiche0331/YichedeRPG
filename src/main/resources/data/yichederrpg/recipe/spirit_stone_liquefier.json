@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["CGC", "PFP", "IRI"],
+  "key": {
+    "C": { "item": "yichederrpg:copper_plate" },
+    "G": { "item": "minecraft:glass" },
+    "P": { "item": "yichederrpg:psynergy_copper_plate" },
+    "F": { "item": "yichederrpg:spirit_energy_furnace" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": { "id": "yichederrpg:spirit_stone_liquefier", "count": 1 }
+}

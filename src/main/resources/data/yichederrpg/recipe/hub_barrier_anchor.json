@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SDS",
+    "CEC",
+    "SCS"
+  ],
+  "key": {
+    "S": { "item": "yichederrpg:spirit_tide_shard" },
+    "D": { "item": "yichederrpg:barrier_dew" },
+    "C": { "item": "minecraft:copper_block" },
+    "E": { "item": "minecraft:ender_pearl" }
+  },
+  "result": {
+    "id": "yichederrpg:hub_barrier_anchor",
+    "count": 1
+  }
+}

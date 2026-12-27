@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " Q ",
+    "EPE",
+    "IMI"
+  ],
+  "key": {
+    "Q": { "item": "yichederrpg:high_purity_spirit_stone_powder" },
+    "E": { "item": "yichederrpg:spirit_essence" },
+    "P": { "item": "minecraft:paper" },
+    "M": { "item": "yichederrpg:mid_spirit_stone" },
+    "I": { "item": "yichederrpg:cinnabar_ink" }
+  },
+  "result": {
+    "id": "yichederrpg:blank_skill_talisman_mid",
+    "count": 2
+  }
+}

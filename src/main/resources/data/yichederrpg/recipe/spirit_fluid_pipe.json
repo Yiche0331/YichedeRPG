@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CGC", "RPR", "CGC"],
+  "key": {
+    "C": { "item": "yichederrpg:copper_plate" }, "G": { "item": "minecraft:glass" },
+    "R": { "item": "minecraft:redstone" }, "P": { "item": "yichederrpg:spirit_stone_powder" }
+  },
+  "result": { "id": "yichederrpg:spirit_fluid_pipe", "count": 6 }
+}

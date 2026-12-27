@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yichederrpg:item/remaining_surface/nest_elite_frost_golem_spawn_egg"
+  }
+}

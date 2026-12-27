@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_moonshade_leaf",
+  "features": "yichederrpg:wild_moonshade_leaf_patch",
+  "step": "vegetal_decoration"
+}

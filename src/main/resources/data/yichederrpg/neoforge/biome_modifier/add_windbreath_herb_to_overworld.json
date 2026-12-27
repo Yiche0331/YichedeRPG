@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#yichederrpg:has_windbreath_herb",
+  "features": "yichederrpg:wild_windbreath_herb_patch",
+  "step": "vegetal_decoration"
+}

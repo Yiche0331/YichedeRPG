@@ -1,0 +1,922 @@
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.gradle.userdev' version '7.1.39'
+}
+
+apply from: 'gradle/dimensional_storage_textures.gradle'
+
+version = '1.1.191'
+group = 'com.yichede.yichederrpg'
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'NeoForge'
+        url = 'https://maven.neoforged.net/releases'
+    }
+    maven {
+        name = 'Jared Maven'
+        url = 'https://maven.blamejared.com/'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+base {
+    archivesName = 'yichederrpg'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+runs {
+    configureEach {
+        systemProperty 'forge.logging.markers', 'REGISTRIES'
+        systemProperty 'forge.logging.console.level', 'debug'
+        // Keep generated text and logs stable on Windows.
+        systemProperty 'file.encoding', 'UTF-8'
+
+        modSource project.sourceSets.main
+    }
+
+    client {
+        systemProperty 'forge.enabledGameTestNamespaces', 'yichederrpg'
+    }
+
+    server {
+        systemProperty 'forge.enabledGameTestNamespaces', 'yichederrpg'
+        arguments '--nogui'
+    }
+
+    gameTestServer {
+        systemProperty 'forge.enabledGameTestNamespaces', 'yichederrpg'
+    }
+}
+
+def generatedTextureRoot = layout.buildDirectory.dir('generated/resources/indexedTextures')
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    srcDir generatedTextureRoot
+}
+
+tasks.register('generateIndexedTextures') {
+    dependsOn tasks.named('neoFormTransformSource')
+    def sourceRoot = layout.projectDirectory.dir('src/main/texture_sources')
+    def outputRoot = generatedTextureRoot.map {
+        it.dir('assets/yichederrpg/textures')
+    }
+
+    inputs.files(fileTree(sourceRoot) {
+        include '**/*.txt'
+        include '**/*.palette.json'
+    })
+    inputs.file(layout.projectDirectory.file('gradle/dimensional_storage_textures.gradle'))
+    outputs.dir generatedTextureRoot
+
+    doLast {
+        def palette = [
+                '.': 0x00000000,
+                'A': 0xFF2D5D7A,
+                'C': 0xFF65D8E8,
+                'E': 0xFF5CD68B,
+                'G': 0xFF4C8D51,
+                'H': 0xFFE070D6,
+                'K': 0xFF2D1E16,
+                'N': 0xFF12151B,
+                'P': 0xFF8B49D6,
+                'Q': 0xFF2F7D7A,
+                'R': 0xFF4E311E,
+                'S': 0xFF9DA7B2,
+                'U': 0xFF354DD2,
+                'V': 0xFF3D2458,
+                'W': 0xFFE9F2F2,
+                'Y': 0xFFE0B64D,
+                'Z': 0xFF24376E,
+                'X': 0xFF372013,
+                'D': 0xFF5B351E,
+                'M': 0xFF8B552E,
+                'T': 0xFFAE773E,
+                'B': 0xFFB77741,
+                'L': 0xFFDC9F5F,
+                'I': 0xFFC2B797,
+                'F': 0xFF9A2F2A,
+                'O': 0xFFE0AD45
+        ]
+        def rootPath = sourceRoot.asFile.toPath()
+        fileTree(sourceRoot).matching { include '**/*.txt' }.each { sourceFile ->
+            def relativePath = rootPath.relativize(sourceFile.toPath()).toString().replace(File.separator, '/')
+            def activePalette = relativePath.startsWith('item/') ? palette + [
+                    'A': 0xFF294E66,
+                    'C': 0xFF58BFC9,
+                    'E': 0xFF4DB779,
+                    'G': 0xFF3D7044,
+                    'H': 0xFFBD63B6,
+                    'K': 0xFF211812,
+                    'N': 0xFF101319,
+                    'P': 0xFF7440B0,
+                    'Q': 0xFF286967,
+                    'R': 0xFF452C1C,
+                    'S': 0xFF8E99A4,
+                    'U': 0xFF3044B2,
+                    'V': 0xFF322048,
+                    'W': 0xFFDCE5E3,
+                    'Y': 0xFFC99D3D,
+                    'Z': 0xFF1E305E,
+                    'X': 0xFF2B1B12,
+                    'D': 0xFF4B2E1C,
+                    'M': 0xFF744827,
+                    'T': 0xFF946434,
+                    'B': 0xFF9E6535,
+                    'L': 0xFFC4864D,
+                    'I': 0xFFADA48A,
+                    'F': 0xFF842D2A,
+                    'O': 0xFFC28E35
+            ] : palette
+            if (relativePath.startsWith('item/firearm_surface/') || relativePath.startsWith('item/equipment_surface/') || relativePath.startsWith('item/spirit_machine_surface/') || relativePath.startsWith('block/warship_surface/') || relativePath.startsWith('item/accessory_surface/') || relativePath.startsWith('item/light_charm_surface/')) {
+                activePalette = activePalette + [
+                    '0': 0xFF181F28, '1': 0xFF29333F, '2': 0xFF414E5C,
+                    '3': 0xFF647383, '4': 0xFF93A3B3, '5': 0xFFC7D2D9
+                ]
+            }
+            if (relativePath.startsWith('item/remaining_surface/')) {
+                activePalette = activePalette + [
+                    '0':0xFF181F28, '1':0xFF29333F, '2':0xFF414E5C,
+                    '3':0xFF647383, '4':0xFF93A3B3, '5':0xFFC7D2D9,
+                    'p':0xFFE4CF8C, 'r':0xFFAA453E, 'c':0xFF80DFE4, 'g':0xFF8AC47A,
+                    'v':0xFFB78ADB, 's':0xFF5B6570, 'k':0xFFF0E6CA, 'b':0xFFD4BF80]
+            }
+            if (relativePath.startsWith('item/talisman_surface/')) {
+                activePalette = activePalette + [
+                    '0':0xFF181F28, '1':0xFF29333F, '2':0xFF414E5C,
+                    '3':0xFF647383, '4':0xFF93A3B3, '5':0xFFC7D2D9,
+                    'p':0xFFE4CF8C, 'i':0xFF88332A, 'j':0xFF58AC9B, 's':0xFF5B6570,
+                    'k':0xFFF0E6CA, 'r':0xFFAA453E, 'v':0xFFE1DDC9, 'd':0xFFC4A55F,
+                    'b':0xFFD4BF80, 'n':0xFFD0CCB9, 'u':0xFFE3DAC3]
+            }
+            if (relativePath.startsWith('item/light_charm_surface/')) {
+                activePalette = activePalette + ['a':0xFFF5BB60, 'o':0xFFDB702F, 'c':0xFF80DFE4,
+                    'g':0xFFB1D679, 'p':0xFFE3B7E8, 'r':0xFFDA4146, 's':0xFF8C7763,
+                    'h':0xFFD38B38, 't':0xFFAF5528, 'j':0xFF3E8F9E, 'v':0xFF759C45,
+                    'q':0xFFA57AAF, 'f':0xFF872D36, 'e':0xFF655649]
+            }
+            if (relativePath == 'block/spirit_fluid_pipe.txt') {
+                activePalette = activePalette + [
+                        'A': 0x702D5D7A,
+                        'C': 0xFF65D8E8,
+                        'N': 0xFF12151B,
+                        'P': 0xE88B49D6,
+                        'Q': 0x802F7D7A,
+                        'R': 0xA04E311E,
+                        'Y': 0xFFE0B64D
+                ]
+            }
+            def machinePalettes = [
+                    'block/psynergy_compressor.txt': [
+                            'A': 0xFF4B2B63,
+                            'C': 0xFFA36CEB,
+                            'N': 0xFF17131C,
+                            'Q': 0xFF6B3D7F,
+                            'S': 0xFF807987,
+                            'Y': 0xFFC88D45
+                    ],
+                    'block/spirit_farmland_infuser_reworked_body.txt': [
+                            'C': 0xFF65CFE2,
+                            'G': 0xFF4F8D55,
+                            'Q': 0xFF285A42,
+                            'V': 0xFF1A352A,
+                            'Y': 0xFFBC9448
+                    ],
+                    'block/spirit_farmland_infuser_reworked_crystal.txt': [
+                            'C': 0xFF79D6C6,
+                            'E': 0xFF62B96C,
+                            'N': 0xFFDEDCCF,
+                            'Q': 0xFF34705A,
+                            'W': 0xFFF1EEE2
+                    ],
+                    'block/spirit_farmland_infuser_reworked_liquid.txt': [
+                            'C': 0xFF58BBD5,
+                            'E': 0xFF69C89A,
+                            'Q': 0xFF246B70,
+                            'W': 0xFFDDF6EE
+                    ],
+                    'block/spirit_gathering_platform_reworked.txt': [
+                            'C': 0xFF6BD5E5,
+                            'G': 0xFF438A84,
+                            'N': 0xFFD8D4C2,
+                            'P': 0xFFA7DCE7,
+                            'Q': 0xFF2B6B73,
+                            'V': 0xFF596A72,
+                            'W': 0xFFF1EEE2,
+                            'Y': 0xFFD0A84C
+                    ],
+                    'block/spirit_gathering_platform_effects.txt': [
+                            'C': 0xFF70D9EB,
+                            'E': 0xFF92E3C0,
+                            'P': 0xFFA8D8EE,
+                            'Q': 0xFF2C6975,
+                            'Y': 0xFFE0C56A
+                    ],
+                    'block/spirit_ore_washer.txt': [
+                            'C': 0xFF4A9DC2,
+                            'N': 0xFF151E2B,
+                            'Q': 0xFF365A73,
+                            'W': 0xFFC7D1D8,
+                            'Y': 0xFFB88645
+                    ],
+                    'block/spirit_ore_washer_basin.txt': [
+                            'C': 0xFF5BB9D4,
+                            'Q': 0xFF285B79,
+                            'W': 0xFFD8E3E8
+                    ],
+                    'block/spirit_ore_washer_ore.txt': [
+                            'C': 0xFF6CB8D0,
+                            'N': 0xFF20262C,
+                            'P': 0xFF8064A8,
+                            'S': 0xFF737D85,
+                            'Y': 0xFFB87943
+                    ],
+                    'block/spirit_stone_liquefier.txt': [
+                            'C': 0xFF3FAEB2,
+                            'N': 0xFF15131D,
+                            'P': 0xFF77519A,
+                            'V': 0xFF29254D,
+                            'W': 0xFFD9E7E4,
+                            'Y': 0xFFB8954B
+                    ],
+                    'block/spirit_stone_liquefier_tank.txt': [
+                            'C': 0xFF55C6BF,
+                            'Q': 0xFF236B70,
+                            'W': 0xFFDDF4EF
+                    ],
+                    'block/spirit_stone_liquefier_port.txt': [
+                            'C': 0xFF4EB8B6,
+                            'N': 0xFF17151F,
+                            'Q': 0xFF285F67,
+                            'S': 0xFF7D858E,
+                            'W': 0xFFDCE8E5,
+                            'Y': 0xFFB8954B
+                    ],
+                    'block/spirit_fluid_pump.txt': [
+                            'C': 0xFF78AAB5,
+                            'N': 0xFF24282A,
+                            'Q': 0xFF59646A,
+                            'V': 0xFF3C464B,
+                            'W': 0xFFD0D4D4,
+                            'Y': 0xFFC06F3E
+                    ],
+                    'block/spirit_fluid_pump_core.txt': [
+                            'C': 0xFF7FB9C4,
+                            'N': 0xFF292D2F,
+                            'Q': 0xFF58686D,
+                            'W': 0xFFDCE1E1
+                    ],
+                    'block/spirit_fluid_pump_intake.txt': [
+                            'C': 0xFF76A7B2,
+                            'N': 0xFF292D2F,
+                            'P': 0xFFC06F3E,
+                            'Q': 0xFF59646A,
+                            'V': 0xFF3C464B,
+                            'Y': 0xFFC79A58
+                    ],
+                    'block/spirit_fluid_pump_port.txt': [
+                            'C': 0xFF76A7B2,
+                            'N': 0xFF292D2F,
+                            'Q': 0xFF59646A,
+                            'V': 0xFF3C464B,
+                            'W': 0xFFD8DDDD,
+                            'Y': 0xFFC06F3E
+                    ],
+                    'block/rough_alchemy_furnace_reworked.txt': [
+                            'A': 0xFF704037,
+                            'C': 0xFF8A684A,
+                            'E': 0xFFC36B31,
+                            'N': 0xFF201B1A,
+                            'Q': 0xFF5A302C,
+                            'Y': 0xFFD39A4A,
+                            'Z': 0xFF3A3330
+                    ],
+                    'block/bronze_alchemy_furnace_reworked.txt': [
+                            'A': 0xFF8A4535,
+                            'C': 0xFFB47A43,
+                            'E': 0xFFE47A2E,
+                            'N': 0xFF241A17,
+                            'Q': 0xFF753C2D,
+                            'Y': 0xFFE1B35A,
+                            'Z': 0xFF4C3429
+                    ],
+                    'block/black_iron_alchemy_furnace_reworked.txt': [
+                            'A': 0xFF6B302C,
+                            'C': 0xFF56545A,
+                            'E': 0xFFD4532E,
+                            'N': 0xFF121316,
+                            'Q': 0xFF3A2023,
+                            'Y': 0xFFC59A45,
+                            'Z': 0xFF27292F
+                    ],
+                    'block/spirit_alchemy_furnace_reworked.txt': [
+                            'A': 0xFF9E3D31,
+                            'C': 0xFFC84A32,
+                            'E': 0xFFFF8D32,
+                            'N': 0xFF171317,
+                            'Q': 0xFF7D2528,
+                            'Y': 0xFFE0B54D,
+                            'Z': 0xFF35252A
+                    ],
+                    'block/heavenly_alchemy_furnace_reworked.txt': [
+                            'A': 0xFFB8513D,
+                            'C': 0xFFE7C06E,
+                            'E': 0xFFFFA94A,
+                            'N': 0xFF241A1A,
+                            'Q': 0xFF963637,
+                            'Y': 0xFFF2D47A,
+                            'Z': 0xFF5B3D36
+                    ],
+                    'block/chaos_alchemy_furnace_reworked.txt': [
+                            'A': 0xFF733046,
+                            'C': 0xFFA8454B,
+                            'E': 0xFFFF5A3A,
+                            'N': 0xFF0E0C12,
+                            'Q': 0xFF3F1730,
+                            'Y': 0xFFD7A94B,
+                            'Z': 0xFF25192D
+                    ],
+                    'block/spirit_energy_furnace_identity.txt': [
+                            'A': 0xFF913A32,
+                            'C': 0xFFE66A2C,
+                            'E': 0xFFFFA342,
+                            'N': 0xFF17171B,
+                            'Q': 0xFF6D2528,
+                            'Y': 0xFFD2A64C,
+                            'Z': 0xFF30343A
+                    ]
+            ]
+            if (machinePalettes.containsKey(relativePath)) {
+                activePalette = activePalette + machinePalettes[relativePath]
+            }
+            if (relativePath.startsWith('item/remaining_surface/')) {
+                def sidecar = new File(sourceFile.parentFile, sourceFile.name.replace('.txt', '.palette.json'))
+                if (!sidecar.exists()) throw new GradleException("Missing per-object material palette: ${sidecar}")
+                activePalette = new groovy.json.JsonSlurper().parse(sidecar).collectEntries { key, value ->
+                    [(key): Long.parseLong(value as String, 16) as int]
+                }
+            }
+            def rows = sourceFile.readLines('UTF-8').findAll { line ->
+                !line.isBlank() && !line.startsWith('#')
+            }
+            def height = rows.size()
+            def width = rows.isEmpty() ? 0 : rows[0].length()
+            if (![16, 32, 64, 128].contains(width) || ![16, 32, 64, 128].contains(height) || rows.any { it.length() != width }) {
+                throw new GradleException("${sourceFile} must be a 16, 32, 64, or 128 pixel indexed texture.")
+            }
+
+            def image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            rows.eachWithIndex { row, y ->
+                row.toCharArray().eachWithIndex { pixel, x ->
+                    def key = pixel as String
+                    if (!activePalette.containsKey(key)) {
+                        throw new GradleException("Unknown texture pixel '${pixel}' in ${sourceFile} at ${x},${y}.")
+                    }
+                    image.setRGB(x, y, activePalette[key] as int)
+                }
+            }
+
+            def target = outputRoot.get().file(relativePath.substring(0, relativePath.length() - '.txt'.length()) + '.png').asFile
+            target.parentFile.mkdirs()
+            javax.imageio.ImageIO.write(image, 'png', target)
+        }
+        renderDimensionalStorageTextures(outputRoot.get().asFile)
+    }
+}
+
+dependencies {
+    implementation "net.neoforged:neoforge:${neoVersion}"
+    implementation "maven.modrinth:geckolib:${geckoVersionId}"
+    compileOnly "mezz.jei:jei-${minecraftVersion}-common-api:${jeiVersion}"
+    compileOnly "mezz.jei:jei-${minecraftVersion}-neoforge-api:${jeiVersion}"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    dependsOn tasks.named('generateIndexedTextures')
+
+    var replaceProperties = [
+            minecraft_version      : minecraftVersion,
+            minecraft_version_range: "[${minecraftVersion}]",
+            neo_version            : neoVersion,
+            neo_version_range      : "[${neoVersion},26.4.2)",
+            jei_version            : jeiVersion,
+            loader_version_range   : '[4,)',
+            mod_id                 : 'yichederrpg',
+            mod_name               : 'YiCheDe RPG System',
+            mod_license            : 'MIT (code); All Rights Reserved (artwork and media)',
+            mod_version            : project.version,
+            mod_authors            : 'YiCheDe',
+            mod_description        : 'A comprehensive RPG system for Minecraft'
+    ]
+    inputs.properties replaceProperties
+    inputs.property 'yichederrpgRecipeIngredientFormat', '26.4.1-flat-v1'
+    inputs.property 'yichederrpgGeneratedItemDefinitions', '26.4.1-model-v1'
+    inputs.property 'yichederrpgGeckoLibResourceLayout', '5.6-geckolib-folder-v1'
+    inputs.property 'yichederrpgCustomModelDataItemDefinitions', '26.4.1-range-dispatch-v1'
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+
+    doLast {
+        def recipeRoot = file("${destinationDir}/data/yichederrpg/recipe")
+        if (!recipeRoot.isDirectory()) {
+            return
+        }
+
+        def jsonSlurper = new groovy.json.JsonSlurper()
+        def convertIngredient
+        convertIngredient = { value ->
+            if (value instanceof Map && value.size() == 1 && value.item instanceof String) {
+                return value.item
+            }
+            if (value instanceof Map && value.size() == 1 && value.tag instanceof String) {
+                return "#${value.tag}"
+            }
+            if (value instanceof List) {
+                return value.collect { convertIngredient(it) }
+            }
+            if (value instanceof Map) {
+                return value.collectEntries { key, child -> [(key): convertIngredient(child)] }
+            }
+            return value
+        }
+
+        recipeRoot.eachFileMatch(~/.*\.json/) { recipeFile ->
+            def recipe = jsonSlurper.parse(recipeFile)
+            if (!(recipe instanceof Map)) {
+                return
+            }
+
+            boolean changed = false
+            if (recipe.type == 'minecraft:crafting_shaped' && recipe.key instanceof Map) {
+                def convertedKey = convertIngredient(recipe.key)
+                changed = convertedKey != recipe.key
+                recipe.key = convertedKey
+            }
+            if (recipe.type == 'minecraft:crafting_shapeless' && recipe.ingredients instanceof List) {
+                def convertedIngredients = convertIngredient(recipe.ingredients)
+                changed = changed || convertedIngredients != recipe.ingredients
+                recipe.ingredients = convertedIngredients
+            }
+            if (changed) {
+                recipeFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(recipe)) + System.lineSeparator(), 'UTF-8')
+            }
+        }
+
+        def assetsRoot = file("${destinationDir}/assets/yichederrpg")
+        def legacyArmorRoot = file("${assetsRoot}/textures/models/armor")
+        if (legacyArmorRoot.isDirectory()) {
+            def equipmentRoot = file("${assetsRoot}/equipment")
+            def humanoidRoot = file("${assetsRoot}/textures/entity/equipment/humanoid")
+            def humanoidBabyRoot = file("${assetsRoot}/textures/entity/equipment/humanoid_baby")
+            def leggingsRoot = file("${assetsRoot}/textures/entity/equipment/humanoid_leggings")
+
+            legacyArmorRoot.eachFileMatch(~/.*_layer_1\.png/) { layerOne ->
+                def assetName = layerOne.name.substring(0, layerOne.name.length() - '_layer_1.png'.length())
+                def layerTwo = file("${legacyArmorRoot}/${assetName}_layer_2.png")
+                if (!layerTwo.isFile()) {
+                    throw new GradleException("Missing leggings texture for armor equipment asset '${assetName}'.")
+                }
+
+                [humanoidRoot, humanoidBabyRoot].each { targetRoot ->
+                    project.copy {
+                        from layerOne
+                        into targetRoot
+                        rename { "${assetName}.png" }
+                    }
+                }
+                project.copy {
+                    from layerTwo
+                    into leggingsRoot
+                    rename { "${assetName}.png" }
+                }
+
+                equipmentRoot.mkdirs()
+                def equipmentDefinition = [
+                        layers: [
+                                humanoid         : [[texture: "yichederrpg:${assetName}"]],
+                                humanoid_baby    : [[texture: "yichederrpg:${assetName}"]],
+                                humanoid_leggings: [[texture: "yichederrpg:${assetName}"]]
+                        ]
+                ]
+                file("${equipmentRoot}/${assetName}.json").setText(
+                        groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(equipmentDefinition))
+                                + System.lineSeparator(),
+                        'UTF-8'
+                )
+            }
+        }
+
+        def modelsRoot = file("${assetsRoot}/models/item")
+        def itemsRoot = file("${assetsRoot}/items")
+        // Archived artwork must not resurrect a retired item definition during conversion.
+        def retiredItemIds = ['spirit_tempering_table'] as Set
+        retiredItemIds.each { id ->
+            // Remove stale incremental outputs too; authoring sources are archived outside resources.
+            ["items/${id}.json", "models/item/${id}.json", "models/block/${id}.json",
+             "textures/block/${id}.png", "textures/block/${id}_crystal.png",
+             "textures/item/remaining_surface/${id}.png"].each { path ->
+                delete file("${assetsRoot}/${path}")
+            }
+        }
+        if (modelsRoot.isDirectory()) {
+            modelsRoot.eachFileRecurse(groovy.io.FileType.FILES) { modelFile ->
+                if (!modelFile.name.endsWith('.json')) {
+                    return
+                }
+                def relativePath = modelsRoot.toPath().relativize(modelFile.toPath()).toString().replace(File.separator, '/')
+                def modelId = relativePath.substring(0, relativePath.length() - '.json'.length())
+                if (modelId in retiredItemIds) {
+                    return
+                }
+                if (modelId == 'firearm_handheld' || modelFile.name.startsWith('template_') || modelId ==~ /.*_pulling_[0-2]$/) {
+                    return
+                }
+
+                def itemDefinition = file("${itemsRoot}/${modelId}.json")
+                def itemModel = jsonSlurper.parse(modelFile)
+                if (itemModel instanceof Map && itemModel.overrides instanceof List) {
+                    def customModelDataEntries = itemModel.overrides.findAll { override ->
+                        override instanceof Map
+                                && override.predicate instanceof Map
+                                && override.predicate.custom_model_data instanceof Number
+                                && override.model instanceof String
+                    }.collect { override ->
+                        [
+                                threshold: override.predicate.custom_model_data.intValue(),
+                                model    : [
+                                        type : 'minecraft:model',
+                                        model: override.model
+                                ]
+                        ]
+                    }.sort { left, right -> left.threshold <=> right.threshold }
+
+                    if (!customModelDataEntries.isEmpty()) {
+                        itemDefinition.parentFile.mkdirs()
+                        def definition = [
+                                model: [
+                                        type    : 'minecraft:range_dispatch',
+                                        property: 'minecraft:custom_model_data',
+                                        fallback: [
+                                                type : 'minecraft:model',
+                                                model: "yichederrpg:item/${modelId}"
+                                        ],
+                                        entries : customModelDataEntries
+                                ]
+                        ]
+                        itemDefinition.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(definition)) + System.lineSeparator(), 'UTF-8')
+                        return
+                    }
+                }
+                if (!itemDefinition.isFile()) {
+                    itemDefinition.parentFile.mkdirs()
+                    def definition = [
+                            model: [
+                                    type : 'minecraft:model',
+                                    model: "yichederrpg:item/${modelId}"
+                            ]
+                    ]
+                    itemDefinition.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(definition)) + System.lineSeparator(), 'UTF-8')
+                }
+            }
+        }
+
+        def geckoLibRoot = file("${assetsRoot}/geckolib")
+        def geoRoot = file("${assetsRoot}/geo")
+        def animationsRoot = file("${assetsRoot}/animations")
+        delete file("${geckoLibRoot}/models"), file("${geckoLibRoot}/animations")
+        if (geoRoot.isDirectory()) {
+            project.copy {
+                from geoRoot
+                into file("${geckoLibRoot}/models/geo")
+            }
+        }
+        if (animationsRoot.isDirectory()) {
+            project.copy {
+                from animationsRoot
+                into file("${geckoLibRoot}/animations")
+            }
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Only our isolated check/export programs use this convention; game launch tasks are untouched.
+tasks.withType(JavaExec).configureEach {
+    if (name.startsWith('check') || name.startsWith('export')) {
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        // Standalone Java checks also write reports before any of the Node generators run.
+        def reportsDir = layout.buildDirectory.dir('reports')
+        doFirst { mkdir reportsDir.get().asFile }
+        systemProperty 'test.neoVersion', neoVersion
+        systemProperty 'test.minecraftVersion', minecraftVersion
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    }
+}
+
+// Keep editable source layouts and processed test fixtures, but ship only runtime aliases.
+tasks.named('jar', Jar) {
+    includeEmptyDirs = false
+    from(['LICENSE', 'ASSETS.md']) { into 'META-INF' }
+    exclude 'assets/yichederrpg/geo/**'
+    exclude 'assets/yichederrpg/animations/**'
+    exclude 'assets/yichederrpg/textures/models/armor/**'
+}
+
+tasks.register('checkFirearmBallistics', JavaExec) {
+    group = 'verification'
+    description = 'Checks firearm zeroing, scatter bounds and reticle math without launching Minecraft.'
+    mainClass = 'com.yichede.yichederrpg.firearm.FirearmBallisticsTest'
+}
+
+tasks.register('checkFirearmCombat', JavaExec) {
+    group = 'verification'
+    description = 'Checks firearm trigger budgets, close-range geometry, cover and source integration offline.'
+    mainClass = 'com.yichede.yichederrpg.firearm.FirearmCombatTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkFirearmCombat') }
+
+tasks.register('checkNamedArmorGeometry', JavaExec) {
+    group = 'verification'
+    description = 'Bakes all named armor slot meshes on the CPU without launching Minecraft.'
+    mainClass = 'com.yichede.yichederrpg.firearm.NamedArmorGeometryTest'
+}
+
+tasks.register('checkFirearmModelFormat', JavaExec) {
+    group = 'verification'
+    description = 'Parses firearm models using Minecraft 26.4.1 model readers without launching a client.'
+    mainClass = 'com.yichede.yichederrpg.firearm.FirearmModelFormatTest'
+}
+
+tasks.register('checkEquipmentModels', Exec) {
+    group = 'verification'
+    description = 'Verifies named weapon model generation, bounds, states, UVs and muzzle alignment.'
+    dependsOn tasks.named('processResources')
+    commandLine 'node', "${rootDir}/scripts/check-equipment-models.mjs"
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('checkFirearmModelFormat')
+    dependsOn tasks.named('checkFirearmBallistics'), tasks.named('checkNamedArmorGeometry'), tasks.named('checkEquipmentModels')
+}
+
+tasks.register('checkWarshipOptimizations', JavaExec) {
+    group = 'verification'
+    description = 'Checks immutable warship section snapshots without launching Minecraft.'
+    mainClass = 'com.yichede.yichederrpg.warship.SectionedSnapshotTest'
+}
+
+tasks.register('checkWarshipTransactions', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.warship.MutationJournalTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkWarshipTransactions'), tasks.named('checkWarshipOptimizations') }
+tasks.register('checkWarshipRenderPolicy', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.warship.WarshipRenderPolicyTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkWarshipRenderPolicy') }
+tasks.register('checkArmorPoses', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.firearm.ArmorPoseTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkArmorPoses') }
+
+tasks.register('checkFirearmAnimation', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.firearm.FirearmAnimationTest'
+}
+tasks.register('exportFirearmVisuals', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.firearm.FirearmVisualExport'
+}
+tasks.register('checkFirearmViewmodelAssets', Exec) {
+    group = 'verification'
+    dependsOn tasks.named('checkEquipmentModels')
+    commandLine 'node', "${rootDir}/scripts/build-firearm-viewmodels.mjs", '--check'
+}
+tasks.register('checkArmorInventoryIcons', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.firearm.ArmorInventoryIconTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkFirearmAnimation'), tasks.named('checkFirearmViewmodelAssets'), tasks.named('checkArmorInventoryIcons') }
+
+// These isolated Minecraft checks are executable main classes, not JUnit suites.
+// Gradle 9 otherwise fails test discovery despite the mandatory check* tasks passing.
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }
+
+tasks.register('checkFirearmMaterials', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkEquipmentModels')
+    mainClass = 'com.yichede.yichederrpg.firearm.FirearmMaterialTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkFirearmMaterials') }
+
+tasks.register('checkEquipmentVisuals', JavaExec) {
+    group = 'verification'
+    description = 'Checks all 29 non-firearm atlases and 58 models using native 26.4.1 geometry readers.'
+    dependsOn tasks.named('checkEquipmentModels')
+    mainClass = 'com.yichede.yichederrpg.firearm.EquipmentVisualTest'
+}
+tasks.register('exportEquipmentVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkEquipmentModels')
+    mainClass = 'com.yichede.yichederrpg.firearm.EquipmentVisualTest'
+    args '--export'
+}
+tasks.register('checkEquipmentDrawStates', Exec) {
+    group = 'verification'
+    dependsOn tasks.named('checkEquipmentModels')
+    commandLine 'node', "${rootDir}/scripts/check-equipment-draw-states.mjs"
+}
+tasks.named('check') { dependsOn tasks.named('checkEquipmentVisuals'), tasks.named('checkEquipmentDrawStates') }
+
+tasks.register('checkEquipmentItemDefinitions', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkEquipmentModels')
+    mainClass = 'com.yichede.yichederrpg.firearm.EquipmentItemDefinitionTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkEquipmentItemDefinitions') }
+
+tasks.register('checkSpiritWorkshopSources', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/build-spirit-machines.mjs", '--check'
+}
+tasks.register('checkSpiritWorkshopVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkSpiritWorkshopSources')
+    mainClass = 'com.yichede.yichederrpg.firearm.SpiritWorkshopVisualTest'
+}
+tasks.register('checkPendingMachineBatch', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.firearm.PendingMachineBatchTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkSpiritWorkshopVisuals'), tasks.named('checkPendingMachineBatch') }
+
+tasks.register('checkSpiritWorkshopUI', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/check-workshop-ui.mjs"
+}
+tasks.named('check') { dependsOn tasks.named('checkSpiritWorkshopUI') }
+
+tasks.register('checkMonsterSources', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/build-monster-remake.mjs", '--check'
+}
+
+tasks.register('checkMonsterVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkMonsterSources')
+    mainClass = 'com.yichede.yichederrpg.firearm.MonsterVisualTest'
+}
+
+tasks.named('check') { dependsOn tasks.named('checkMonsterVisuals') }
+
+tasks.register('checkBowViewmodelSources', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/build-bow-viewmodels.mjs", '--check'
+}
+
+tasks.register('checkBowAnimation', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkBowViewmodelSources'), tasks.named('checkEquipmentModels')
+    mainClass = 'com.yichede.yichederrpg.firearm.BowAnimationTest'
+}
+
+tasks.named('check') { dependsOn tasks.named('checkBowAnimation') }
+
+tasks.register('checkWarshipVisualSources', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/build-warship-remake.mjs", '--check'
+}
+tasks.register('checkWarshipVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkWarshipVisualSources')
+    mainClass = 'com.yichede.yichederrpg.firearm.WarshipVisualTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkWarshipVisuals') }
+
+tasks.register('checkAccessorySources', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/build-accessory-remake.mjs", '--check'
+}
+tasks.register('checkAccessoryVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkAccessorySources')
+    mainClass = 'com.yichede.yichederrpg.firearm.AccessoryVisualTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkAccessoryVisuals') }
+
+tasks.register('checkLightCharmSources', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/build-light-charm-remake.mjs", '--check'
+}
+tasks.register('checkLightCharmVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkLightCharmSources')
+    mainClass = 'com.yichede.yichederrpg.firearm.LightCharmVisualTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkLightCharmVisuals') }
+
+tasks.register('checkTalismanSources', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/build-talisman-remake.mjs", '--check'
+}
+tasks.register('checkTalismanVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkTalismanSources')
+    mainClass = 'com.yichede.yichederrpg.firearm.TalismanVisualTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkTalismanVisuals') }
+
+tasks.register('checkRemainingSources', Exec) {
+    group = 'verification'
+    dependsOn tasks.named('processResources')
+    commandLine 'node', "${rootDir}/scripts/build-remaining-remake.mjs", '--check'
+}
+tasks.register('checkRemainingVisuals', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('checkRemainingSources')
+    mainClass = 'com.yichede.yichederrpg.firearm.RemainingVisualTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkRemainingVisuals') }
+
+tasks.register('checkMaintenanceRegression', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.warship.MaintenanceRegressionTest'
+}
+[
+    checkModuleLifecycle: 'core.ModuleLifecycleTest',
+    checkHullConnectivity: 'compute.HullConnectivityTest',
+    checkWorldgenSchema: 'worldgen.WorldgenSchemaTest'
+].each { taskName, entryPoint ->
+    def verification = tasks.register(taskName, JavaExec) {
+        group = 'verification'
+        mainClass = "com.yichede.yichederrpg.${entryPoint}"
+    }
+    tasks.named('check') { dependsOn verification }
+}
+tasks.named('check') { dependsOn tasks.named('checkMaintenanceRegression') }
+
+tasks.register('checkWarshipCoreUI', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/check-warship-core-tabs.mjs"
+}
+tasks.named('check') { dependsOn tasks.named('checkWarshipCoreUI') }
+
+tasks.register('checkWarshipLifecycle', JavaExec) {
+    group = 'verification'
+    mainClass = 'com.yichede.yichederrpg.warship.WarshipLifecycleTest'
+}
+tasks.named('check') { dependsOn tasks.named('checkWarshipLifecycle') }
+
+tasks.register('checkPaperItems', Exec) {
+    group = 'verification'
+    commandLine 'node', "${rootDir}/scripts/check-paper-items.mjs"
+}
+tasks.named('check') { dependsOn tasks.named('checkPaperItems') }
+
+tasks.register('checkSpiritWorkshop', Exec) {
+    group = 'verification'
+    dependsOn tasks.named('processResources')
+    commandLine 'node', "${rootDir}/scripts/check-spirit-workshop.mjs"
+}
+
+tasks.named('check') { dependsOn tasks.named('checkSpiritWorkshop') }
+
+def guardShell = System.getProperty('os.name').startsWith('Windows') ? 'powershell' : 'pwsh'
+tasks.register('checkUpgradeGuards', Exec) {
+    group = 'verification'
+    description = 'Scans source for direct Minecraft/NeoForge API usage that should go through RPG platform bridges.'
+    commandLine guardShell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "${rootDir}/scripts/check-upgrade-guards.ps1"
+}
+
+tasks.register('checkUpgradeGuardsStrict', Exec) {
+    group = 'verification'
+    description = 'Runs the upgrade guard scan with additional strict checks for partially migrated bridge rules.'
+    commandLine guardShell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "${rootDir}/scripts/check-upgrade-guards.ps1", '-Strict'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

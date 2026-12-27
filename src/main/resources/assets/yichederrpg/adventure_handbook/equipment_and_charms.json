@@ -1,0 +1,166 @@
+{
+  "entries": [
+    {
+      "id": "item/skill_talismans",
+      "category": "技能",
+      "title": "技能符籙與技能精華",
+      "item": "yichederrpg:skill_talisman_low",
+      "items": [
+        "yichederrpg:blank_skill_talisman_low",
+        "yichederrpg:blank_skill_talisman_mid",
+        "yichederrpg:blank_skill_talisman_high",
+        "yichederrpg:skill_talisman_low",
+        "yichederrpg:skill_talisman_mid",
+        "yichederrpg:skill_talisman_high",
+        "yichederrpg:skill_essence",
+        "yichederrpg:random_skill_page_pack",
+        "yichederrpg:sp_skill_page_pack",
+        "yichederrpg:mp_skill_page_pack",
+        "yichederrpg:class_skill_page_pack"
+      ],
+      "summary": "技能符籙是把技能養成材料整理成可使用道具的進階載體，空白符籙分成低、中、高三階，技能精華則是製作與升級流程的核心材料。",
+      "how_to_get": "空白符籙可透過製作取得；技能精華、技能殘頁包與成品符籙主要來自技能教官、任務、副本事件、裂隙後段獎勵或管理員活動發放。",
+      "details": [
+        "低階符籙適合前期技能與通用技能，中階符籙適合成為冒險者後的技能，高階符籙建議留給核心流派技能。",
+        "隨機、SP、MP 與武器類型技能殘頁包是技能殘頁來源；開包前建議先確認目前武器與缺少的技能類型。",
+        "若條目下方出現合成配方，代表該道具可直接在工作台或配方系統製作。"
+      ],
+      "keywords": ["skill_talisman", "blank_skill_talisman", "skill_essence", "技能符籙", "技能精華", "技能殘頁包"]
+    },
+    {
+      "id": "item/light_charms",
+      "category": "物品",
+      "title": "照明護符",
+      "item": "yichederrpg:torch_charm",
+      "items": [
+        "yichederrpg:torch_charm",
+        "yichederrpg:soul_torch_charm",
+        "yichederrpg:lantern_charm",
+        "yichederrpg:soul_lantern_charm",
+        "yichederrpg:redstone_torch_charm",
+        "yichederrpg:glowstone_charm",
+        "yichederrpg:sea_lantern_charm",
+        "yichederrpg:ochre_froglight_charm",
+        "yichederrpg:verdant_froglight_charm",
+        "yichederrpg:pearlescent_froglight_charm",
+        "yichederrpg:end_rod_charm",
+        "yichederrpg:jack_o_lantern_charm",
+        "yichederrpg:shroomlight_charm",
+        "yichederrpg:stable_torch_charm",
+        "yichederrpg:stable_soul_torch_charm",
+        "yichederrpg:stable_lantern_charm",
+        "yichederrpg:stable_soul_lantern_charm",
+        "yichederrpg:stable_redstone_torch_charm",
+        "yichederrpg:stable_glowstone_charm",
+        "yichederrpg:stable_sea_lantern_charm",
+        "yichederrpg:stable_ochre_froglight_charm",
+        "yichederrpg:stable_verdant_froglight_charm",
+        "yichederrpg:stable_pearlescent_froglight_charm",
+        "yichederrpg:stable_end_rod_charm",
+        "yichederrpg:stable_jack_o_lantern_charm",
+        "yichederrpg:stable_shroomlight_charm",
+        "yichederrpg:broken_light_charm"
+      ],
+      "summary": "照明護符會在探索時提供臨時光源，是礦洞、巢穴與裂隙副本中避免被黑暗拖慢節奏的輔助道具。穩定版持續時間更長，適合長線探索。",
+      "how_to_get": "一般照明護符可由對應光源方塊製作；穩定版通常需要在一般護符上加入穩定材料。破損照明護符可作為修復或回收線索。",
+      "details": [
+        "火把、燈籠、螢光石、海燈、蛙明燈、終界燭與南瓜燈護符代表不同外觀或亮度來源。",
+        "穩定版建議給副本、裂隙與長距離採集使用；普通版適合前期過渡。",
+        "搜尋任一護符名稱可直接找到本條目，配方摘要會在下方自動列出。"
+      ],
+      "keywords": ["light_charm", "照明", "護符", "stable_charm", "broken_light_charm"]
+    },
+    {
+      "id": "equipment/rift_weapons",
+      "category": "裂隙",
+      "title": "裂隙武器",
+      "item": "yichederrpg:rift_judicator",
+      "items": [
+        "yichederrpg:rift_judicator",
+        "yichederrpg:void_fault_axe",
+        "yichederrpg:starfall_hunter_bow",
+        "yichederrpg:rift_judgment_crossbow",
+        "yichederrpg:abyss_echo_trident",
+        "yichederrpg:gatebreaker_mace",
+        "yichederrpg:shadowstep_dagger",
+        "yichederrpg:venomfang_dagger",
+        "yichederrpg:bloodtrace_dualblade",
+        "yichederrpg:nightcrow_dagger",
+        "yichederrpg:soulbreaker_stiletto",
+        "yichederrpg:phantom_fang_dagger",
+        "yichederrpg:frostmoon_string_bow",
+        "yichederrpg:thunderfeather_bow",
+        "yichederrpg:bloodthorn_night_bow",
+        "yichederrpg:void_draw_bow",
+        "yichederrpg:miasma_vine_bow",
+        "yichederrpg:dawnstar_piercer_bow"
+      ],
+      "summary": "裂隙武器是後段副本與主線的高階裝備群，涵蓋劍、斧、弓、弩、三叉戟、釘錘、短刀與射擊流派弓變體。",
+      "how_to_get": "主要透過裂隙副本、裂隙追獵者、裂隙守衛、裂隙武器碎片、後段主線與高階獎勵取得；部分武器可由碎片或箱子兌換。",
+      "details": [
+        "近戰裂隙武器偏向爆發、破防或攻速差異；遠程裂隙武器偏向副本安全輸出與武器流派搭配。",
+        "弓系變體可依副本需求選擇偏冰霜、雷羽、血棘、虛空、瘴藤或晨星風格。",
+        "裂隙武器建議搭配裂隙飾品、技能升級與高階精煉資源一起規劃。"
+      ],
+      "keywords": ["rift_weapon", "裂隙武器", "dagger", "bow", "crossbow", "trident", "mace", "裂隙碎片"]
+    },
+    {
+      "id": "equipment/mage_staves",
+      "category": "進階",
+      "title": "魔導法杖",
+      "item": "yichederrpg:apprentice_staff",
+      "items": [
+        "yichederrpg:apprentice_staff",
+        "yichederrpg:pyrocore_staff",
+        "yichederrpg:thundercall_staff",
+        "yichederrpg:froststar_staff",
+        "yichederrpg:tempest_staff",
+        "yichederrpg:astral_staff"
+      ],
+      "summary": "法杖是魔導流派的代表裝備，從學徒法杖銜接到火、雷、霜、風暴與星界等後續風格。",
+      "how_to_get": "學徒法杖通常由進階引導或流派補給取得；高階法杖建議放在魔導流派任務、副本獎勵、裂隙後段或活動兌換中發放。",
+      "details": [
+        "不同法杖目前以武器定位與後續技能風格做區分，適合搭配魔導技能線逐步解鎖。",
+        "選擇法杖時先比較裝備需求與技能施放條件；取得技能書、學會技能與能否施放是不同檢查。",
+        "這些法杖屬於流派裝備，不建議太早大量掉落，以免壓縮進階成長感。"
+      ],
+      "keywords": ["staff", "法杖", "mage", "魔導", "流派裝備"]
+    },
+    {
+      "id": "combat/test_and_control_items",
+      "category": "戰鬥",
+      "title": "戰鬥測試與控制道具",
+      "item": "yichederrpg:mummy_spawn_egg",
+      "items": [
+        "yichederrpg:mummy_spawn_egg",
+        "yichederrpg:mummy_captain_spawn_egg",
+        "yichederrpg:pesticide"
+      ],
+      "summary": "木乃伊生成蛋、木乃伊隊長生成蛋與殺蟲劑偏向戰鬥測試、活動配置或特殊場景控制。",
+      "how_to_get": "通常不建議當作一般掉落大量發放；可由管理員、活動、測試模式、特定副本或任務腳本控制來源。",
+      "details": [
+        "生成蛋適合用於副本測試、怪物巢穴調校或活動場景，不建議放進普通玩家常規流程。",
+        "殺蟲劑可作為特定事件或怪物控制道具，後續若有蟲群、農場或巢穴事件可納入任務需求。",
+        "若伺服器希望玩家可取得，建議以任務獎勵或商店限量方式處理。"
+      ],
+      "keywords": ["spawn_egg", "mummy", "木乃伊", "殺蟲劑", "測試", "活動"]
+    },
+    {
+      "id": "spirit/spirit_talisman_altar",
+      "category": "靈脈",
+      "title": "靈符祭壇",
+      "item": "yichederrpg:spirit_talisman_altar",
+      "items": [
+        "yichederrpg:spirit_talisman_altar"
+      ],
+      "summary": "靈符祭壇是靈脈與技能符籙之間的銜接工作方塊，用來承接後續靈符、技能載體或靈力灌注流程。",
+      "how_to_get": "透過靈脈工藝或工作台配方製作；建議在完成靈脈探索與基礎煉丹工作方塊後再導入。",
+      "details": [
+        "適合作為中期教玩家把靈脈材料轉成技能養成材料的節點。",
+        "可與技能精華、空白技能符籙、靈氣精華和靈石粉形成一條清楚的製作線。",
+        "若後續要擴充資料驅動技能製作，靈符祭壇可作為主要入口。"
+      ],
+      "keywords": ["spirit_talisman_altar", "靈符", "祭壇", "靈脈工藝", "技能符籙"]
+    }
+  ]
+}

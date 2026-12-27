@@ -1,0 +1,11 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.ogg binary
+*.mjs text eol=lf
+*.json text eol=lf
+*.java text eol=lf
+*.txt text eol=lf

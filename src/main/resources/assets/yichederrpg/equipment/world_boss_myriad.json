@@ -1,0 +1,6 @@
+{
+  "layers": {
+    "humanoid": [{"texture":"yichederrpg:world_boss_myriad"}],
+    "humanoid_leggings": [{"texture":"yichederrpg:world_boss_myriad"}]
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["CPC","PEP","CPC"],"key":{"C":{"item":"yichederrpg:psynergy_copper_plate"},"P":{"item":"yichederrpg:spirit_fluid_pipe"},"E":{"item":"yichederrpg:spirit_warship_engine_high"}},"result":{"id":"yichederrpg:warship_missile_launcher","count":1}}

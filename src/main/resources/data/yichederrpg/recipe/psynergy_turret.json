@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SDS",
+    "CXC",
+    "RCR"
+  ],
+  "key": {
+    "S": { "item": "yichederrpg:spirit_tide_shard" },
+    "D": { "item": "yichederrpg:barrier_dew" },
+    "C": { "item": "minecraft:copper_block" },
+    "X": { "item": "minecraft:crossbow" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "yichederrpg:psynergy_turret",
+    "count": 1
+  }
+}

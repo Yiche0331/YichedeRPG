@@ -1,0 +1,43 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.yichederrpg.rift_weapon_slash",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 6,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [0, 1.4, 0]
+      },
+      "bones": [
+        {
+          "name": "slash_outer",
+          "pivot": [0, 15, 0],
+          "rotation": [0, 0, -30],
+          "cubes": [
+            {"origin": [-25, 19, -1], "size": [50, 4, 2], "uv": [0, 0]},
+            {"origin": [-18, 12, -1], "size": [36, 3, 2], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "slash_inner",
+          "pivot": [0, 15, 0],
+          "rotation": [0, 0, 30],
+          "cubes": [
+            {"origin": [-20, 15, -1], "size": [40, 3, 2], "uv": [0, 0]},
+            {"origin": [-10, 8, -1], "size": [20, 2, 2], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "impact_core",
+          "pivot": [0, 13, 0],
+          "cubes": [
+            {"origin": [-5, 9, -2], "size": [10, 10, 4], "uv": [0, 0]},
+            {"origin": [-2, 5, -1], "size": [4, 18, 2], "uv": [0, 0]}
+          ]
+        }
+      ]
+    }
+  ]
+}

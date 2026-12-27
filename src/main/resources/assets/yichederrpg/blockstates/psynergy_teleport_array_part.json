@@ -1,0 +1,166 @@
+{
+  "variants": {
+    "broken=false,offset_x=0,offset_y=0,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_0_0"
+    },
+    "broken=false,offset_x=0,offset_y=0,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_0_1"
+    },
+    "broken=false,offset_x=0,offset_y=0,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_0_2"
+    },
+    "broken=false,offset_x=1,offset_y=0,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_1_0"
+    },
+    "broken=false,offset_x=1,offset_y=0,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_1_1"
+    },
+    "broken=false,offset_x=1,offset_y=0,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_1_2"
+    },
+    "broken=false,offset_x=2,offset_y=0,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_2_0"
+    },
+    "broken=false,offset_x=2,offset_y=0,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_2_1"
+    },
+    "broken=false,offset_x=2,offset_y=0,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_tile_2_2"
+    },
+    "broken=false,offset_x=0,offset_y=1,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=0,offset_y=1,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=0,offset_y=1,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=1,offset_y=1,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=1,offset_y=1,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=1,offset_y=1,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=2,offset_y=1,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=2,offset_y=1,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=2,offset_y=1,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=0,offset_y=2,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=0,offset_y=2,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=0,offset_y=2,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=1,offset_y=2,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=1,offset_y=2,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=1,offset_y=2,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=2,offset_y=2,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=2,offset_y=2,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=false,offset_x=2,offset_y=2,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=0,offset_y=0,offset_z=0": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_0_0"
+    },
+    "broken=true,offset_x=0,offset_y=0,offset_z=1": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_0_1"
+    },
+    "broken=true,offset_x=0,offset_y=0,offset_z=2": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_0_2"
+    },
+    "broken=true,offset_x=1,offset_y=0,offset_z=0": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_1_0"
+    },
+    "broken=true,offset_x=1,offset_y=0,offset_z=1": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_1_1"
+    },
+    "broken=true,offset_x=1,offset_y=0,offset_z=2": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_1_2"
+    },
+    "broken=true,offset_x=2,offset_y=0,offset_z=0": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_2_0"
+    },
+    "broken=true,offset_x=2,offset_y=0,offset_z=1": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_2_1"
+    },
+    "broken=true,offset_x=2,offset_y=0,offset_z=2": {
+      "model": "yichederrpg:block/broken_psynergy_teleport_array_tile_2_2"
+    },
+    "broken=true,offset_x=0,offset_y=1,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=0,offset_y=1,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=0,offset_y=1,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=1,offset_y=1,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=1,offset_y=1,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=1,offset_y=1,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=2,offset_y=1,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=2,offset_y=1,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=2,offset_y=1,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=0,offset_y=2,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=0,offset_y=2,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=0,offset_y=2,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=1,offset_y=2,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=1,offset_y=2,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=1,offset_y=2,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=2,offset_y=2,offset_z=0": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=2,offset_y=2,offset_z=1": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    },
+    "broken=true,offset_x=2,offset_y=2,offset_z=2": {
+      "model": "yichederrpg:block/psynergy_teleport_array_empty"
+    }
+  }
+}

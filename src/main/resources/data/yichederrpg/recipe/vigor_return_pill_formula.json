@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "yichederrpg:ink_bottle" },
+    { "item": "yichederrpg:herb_essence" },
+    { "item": "yichederrpg:windbreath_herb" }
+  ],
+  "result": {
+    "id": "yichederrpg:vigor_return_pill_formula",
+    "count": 1
+  }
+}

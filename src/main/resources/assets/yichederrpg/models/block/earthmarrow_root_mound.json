@@ -1,0 +1,32 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": { "particle": "#crop" },
+  "elements": [
+    {
+      "from": [1, -2, 8], "to": [15, 13, 8],
+      "rotation": { "origin": [8, 5, 8], "axis": "y", "angle": 45 },
+      "shade": false,
+      "faces": {
+        "north": { "uv": [0, 2, 16, 16], "texture": "#crop" },
+        "south": { "uv": [16, 2, 0, 16], "texture": "#crop" }
+      }
+    },
+    {
+      "from": [1, -2, 8], "to": [15, 13, 8],
+      "rotation": { "origin": [8, 5, 8], "axis": "y", "angle": -45 },
+      "shade": false,
+      "faces": {
+        "north": { "uv": [16, 2, 0, 16], "texture": "#crop" },
+        "south": { "uv": [0, 2, 16, 16], "texture": "#crop" }
+      }
+    },
+    {
+      "from": [2, -2, 2], "to": [14, 3, 14],
+      "shade": false,
+      "faces": {
+        "up": { "uv": [2, 10, 14, 16], "texture": "#crop" }
+      }
+    }
+  ]
+}

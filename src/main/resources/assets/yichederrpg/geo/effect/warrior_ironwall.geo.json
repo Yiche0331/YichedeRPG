@@ -1,0 +1,49 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.yichederrpg.warrior_ironwall",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [0, 1.6, 0]
+      },
+      "bones": [
+        {
+          "name": "front_plate",
+          "pivot": [0, 18, -18],
+          "cubes": [
+            {"origin": [-22, 5, -20], "size": [44, 28, 4], "uv": [0, 0]},
+            {"origin": [-16, 33, -21], "size": [32, 5, 5], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "left_plate",
+          "pivot": [-18, 18, 0],
+          "rotation": [0, 35, 0],
+          "cubes": [
+            {"origin": [-30, 6, -10], "size": [24, 24, 4], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "right_plate",
+          "pivot": [18, 18, 0],
+          "rotation": [0, -35, 0],
+          "cubes": [
+            {"origin": [6, 6, -10], "size": [24, 24, 4], "uv": [0, 0]}
+          ]
+        },
+        {
+          "name": "base_ring",
+          "pivot": [0, 3, 0],
+          "cubes": [
+            {"origin": [-26, 2, -1], "size": [52, 3, 2], "uv": [0, 0]},
+            {"origin": [-1, 2, -26], "size": [2, 3, 52], "uv": [0, 0]}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "yichederrpg:ink_bottle" },
+    { "item": "yichederrpg:alchemy_formula_fragment" },
+    { "item": "yichederrpg:alchemy_formula_fragment" },
+    { "item": "yichederrpg:alchemy_formula_fragment" },
+    { "item": "yichederrpg:spirit_essence" },
+    { "item": "yichederrpg:jadeheart_herb" }
+  ],
+  "result": {
+    "id": "yichederrpg:spirit_gathering_pill_formula",
+    "count": 1
+  }
+}
