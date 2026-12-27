@@ -1,6 +1,6 @@
 package com.yichede.yichederrpg.mixin;
 
-import com.yichede.yichederrpg.warship.WarshipRemoteMenuSession;
+import com.yichede.yichederrpg.api.RemoteMenuAccess;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,7 +16,8 @@ public interface WarshipContainerMixin {
     private static void yichederrpg$allowWarshipRemoteBlockEntity(BlockEntity blockEntity, Player player,
                                                                   float distanceBuffer,
                                                                   CallbackInfoReturnable<Boolean> cir) {
-        if (WarshipRemoteMenuSession.matches(player, blockEntity.getLevel(), blockEntity.getBlockPos())) {
+        var remote = RemoteMenuAccess.current().orElse(null);
+        if (remote != null && remote.matches(player, blockEntity.getLevel(), blockEntity.getBlockPos())) {
             cir.setReturnValue(true);
         }
     }

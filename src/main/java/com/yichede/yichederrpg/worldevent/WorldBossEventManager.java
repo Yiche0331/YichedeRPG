@@ -4,7 +4,7 @@ import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.config.RPGConfig;
 import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.dimension.TeleportManager;
-import com.yichede.yichederrpg.dungeon.DungeonLootSavedData;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.entity.WorldBossAvatarEntity;
 import com.yichede.yichederrpg.job.PlayerEffectiveLevel;
 import com.yichede.yichederrpg.network.packet.dungeon.SyncDungeonEventMarkersPacket;
@@ -252,7 +252,7 @@ public final class WorldBossEventManager {
         WorldBossEventSavedData data = WorldBossEventSavedData.get(overworld);
         long now = overworld.getGameTime();
 
-        if (data.hasEvent() && data.eventId().filter(DungeonLootSavedData.get(overworld)::isReceiptScopeClosed).isPresent()
+        if (data.hasEvent() && data.eventId().filter(id -> DungeonAPI.get().rewards().isClosed(overworld, id)).isPresent()
                 && data.state() != WorldBossEventSavedData.State.SETTLING) data.beginSettlement(false);
         if (data.state() == WorldBossEventSavedData.State.SETTLING) {
             tickSettlement(server, overworld, data); return;
@@ -453,23 +453,18 @@ public final class WorldBossEventManager {
         if (settlementSave == null) {
             if (server.getTickCount() < nextSettlementSaveTick) return;
             if (data.settlementSuccess()) grantRewards(overworld, data);
-            data.eventId().ifPresent(DungeonLootSavedData.get(overworld)::retireReceipts);
             UUID scope = data.eventId().orElseThrow();
-            java.nio.file.Path worldRoot = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
-            settlementSave = com.yichede.yichederrpg.platform.RpgSavedDataBridge.overworldStorage(overworld).scheduleSave().thenRunAsync(() -> {
-                try {
-                    com.yichede.yichederrpg.dungeon.SettlementDiskVerifier.requireClosedScope(worldRoot, DungeonLootSavedData.TYPE.id(), scope);
-                } catch (java.io.IOException | RuntimeException failure) {
-                    throw new java.util.concurrent.CompletionException(failure);
-                }
-            }, net.minecraft.util.Util.ioPool());
+            settlementSave = DungeonAPI.get().rewards().closeAndSave(overworld, scope);
             return;
         }
         if (!settlementSave.isDone()) return;
         if (settlementSave.isCompletedExceptionally()) {
             YiCheDeRPG.LOGGER.error("[WorldBoss] Settlement did not reach disk; retaining event and retrying in 30 seconds");
             nextSettlementSaveTick = (long) server.getTickCount() + 600;
-            data.setDirty(); DungeonLootSavedData.get(overworld).setDirty(); settlementSave = null; return;
+            data.setDirty();
+            DungeonAPI.get().rewards().markForRetry(overworld);
+            settlementSave = null;
+            return;
         }
         settlementSave = null;
         broadcast(server, Component.translatable(data.settlementSuccess()
@@ -494,7 +489,7 @@ public final class WorldBossEventManager {
     }
 
     private static void grantRewards(ServerLevel overworld, WorldBossEventSavedData data) {
-        DungeonLootSavedData loot = DungeonLootSavedData.get(overworld);
+        var loot = DungeonAPI.get().rewards();
         UUID scope = data.eventId().orElseThrow();
         for (UUID id : data.participants()) {
             double damage = data.contribution(id);
@@ -528,7 +523,7 @@ public final class WorldBossEventManager {
             if (rewardRandom.nextFloat() < 0.03F + contributionTier * 0.03F) {
                 rewards.add(new ItemStack(ModItems.SELECT_SKILL_BOOK.get(), 1));
             }
-            loot.grantOnce(id, scope + "/world_boss", rewards);
+            loot.grantOnce(overworld, id, scope, rewards);
         }
     }
 
@@ -550,7 +545,7 @@ public final class WorldBossEventManager {
 
     private static void spawnEvent(ServerLevel level, WorldBossEventSavedData data, BlockPos entrance, long now) {
         placeEntrance(level, entrance);
-        data.createEvent(entrance, now, DungeonLootSavedData.get(level).allocateReceiptScope());
+        data.createEvent(entrance, now, DungeonAPI.get().rewards().openScope(level));
         Component announcement = Component.literal("【封印碑現世】主世界座標 X: "
                 + entrance.getX() + "、Y: " + entrance.getY() + "、Z: " + entrance.getZ()
                 + " 出現界王分身封印石碑！").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);

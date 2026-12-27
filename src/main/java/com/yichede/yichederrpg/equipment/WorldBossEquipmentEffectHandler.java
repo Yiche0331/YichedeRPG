@@ -1,7 +1,7 @@
 package com.yichede.yichederrpg.equipment;
 
 import com.yichede.yichederrpg.api.RPGSystemAPI;
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.entity.RiftWeaponEffectEntity;
 import com.yichede.yichederrpg.entity.WorldBossAvatarEntity;
 import com.yichede.yichederrpg.firearm.item.FirearmItem;
@@ -213,7 +213,7 @@ public final class WorldBossEquipmentEffectHandler {
                 || target.getType() == EntityTypes.WITHER
                 || target.getType() == EntityTypes.WARDEN
                 || RPGSystemAPI.getMonsterAPI().map(api -> api.isBoss(target)).orElse(false)
-                || target.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false)
+                || RiftGuardianAPI.isGuardian(target)
                 || target.getPersistentData().getBooleanOr(NestEventManager.ELITE_TAG, false)
                 || target.getPersistentData().getBooleanOr(HubRaidManager.BOSS_TAG, false);
     }

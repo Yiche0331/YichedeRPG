@@ -15,7 +15,7 @@ import com.yichede.yichederrpg.attribute.AttributeTypes;
 import com.yichede.yichederrpg.config.RPGConfig;
 import com.yichede.yichederrpg.dimension.HubIslandGenerator;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonEntryInviteManager;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.effect.RpgEffectManager;
 import com.yichede.yichederrpg.equipment.ClassStarterEquipment;
 import com.yichede.yichederrpg.event.PlayerLevelCapHandler;
@@ -227,9 +227,12 @@ public class RPGCommands {
                         .then(Commands.literal("decline")
                                 .then(Commands.argument("partyId", UuidArgument.uuid()).executes(RPGCommands::declinePartyInvite))))
                 .then(Commands.literal("dungeon")
-                        .then(Commands.literal("loot").executes(ctx -> { var p = ctx.getSource().getPlayerOrException(); com.yichede.yichederrpg.dungeon.LootChestInteractionHandler.openLootGui(p, (net.minecraft.server.level.ServerLevel) p.level()); return 1; }))
-                        .then(Commands.literal("cancel").executes(ctx -> com.yichede.yichederrpg.dungeon.DungeonSessions.cancel(ctx.getSource().getPlayerOrException())))
-                        .then(Commands.literal("leave").executes(ctx -> com.yichede.yichederrpg.dungeon.DungeonSessions.cancel(ctx.getSource().getPlayerOrException())))
+                        .then(Commands.literal("loot").executes(ctx -> {
+                            DungeonAPI.get().openLoot(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("cancel").executes(ctx -> DungeonAPI.get().cancel(ctx.getSource().getPlayerOrException())))
+                        .then(Commands.literal("leave").executes(ctx -> DungeonAPI.get().cancel(ctx.getSource().getPlayerOrException())))
                         .then(Commands.literal("accept")
                                 .then(Commands.argument("sessionId", UuidArgument.uuid()).executes(RPGCommands::acceptDungeonInvite)))
                         .then(Commands.literal("decline")
@@ -1253,7 +1256,7 @@ public class RPGCommands {
         if (player == null) {
             return 0;
         }
-        DungeonEntryInviteManager.accept(player.level().getServer(), player, UuidArgument.getUuid(context, "sessionId"));
+        DungeonAPI.get().acceptInvite(player, UuidArgument.getUuid(context, "sessionId"));
         return 1;
     }
 
@@ -1262,7 +1265,7 @@ public class RPGCommands {
         if (player == null) {
             return 0;
         }
-        DungeonEntryInviteManager.decline(player.level().getServer(), player, UuidArgument.getUuid(context, "sessionId"));
+        DungeonAPI.get().declineInvite(player, UuidArgument.getUuid(context, "sessionId"));
         return 1;
     }
 

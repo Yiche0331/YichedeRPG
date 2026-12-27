@@ -1,6 +1,5 @@
 package com.yichede.yichederrpg.storage;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
@@ -21,19 +20,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @SuppressWarnings({"null", "MissingNullability"})
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public final class CondensedChestUpgradeHandler {
     private CondensedChestUpgradeHandler() {
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    // Dungeon membership and waiting-state checks must precede block replacement.
+    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;

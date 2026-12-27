@@ -8,7 +8,7 @@ plugins {
 
 apply from: 'gradle/dimensional_storage_textures.gradle'
 
-version = '1.1.191'
+version = '1.1.192'
 group = 'com.yichede.yichederrpg'
 
 repositories {
@@ -619,7 +619,7 @@ tasks.withType(JavaCompile).configureEach {
 
 // Only our isolated check/export programs use this convention; game launch tasks are untouched.
 tasks.withType(JavaExec).configureEach {
-    if (name.startsWith('check') || name.startsWith('export')) {
+    if (name.startsWith('check') || name.startsWith('export') || name == 'benchmarkModuleKernels') {
         dependsOn tasks.named('testClasses')
         classpath = sourceSets.test.runtimeClasspath
         // Standalone Java checks also write reports before any of the Node generators run.
@@ -864,6 +864,7 @@ tasks.register('checkMaintenanceRegression', JavaExec) {
 }
 [
     checkModuleLifecycle: 'core.ModuleLifecycleTest',
+    checkGameplayModules: 'core.GameplayModulesTest',
     checkHullConnectivity: 'compute.HullConnectivityTest',
     checkWorldgenSchema: 'worldgen.WorldgenSchemaTest'
 ].each { taskName, entryPoint ->
@@ -874,6 +875,15 @@ tasks.register('checkMaintenanceRegression', JavaExec) {
     tasks.named('check') { dependsOn verification }
 }
 tasks.named('check') { dependsOn tasks.named('checkMaintenanceRegression') }
+
+// Opt-in diagnostic only: absolute timings depend on the host and must never gate a release.
+tasks.register('benchmarkModuleKernels', JavaExec) {
+    group = 'verification'
+    description = 'Measures Java-only hull, pipe routing and arena planning without a game or save.'
+    mainClass = 'com.yichede.yichederrpg.compute.ModuleKernelBenchmark'
+    minHeapSize = '512m'
+    maxHeapSize = '1g'
+}
 
 tasks.register('checkWarshipCoreUI', Exec) {
     group = 'verification'

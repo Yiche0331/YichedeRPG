@@ -2,7 +2,7 @@ package com.yichede.yichederrpg.monster;
 
 import com.yichede.yichederrpg.attribute.DefenseUtils;
 import com.yichede.yichederrpg.config.RPGConfig;
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.skill.skills.WarriorSkillEffectHandler;
 import net.minecraft.world.entity.Mob;
@@ -60,8 +60,8 @@ public class MonsterDefenseHandler {
             reductionPct = reductionPct * Math.max(0.0, 1.0 - pen / 100.0);
         }
 
-        if (!managedBoss && mob.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false)) {
-            double guardianReduction = mob.getPersistentData().getDoubleOr(DungeonEventHandler.RIFT_GUARDIAN_REDUCTION_TAG, 0.0D);
+        if (!managedBoss && RiftGuardianAPI.isGuardian(mob)) {
+            double guardianReduction = RiftGuardianAPI.damageReduction(mob);
             reductionPct = Math.min(RIFT_GUARDIAN_REDUCTION_CAP, reductionPct + guardianReduction);
         }
         reductionPct = Math.max(0.0D, reductionPct - WarriorSkillEffectHandler.getArmorBreakReduction(mob));

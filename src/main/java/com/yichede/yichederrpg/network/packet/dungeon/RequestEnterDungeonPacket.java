@@ -1,10 +1,9 @@
 package com.yichede.yichederrpg.network.packet.dungeon;
 
 import com.yichede.yichederrpg.YiCheDeRPG;
-import com.yichede.yichederrpg.dungeon.DungeonManager;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.network.ModNetworking;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -35,14 +34,7 @@ public record RequestEnterDungeonPacket(String dungeonId, int challengeLevel, St
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 YiCheDeRPG.LOGGER.info("正在為玩家 {} 處理副本進入...", player.getName().getString());
-                DungeonManager.DungeonType.fromId(payload.dungeonId).ifPresentOrElse(type -> {
-                    if (payload.challengeLevel < 0 || payload.challengeLevel > 500
-                            || java.util.Arrays.stream(com.yichede.yichederrpg.dungeon.DungeonDifficulty.values()).noneMatch(d -> d.getId().equals(payload.difficulty))) return;
-                    DungeonManager.enterDungeon(player, type, payload.challengeLevel, com.yichede.yichederrpg.dungeon.DungeonDifficulty.fromId(payload.difficulty));
-                }, () -> {
-                    YiCheDeRPG.LOGGER.warn("未知的副本類型 ID: {}", payload.dungeonId);
-                    com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_unknown_type"), false);
-                });
+                DungeonAPI.get().requestEntry(player, payload.dungeonId, payload.challengeLevel, payload.difficulty);
             }
         });
     }

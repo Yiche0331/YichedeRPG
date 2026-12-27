@@ -52,7 +52,8 @@ public final class ModuleLifecycleTest {
     public static void main(String[] args) {
         var catalog = new ModuleManager();
         require(catalog.getLoadOrder().equals(List.of("attributes", "resources", "skills", "equipment",
-                "firearms", "refine", "life_skills", "monsters", "parties", "quests", "dimensions")),
+                "firearms", "refine", "life_skills", "monsters", "parties", "quests", "dimensions",
+                "dungeons", "workshop", "warships")),
                 "built-in order changed");
         require(catalog.getLoadedModuleIds().isEmpty(), "construction is not loading");
         invalidGraphs();

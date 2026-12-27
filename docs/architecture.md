@@ -15,9 +15,26 @@
    再依相依順序載入、公開 API、記錄每個模組耗時。失敗會反向卸載已管理的監聽器與 API，
    不會回滾世界或 NeoForge 登錄表，也不是即時熱插拔。
 
-目前有 11 個生命週期模組：`attributes`、`resources`、`skills`、`equipment`、`firearms`、
-`refine`、`life_skills`、`monsters`、`parties`、`quests`、`dimensions`。
-戰艦、副本、工坊仍在各自套件中，並非另外三個可卸載的模組。
+目前有 14 個生命週期模組：`attributes`、`resources`、`skills`、`equipment`、`firearms`、
+`refine`、`life_skills`、`monsters`、`parties`、`quests`、`dimensions`、`dungeons`、
+`workshop`、`warships`。
+
+### 第二階段的服務邊界
+
+| 模組 | 直接依賴 | 呼叫入口與責任 |
+| --- | --- | --- |
+| `dungeons` | dimensions、parties、monsters、quests | `DungeonAPI` 處理邀請、入場、取消、唯讀實例快照、戰利品與古洞窟；副本資料留在伺服器端。 |
+| `workshop` | equipment、quests、dimensions | `WorkshopEnergy` 分開燃料工作刻與原始靈液 mB；`PipeNetworkAPI` 負責導管更新。工坊管理靈池保護、靈脈掃描及箱子升級事件。 |
+| `warships` | parties、dimensions、workshop | `RemoteMenuAccess` 讓選單驗證船上設備與切頁，不直接存取戰艦工作階段。核心、改裝與區塊票券仍由戰艦系統管理。 |
+
+副本設定與戰艦封包須在建構階段分別透過 `DungeonModule.registerConfig`、
+`WarshipModule.registerNetworking` 註冊。中樞預載由 `DimensionEventHandler` 負責。
+副本互動及傷害資格在 HIGHEST 檢查；箱子升級在 HIGH，副本難度倍率在 LOW，
+世界首領裝備的最終處理在 LOWEST。新增會扣道具或觸發冷卻的監聽器時，不要忽略已取消事件的限制。
+
+離開世界不會卸載整個模組。伺服器停止事件負責釋放票券及清除該伺服器的暫存；
+模組啟動失敗時只撤回服務、監聽器及記憶體狀態，不能藉此操作世界目錄。
+不要在靜態欄位保存上一次載入的服務實例。
 
 ## 修改入口
 
@@ -39,5 +56,7 @@
 若日後量測證實需要原生運算，才在此處加入替代實作，保留 Java 路徑並用相同測例比對。
 目前沒有 Rust 工具鏈、JNI、FFM 或原生程式庫。伺服器仍負責權限、燃料及改裝交易。
 
-針對性測試：`checkModuleLifecycle`、`checkHullConnectivity`、`checkWorldgenSchema`、
+診斷方法與本機結果見 [Java 基準與 Rust 評估](compute-assessment.md)。
+`checkGameplayModules` 在獨立 JVM 以實際事件匯流排驗證兩輪載入、重複載入、卸載與最後階段失敗回滾。
+其他針對性測試：`checkModuleLifecycle`、`checkHullConnectivity`、`checkWorldgenSchema`、
 `checkMaintenanceRegression`、`checkWarshipLifecycle`。完整驗證命令見 README。

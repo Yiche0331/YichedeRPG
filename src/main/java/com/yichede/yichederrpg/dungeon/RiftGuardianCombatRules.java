@@ -1,6 +1,5 @@
 package com.yichede.yichederrpg.dungeon;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.boss.BossBalance;
 import net.minecraft.tags.DamageTypeTags;
@@ -14,10 +13,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public final class RiftGuardianCombatRules {
     public static final String RIFT_GUARDIAN_LEVEL_TAG = "yichederrpg:rift_guardian_level";
     public static final String TELEGRAPH_DAMAGE_MULTIPLIER_TAG = "yichederrpg:rift_guardian_telegraph_damage_multiplier";

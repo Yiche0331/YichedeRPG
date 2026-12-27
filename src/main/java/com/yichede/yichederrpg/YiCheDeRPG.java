@@ -6,10 +6,10 @@ import com.yichede.yichederrpg.chaos.ChaosDaoFruitDropHighlighter;
 import com.yichede.yichederrpg.config.RPGConfig;
 import com.yichede.yichederrpg.core.ContentBootstrap;
 import com.yichede.yichederrpg.core.ModuleManager;
+import com.yichede.yichederrpg.dungeon.DungeonModule;
 import com.yichede.yichederrpg.event.CommonEvents;
 import com.yichede.yichederrpg.network.ModNetworking;
-import com.yichede.yichederrpg.warship.WarshipEvents;
-import com.yichede.yichederrpg.warship.network.WarshipNetworking;
+import com.yichede.yichederrpg.warship.WarshipModule;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -39,7 +39,7 @@ public class YiCheDeRPG {
 
         // 註冊配置
         modContainer.registerConfig(ModConfig.Type.LOCAL, RPGConfig.SPEC, "yichederrpg-common.toml");
-        modContainer.registerConfig(ModConfig.Type.LOCAL, com.yichede.yichederrpg.dungeon.DungeonConfig.SPEC, "yichederrpg-dungeons.toml");
+        DungeonModule.registerConfig(modContainer);
 
         // 註冊所有 Registry
         ContentBootstrap.register(modEventBus);
@@ -62,7 +62,7 @@ public class YiCheDeRPG {
 
         // ⭐ 註冊網路封包處理器（MOD 事件）
         modEventBus.register(ModNetworking.class);
-        modEventBus.register(WarshipNetworking.class);
+        WarshipModule.registerNetworking(modEventBus);
 
         // 註冊遊戲事件處理器（通用事件、戰利品、NPC 等）
         registerEventHandlers();
@@ -87,7 +87,6 @@ public class YiCheDeRPG {
         // 通用事件
         NeoForge.EVENT_BUS.register(new CommonEvents());
         NeoForge.EVENT_BUS.register(new ChaosDaoFruitDropHighlighter());
-        NeoForge.EVENT_BUS.register(WarshipEvents.class);
 
         // ⭐ 診斷工具（用於調試）
         NeoForge.EVENT_BUS.register(com.yichede.yichederrpg.debug.RPGSystemDiagnostics.class);

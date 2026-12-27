@@ -1,23 +1,20 @@
 package com.yichede.yichederrpg.blockentity;
 
-import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.item.SpiritStoneItem;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.menu.SpiritForgingAnvilMenu;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModItems;
-import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -93,14 +90,17 @@ public class SpiritForgingAnvilBlockEntity extends BaseContainerBlockEntity impl
     }
 
     public boolean hasAvailableEnergy(int costTicks) {
-        return availableFuelTicks(true) >= costTicks;
+        if (costTicks <= 0) return true;
+        var energy = WorkshopEnergy.current().orElse(null);
+        return energy != null && availableFuelTicks(energy) >= costTicks;
     }
 
     public boolean consumeEnergy(int costTicks) {
         if (costTicks <= 0) {
             return true;
         }
-        if (!hasAvailableEnergy(costTicks)) {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null || availableFuelTicks(energy) < costTicks) {
             return false;
         }
 
@@ -121,7 +121,7 @@ public class SpiritForgingAnvilBlockEntity extends BaseContainerBlockEntity impl
         remaining -= internal;
 
         if (remaining > 0 && level != null) {
-            int shared = HubSpiritPoolSavedData.extractFuel(level, remaining);
+            int shared = energy.extractFuel(level, remaining);
             if (shared < remaining) {
                 return false;
             }
@@ -135,19 +135,14 @@ public class SpiritForgingAnvilBlockEntity extends BaseContainerBlockEntity impl
         return remaining <= 0;
     }
 
-    private int availableFuelTicks(boolean includeSharedPool) {
+    private int availableFuelTicks(WorkshopEnergy energy) {
         int total = fuelTicks;
         ItemStack fuel = items.get(SLOT_FUEL);
         int burnTicks = SpiritStoneItem.fuelTicks(fuel);
         if (burnTicks > 0) {
             total = safeAdd(total, burnTicks * fuel.getCount());
         }
-        if (includeSharedPool && level instanceof ServerLevel serverLevel && ModDimensions.isRPGHub(serverLevel)) {
-            HubSpiritPoolSavedData data = HubSpiritPoolSavedData.get(serverLevel);
-            double multiplier = Math.max(0.05D, data.tier().fuelCostMultiplier(data.surplusActive()));
-            total = safeAdd(total, (int) Math.floor(data.liquid() / multiplier));
-        }
-        return total;
+        return level == null ? total : safeAdd(total, energy.availableFuelTicks(level));
     }
 
     private static int safeAdd(int first, int second) {

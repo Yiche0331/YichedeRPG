@@ -3,12 +3,11 @@ package com.yichede.yichederrpg.blockentity;
 import com.yichede.yichederrpg.alchemy.SpiritFarmlandManager;
 import com.yichede.yichederrpg.block.HerbCropBlock;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.hubraid.HubRaidManager;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.menu.SpiritFarmlandInfuserMenu;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModBlocks;
 import com.yichede.yichederrpg.registry.ModItems;
-import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -126,6 +125,8 @@ public class SpiritFarmlandInfuserBlockEntity extends BaseContainerBlockEntity i
     }
 
     private boolean tickInfusion() {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null) return false;
         int oldProgress = progress;
         int oldCharges = charges;
         int oldStatus = status;
@@ -141,7 +142,6 @@ public class SpiritFarmlandInfuserBlockEntity extends BaseContainerBlockEntity i
             status = STATUS_NEED_LIQUID;
             return changed(oldProgress, oldCharges, oldStatus);
         }
-        HubSpiritPoolSavedData poolData = HubSpiritPoolSavedData.get(serverLevel);
 
         if (!hasTarget()) {
             progress = 0;
@@ -149,14 +149,14 @@ public class SpiritFarmlandInfuserBlockEntity extends BaseContainerBlockEntity i
             return changed(oldProgress, oldCharges, oldStatus);
         }
 
-        if (poolData.liquid() < LIQUID_COST_PER_PULSE) {
+        if (energy.liquid(serverLevel) < LIQUID_COST_PER_PULSE) {
             progress = 0;
             status = STATUS_NEED_LIQUID;
             return changed(oldProgress, oldCharges, oldStatus);
         }
 
         status = STATUS_INFUSING;
-        if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) {
+        if (!energy.canAdvance(level, worldPosition)) {
             return changed(oldProgress, oldCharges, oldStatus);
         }
         progress++;
@@ -171,7 +171,7 @@ public class SpiritFarmlandInfuserBlockEntity extends BaseContainerBlockEntity i
             int grown = growNearbyHerbs(serverLevel);
             progress = 0;
             if (infused + grown > 0) {
-                if (!poolData.consumeLiquid(serverLevel, LIQUID_COST_PER_PULSE)) {
+                if (!energy.consumeLiquid(serverLevel, LIQUID_COST_PER_PULSE)) {
                     status = STATUS_NEED_LIQUID;
                     return changed(oldProgress, oldCharges, oldStatus);
                 }

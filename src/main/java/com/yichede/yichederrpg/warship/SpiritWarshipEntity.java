@@ -836,6 +836,8 @@ public final class SpiritWarshipEntity extends Entity {
         if (!(level() instanceof ServerLevel sourceLevel)) {
             return InteractionResult.PASS;
         }
+        var menus = WarshipRemoteMenuSession.current();
+        if (menus == null) return InteractionResult.FAIL;
         ServerLevel shadow = sourceLevel.getServer().getLevel(WarshipDimensions.MACHINE_SPACE);
         if (shadow == null || shadowAnchor.equals(BlockPos.ZERO)) {
             return InteractionResult.PASS;
@@ -951,7 +953,7 @@ public final class SpiritWarshipEntity extends Entity {
                 return InteractionResult.FAIL;
             }
         }
-        WarshipRemoteMenuSession.open(player, this);
+        menus.open(player, this);
 
         InteractionResult result;
         if (held.isEmpty()) {

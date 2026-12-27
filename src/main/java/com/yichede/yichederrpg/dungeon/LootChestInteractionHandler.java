@@ -1,6 +1,5 @@
 package com.yichede.yichederrpg.dungeon;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.dimension.HubIslandGenerator;
 import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.loot.LootFilterManager;
@@ -18,14 +17,12 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public class LootChestInteractionHandler {
 
     @SubscribeEvent

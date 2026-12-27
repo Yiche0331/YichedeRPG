@@ -1,6 +1,5 @@
 package com.yichede.yichederrpg.spiritpool;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.registry.ModBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -8,9 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public final class SpiritPoolProtectionHandler {
     private SpiritPoolProtectionHandler() {
     }

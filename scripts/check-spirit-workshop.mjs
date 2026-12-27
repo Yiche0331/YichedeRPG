@@ -28,7 +28,14 @@ assert(temper.includes('if (!player.level().isClientSide()) {\n            clear
 assert(!forge.includes('clearContainer(player, container)'),'persistent forge items stay in block');
 assert(forge.includes('if (!slot.mayPickup(player)) return ItemStack.EMPTY;'));
 assert(forge.includes('slot.onTake(player, index == SLOT_RESULT ? result : stack)'),'shift result is charged even when source empties');
-for(const guard of ['source == null','source.isRemoved()','getBlockEntity(source.getBlockPos()) != source','player.level() == source.getLevel()','<= 64.0D','isActiveFor(player, ship)','ship.canModify(player)','if (opened && ship != null) WarshipRemoteMenuSession.open(player, ship)']) assert(access.includes(guard),guard);
+for(const guard of ['source == null','source.isRemoved()','getBlockEntity(source.getBlockPos()) != source','player.level() == source.getLevel()','<= 64.0D','remote.matches(player, source.getLevel(), source.getBlockPos())','remote.changePage(player, source, page)']) assert(access.includes(guard),guard);
+assert(!access.includes('yichederrpg.warship.'),'workshop cannot open ship sessions directly');
+const remote=source('warship/WarshipRemoteMenuSession');
+for(const guard of ['ship.canModify(player)','player.level() == ship.level()','ship.systemsReady()','session.shipId().equals(ship.getUUID())','ship.containsShadowBlock(pos)','isActiveFor(player, ship)']) assert(remote.includes(guard),guard);
+const change=remote.slice(remote.indexOf('boolean changePage('));
+const authorize=change.indexOf('!isActiveFor(player, ship)');
+const open=change.indexOf('RpgMenuBridge.openResult(player, page).isPresent()');
+assert(authorize>=0 && authorize<open && open<change.indexOf('if (opened) open(player, ship)'), 'renew only an authorized, successful remote menu change');
 for(const p of ['StartSpiritTemperingPacket','SetSpiritForgingAnvilNamePacket']) {
  const text=source('network/packet/'+p);
  assert(text.includes('menu.containerId != packet.containerId() || !menu.stillValid(player)'),p+' session/access validation');

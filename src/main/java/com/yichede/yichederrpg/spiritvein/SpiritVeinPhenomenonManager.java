@@ -25,12 +25,16 @@ public final class SpiritVeinPhenomenonManager {
     private static final int BLOOM_Y_RANGE = 5;
     private static final int MAX_BLOOMS_PER_EVENT = 48;
     private static final double BLESSING_MIN_AURA_RATIO = 0.50D;
-    private static final Map<BlockPos, BloomedHerb> ACTIVE_BLOOMS = new HashMap<>();
+    private final Map<BlockPos, BloomedHerb> activeBlooms = new HashMap<>();
 
-    private SpiritVeinPhenomenonManager() {
+    SpiritVeinPhenomenonManager() {
     }
 
-    public static void tick(ServerLevel level, SpiritVeinSavedData data) {
+    void clear() {
+        activeBlooms.clear();
+    }
+
+    void tick(ServerLevel level, SpiritVeinSavedData data) {
         long gameTime = level.getGameTime();
         expireBlooms(level, gameTime);
 
@@ -129,7 +133,7 @@ public final class SpiritVeinPhenomenonManager {
         }
     }
 
-    private static int bloomNearbyHerbs(ServerLevel level, SpiritVein vein, long gameTime) {
+    private int bloomNearbyHerbs(ServerLevel level, SpiritVein vein, long gameTime) {
         int radius = bloomRadius(vein);
         int bloomed = 0;
         BlockPos center = vein.center();
@@ -152,7 +156,7 @@ public final class SpiritVeinPhenomenonManager {
 
             BlockState bloomedState = herb.getStateForAge(herb.getMaxAge());
             BlockPos key = pos.immutable();
-            ACTIVE_BLOOMS.putIfAbsent(key, new BloomedHerb(state, bloomedState, gameTime + BLOOM_DURATION_TICKS));
+            activeBlooms.putIfAbsent(key, new BloomedHerb(state, bloomedState, gameTime + BLOOM_DURATION_TICKS));
             level.setBlock(key, bloomedState, 3);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     key.getX() + 0.5D, key.getY() + 0.75D, key.getZ() + 0.5D,
@@ -177,8 +181,8 @@ public final class SpiritVeinPhenomenonManager {
         }
     }
 
-    private static void expireBlooms(ServerLevel level, long gameTime) {
-        ACTIVE_BLOOMS.entrySet().removeIf(entry -> {
+    private void expireBlooms(ServerLevel level, long gameTime) {
+        activeBlooms.entrySet().removeIf(entry -> {
             BloomedHerb bloom = entry.getValue();
             if (gameTime < bloom.expireGameTime) {
                 return false;

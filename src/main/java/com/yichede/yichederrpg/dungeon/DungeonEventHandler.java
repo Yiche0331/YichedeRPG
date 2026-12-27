@@ -5,7 +5,6 @@ import com.yichede.yichederrpg.api.Rarity;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.dimension.TeleportManager;
-import com.yichede.yichederrpg.dimension.HubIslandGenerator;
 import com.yichede.yichederrpg.network.packet.SyncMonsterDataPacket;
 import com.yichede.yichederrpg.quest.SpiritVeinMainQuestManager;
 import com.yichede.yichederrpg.worldevent.AncientCaveWorldEventManager;
@@ -30,7 +29,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -51,7 +49,6 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public class DungeonEventHandler {
 
     private static final Map<UUID, ServerBossEvent> RIFT_BARS = new ConcurrentHashMap<>();
@@ -69,15 +66,17 @@ public class DungeonEventHandler {
     @SubscribeEvent
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
         DungeonManager.onServerAboutToStart(event.getServer());
-        HubIslandGenerator.onServerAboutToStart();
+        clearTransientState();
+        AncientCaveWorldEventManager.onServerAboutToStart(event.getServer());
+    }
+
+    static void clearTransientState() {
         DungeonEntryInviteManager.clear();
         RIFT_BARS.clear();
         BOSS_SPAWN_COUNTDOWN.clear();
         LAST_RIFT_KILL_POS.clear();
         DungeonEncounterManager.clearAll();
-        DungeonCompletionReward.clearAll();
         RiftGuardianTelegraphManager.clear();
-        AncientCaveWorldEventManager.onServerAboutToStart(event.getServer());
     }
 
     @SubscribeEvent
@@ -88,14 +87,12 @@ public class DungeonEventHandler {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        DungeonManager.onServerStopping(event.getServer());
-        DungeonEntryInviteManager.clear();
-        RIFT_BARS.clear();
-        BOSS_SPAWN_COUNTDOWN.clear();
-        LAST_RIFT_KILL_POS.clear();
-        DungeonEncounterManager.clearAll();
-        RiftGuardianTelegraphManager.clear();
-        AncientCaveWorldEventManager.onServerStopping();
+        try {
+            DungeonManager.onServerStopping(event.getServer());
+        } finally {
+            clearTransientState();
+            AncientCaveWorldEventManager.onServerStopping();
+        }
     }
 
     @SubscribeEvent
@@ -105,7 +102,6 @@ public class DungeonEventHandler {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        HubIslandGenerator.tickPreload(event.getServer());
         DungeonManager.tick(event.getServer());
         BudgetedTerrainWork.tick(event.getServer());
         DungeonSessions.tick(event.getServer());

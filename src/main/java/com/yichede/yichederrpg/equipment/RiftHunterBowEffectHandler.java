@@ -2,8 +2,7 @@ package com.yichede.yichederrpg.equipment;
 
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.api.Rarity;
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
-import com.yichede.yichederrpg.dungeon.RiftGuardianCombatRules;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.entity.RiftWeaponEffectEntity;
 import com.yichede.yichederrpg.entity.PesticideArrowEntity;
 import com.yichede.yichederrpg.event.ItemDurabilityHandler;
@@ -387,8 +386,7 @@ public class RiftHunterBowEffectHandler {
         return target instanceof EnderDragon
                 || type == EntityTypes.WITHER
                 || type == EntityTypes.WARDEN
-                || target.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false)
-                || RiftGuardianCombatRules.isRiftGuardian(target);
+                || RiftGuardianAPI.isGuardian(target);
     }
 
     private void burst(LivingEntity target, SoundEvent sound, float volume, float pitch) {

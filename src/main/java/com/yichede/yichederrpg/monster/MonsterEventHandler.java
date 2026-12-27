@@ -5,8 +5,8 @@ import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.api.Rarity;
 import com.yichede.yichederrpg.config.RPGConfig;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonManager;
-import com.yichede.yichederrpg.dungeon.DungeonSavedData;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.equipment.EquipmentLevelHelper;
 import com.yichede.yichederrpg.network.packet.SyncMonsterDataPacket;
 import com.yichede.yichederrpg.registry.ModDataComponents;
@@ -91,32 +91,16 @@ public class MonsterEventHandler {
         }
         boolean spawnedFromModEgg = isModSpawnEggEntity(mob);
 
-        // 秘境 BOSS 戰階段禁止生怪
-        if (false && mob.level() instanceof ServerLevel sl && ModDimensions.isDungeon(sl)) {
-            DungeonSavedData registry = DungeonSavedData.get(sl);
-            for (DungeonSavedData.InstanceInfo info : registry.getInstances().values()) {
-                if (info.levelKey().equals(sl.dimension().identifier().toString())) {
-                    if ("rift".equals(info.typeId()) && info.riftProgress() >= 1.0f) {
-                        // 如果 BOSS 尚未被擊殺（還在 BOSS 階段），禁止自然生怪
-                        if (!mob.getPersistentData().contains("yichederrpg:rift_guardian")) {
-                            event.setCanceled(true);
-                            return;
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-
-        if (mob.level() instanceof ServerLevel sl && ModDimensions.isDungeon(sl)) {
-            DungeonSavedData.InstanceInfo info = DungeonManager.findInstanceAt(sl, mob.blockPosition()).orElse(null);
-            if (info != null
-                    && "rift".equals(info.typeId())
-                    && info.riftProgress() >= 1.0f
-                    && !mob.getPersistentData().contains("yichederrpg:rift_guardian")) {
+        // Use the same location snapshot for the rift spawn guard and level scaling.
+        ServerLevel dungeon = mob.level() instanceof ServerLevel sl && ModDimensions.isDungeon(sl) ? sl : null;
+        int finalLevel = 1;
+        if (dungeon != null) {
+            var info = DungeonAPI.get().instanceAt(dungeon, mob.blockPosition()).orElse(null);
+            if (info != null && info.riftBossPhase() && !RiftGuardianAPI.hasMarker(mob)) {
                 event.setCanceled(true);
                 return;
             }
+            if (info != null) finalLevel = info.targetLevel();
         }
 
         if (isPassiveCreature(mob)) {
@@ -142,16 +126,7 @@ public class MonsterEventHandler {
             return;
         }
 
-        int finalLevel = 1;
-        
-        // 檢查是否在副本中生成，如果是則使用副本動態等級
-        if (mob.level() instanceof ServerLevel sl && ModDimensions.isDungeon(sl)) {
-            DungeonSavedData registry = DungeonSavedData.get(sl);
-            DungeonSavedData.InstanceInfo info = DungeonManager.findInstanceAt(sl, mob.blockPosition()).orElse(null);
-            if (info != null) {
-                finalLevel = info.targetLevel();
-            }
-        } else {
+        if (dungeon == null) {
             // 原版邏輯：維度基礎等級 vs 距離縮放
             int baseLevel = getDimensionBaseLevel(mob.level());
             int distance = api.calculateLevelByDistance(mob.getX(), mob.getZ());
@@ -272,7 +247,7 @@ public class MonsterEventHandler {
     }
 
     private boolean isExcludedFromDespawn(Mob mob) {
-        if (mob.getPersistentData().contains("yichederrpg:rift_guardian")) {
+        if (RiftGuardianAPI.hasMarker(mob)) {
             return true;
         }
         if (mob.isPersistenceRequired()) {
@@ -318,7 +293,7 @@ public class MonsterEventHandler {
 
         Mob mob = event.getEntity();
         if (mob.isPersistenceRequired()
-                || mob.getPersistentData().contains("yichederrpg:rift_guardian")
+                || RiftGuardianAPI.hasMarker(mob)
                 || mob instanceof EnderDragon
                 || mob instanceof WitherBoss) {
             return false;
@@ -344,7 +319,7 @@ public class MonsterEventHandler {
         }
 
         Mob mob = event.getEntity();
-        if (mob.getPersistentData().contains("yichederrpg:rift_guardian")
+        if (RiftGuardianAPI.hasMarker(mob)
                 || mob instanceof EnderDragon
                 || mob instanceof WitherBoss) {
             return false;
@@ -370,7 +345,7 @@ public class MonsterEventHandler {
                 || !(mob.level() instanceof ServerLevel level)
                 || ModDimensions.isDungeon(level)
                 || mob.isPersistenceRequired()
-                || mob.getPersistentData().contains("yichederrpg:rift_guardian")
+                || RiftGuardianAPI.hasMarker(mob)
                 || mob instanceof EnderDragon
                 || mob instanceof WitherBoss) {
             return false;
@@ -391,7 +366,7 @@ public class MonsterEventHandler {
 
         Mob mob = event.getEntity();
         return !mob.isPersistenceRequired()
-                && !mob.getPersistentData().contains("yichederrpg:rift_guardian")
+                && !RiftGuardianAPI.hasMarker(mob)
                 && !(mob instanceof EnderDragon)
                 && !(mob instanceof WitherBoss);
     }
@@ -445,7 +420,7 @@ public class MonsterEventHandler {
         }
 
         Mob mob = event.getEntity();
-        if (mob.getPersistentData().contains("yichederrpg:rift_guardian")
+        if (RiftGuardianAPI.hasMarker(mob)
                 || mob instanceof EnderDragon
                 || mob instanceof WitherBoss) {
             return false;
@@ -476,7 +451,7 @@ public class MonsterEventHandler {
 
         Mob mob = event.getEntity();
         if (mob.isPersistenceRequired()
-                || mob.getPersistentData().contains("yichederrpg:rift_guardian")
+                || RiftGuardianAPI.hasMarker(mob)
                 || mob instanceof EnderDragon
                 || mob instanceof WitherBoss) {
             return false;
@@ -547,7 +522,7 @@ public class MonsterEventHandler {
                 mob.isAlive()
                         && !mob.isRemoved()
                         && mob instanceof Enemy
-                        && !mob.getPersistentData().contains("yichederrpg:rift_guardian")
+                        && !RiftGuardianAPI.hasMarker(mob)
                         && !(mob instanceof EnderDragon)
                         && !(mob instanceof WitherBoss)
         ).size();

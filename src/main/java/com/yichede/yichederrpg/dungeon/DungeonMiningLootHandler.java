@@ -1,21 +1,17 @@
 package com.yichede.yichederrpg.dungeon;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.dimension.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import com.yichede.yichederrpg.platform.RpgBlockTags;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public final class DungeonMiningLootHandler {
     private DungeonMiningLootHandler() {
     }
@@ -31,15 +27,7 @@ public final class DungeonMiningLootHandler {
             return;
         }
 
-        DungeonLootSavedData loot = DungeonLootSavedData.get(event.getLevel());
-        if (loot.isFull(player.getUUID())) return; // Leave the original world drops intact.
-        for (ItemEntity itemEntity : event.getDrops()) {
-            ItemStack stack = itemEntity.getItem();
-            if (!stack.isEmpty()) {
-                loot.addLoot(player.getUUID(), stack.copy());
-            }
-        }
-        event.getDrops().clear();
+        if (!DungeonLootRouting.store(event.getLevel(), player.getUUID(), event.getDrops())) return;
 
         int experience = event.getDroppedExperience();
         if (experience > 0) {
@@ -52,8 +40,9 @@ public final class DungeonMiningLootHandler {
         if (stack.isEmpty() || !isActiveDungeonMining(level, player, sourcePos)) {
             return false;
         }
-        if (DungeonLootSavedData.get(level).isFull(player.getUUID())) return false;
-        DungeonLootSavedData.get(level).addLoot(player.getUUID(), stack.copy());
+        var loot = DungeonLootSavedData.get(level);
+        if (loot.isFull(player.getUUID())) return false;
+        loot.addLoot(player.getUUID(), stack);
         return true;
     }
 

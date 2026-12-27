@@ -1,11 +1,10 @@
 package com.yichede.yichederrpg.blockentity;
 
 import com.yichede.yichederrpg.menu.HerbEssenceExtractorMenu;
-import com.yichede.yichederrpg.hubraid.HubRaidManager;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModItems;
 import com.yichede.yichederrpg.item.SpiritStoneItem;
-import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -56,7 +55,6 @@ public class HerbEssenceExtractorBlockEntity extends com.yichede.yichederrpg.mac
     private static final int WHEAT_PER_POWDER = 4;
     private static final int POTATOES_PER_GEL = 4;
     private static final int CARROTS_PER_EXTRACT = 12;
-    private static final int SHARED_FUEL_REQUEST_TICKS = 200;
     private static final int INVENTORY_VERSION = 2;
     private static final int LEGACY_SLOT_OUTPUT = 4;
     private static final int LEGACY_SLOT_FUEL = 5;
@@ -148,6 +146,8 @@ public class HerbEssenceExtractorBlockEntity extends com.yichede.yichederrpg.mac
     }
 
     private boolean tickExtraction() {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null) return false;
         int oldProgress = progress;
         int oldStatus = status;
         int oldFuelTicks = fuelTicks;
@@ -163,13 +163,13 @@ public class HerbEssenceExtractorBlockEntity extends com.yichede.yichederrpg.mac
             resetProgress(STATUS_OUTPUT_FULL);
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks, oldActiveExtractTicks);
         }
-        if (!ensureFuel()) {
+        if (!ensureFuel(energy)) {
             resetProgress(STATUS_MISSING_FUEL);
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks, oldActiveExtractTicks);
         }
 
         status = STATUS_EXTRACTING;
-        if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) {
+        if (!energy.canAdvance(level, worldPosition)) {
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks, oldActiveExtractTicks);
         }
         recordWork();
@@ -206,38 +206,14 @@ public class HerbEssenceExtractorBlockEntity extends com.yichede.yichederrpg.mac
                 || oldActiveExtractTicks != activeExtractTicks;
     }
 
-    private boolean ensureFuel() {
-        if (fuelTicks > 0) {
-            return true;
-        }
-        ItemStack fuel = items.get(SLOT_FUEL);
-        int burnTicks = SpiritStoneItem.fuelTicks(fuel);
-        if (burnTicks > 0) {
-            fuel.shrink(1);
-            fuelTicks = burnTicks;
-            maxFuelTicks = burnTicks;
-            if (progress <= 0) {
-                activeExtractTicks = LOCAL_FUEL_EXTRACT_TICKS;
-            }
-            return true;
-        }
-
-        if (level != null) {
-            int sharedFuel = HubSpiritPoolSavedData.extractFuel(level, SHARED_FUEL_REQUEST_TICKS);
-            if (sharedFuel > 0) {
-                fuelTicks = sharedFuel;
-                maxFuelTicks = sharedFuel;
-                if (progress <= 0) {
-                    activeExtractTicks = SHARED_POOL_EXTRACT_TICKS;
-                }
-                return true;
-            }
-        }
-        maxFuelTicks = 0;
+    private boolean ensureFuel(WorkshopEnergy energy) {
+        if (fuelTicks > 0) return true;
+        var charge = energy.refill(level, items.get(SLOT_FUEL));
+        fuelTicks = maxFuelTicks = charge.ticks();
         if (progress <= 0) {
-            activeExtractTicks = LOCAL_FUEL_EXTRACT_TICKS;
+            activeExtractTicks = charge.shared() ? SHARED_POOL_EXTRACT_TICKS : LOCAL_FUEL_EXTRACT_TICKS;
         }
-        return false;
+        return fuelTicks > 0;
     }
 
     private void consumeFuelTick() {

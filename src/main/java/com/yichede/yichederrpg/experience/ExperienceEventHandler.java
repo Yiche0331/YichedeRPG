@@ -4,7 +4,7 @@ import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.alchemy.AlchemyEffectManager;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.party.PartyAPI;
 import com.yichede.yichederrpg.party.PartyMembership;
 import com.yichede.yichederrpg.platform.RpgPlayerBridge;
@@ -240,8 +240,8 @@ public class ExperienceEventHandler {
         boolean dungeon = entity.level() instanceof ServerLevel level && ModDimensions.isDungeon(level);
 
         int baseExp = ExperienceBalance.calculateMonsterBaseExperience(mobLevel, rarity, dungeon);
-        if (entity.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false)) {
-            double guardianMultiplier = Math.max(1.0D, entity.getPersistentData().getDoubleOr(DungeonEventHandler.RIFT_GUARDIAN_EXP_MULTIPLIER_TAG, 1.0D));
+        if (RiftGuardianAPI.isGuardian(entity)) {
+            double guardianMultiplier = RiftGuardianAPI.experienceMultiplier(entity);
             baseExp = com.yichede.yichederrpg.progression.CombatBalance.reward(baseExp * guardianMultiplier);
         }
 

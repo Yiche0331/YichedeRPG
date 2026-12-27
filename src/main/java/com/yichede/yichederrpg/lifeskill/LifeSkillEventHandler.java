@@ -1,7 +1,7 @@
 package com.yichede.yichederrpg.lifeskill;
 
 import com.yichede.yichederrpg.config.RPGConfig;
-import com.yichede.yichederrpg.dungeon.DungeonMiningLootHandler;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.network.packet.SyncLifeSkillsPacket;
 import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import com.yichede.yichederrpg.platform.RpgRegistryBridge;
@@ -373,7 +373,7 @@ public class LifeSkillEventHandler {
             return;
         }
 
-        if (!DungeonMiningLootHandler.redirectBonusDrop(level, player, pos, extra)) {
+        if (!DungeonAPI.get().redirectBonusDrop(level, player, pos, extra)) {
             ItemEntity itemEntity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, extra);
             itemEntity.setDefaultPickUpDelay();
             level.addFreshEntity(itemEntity);

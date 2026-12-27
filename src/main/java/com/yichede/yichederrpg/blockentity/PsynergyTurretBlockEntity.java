@@ -1,9 +1,9 @@
 package com.yichede.yichederrpg.blockentity;
 
 import com.yichede.yichederrpg.item.SpiritStoneItem;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.menu.PsynergyTurretMenu;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
-import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -79,7 +79,8 @@ public class PsynergyTurretBlockEntity extends BaseContainerBlockEntity implemen
         if (amount <= 0) {
             return true;
         }
-        if (availableEnergy(hub) < amount) {
+        var supply = WorkshopEnergy.current().orElse(null);
+        if (supply == null || availableEnergy(hub, supply) < amount) {
             return false;
         }
         int remaining = amount;
@@ -99,7 +100,7 @@ public class PsynergyTurretBlockEntity extends BaseContainerBlockEntity implemen
         remaining -= internal;
 
         if (remaining > 0) {
-            if (!HubSpiritPoolSavedData.get(hub).consumeLiquid(hub, remaining)) {
+            if (!supply.consumeLiquid(hub, remaining)) {
                 return false;
             }
             remaining = 0;
@@ -111,15 +112,14 @@ public class PsynergyTurretBlockEntity extends BaseContainerBlockEntity implemen
         return remaining <= 0;
     }
 
-    private int availableEnergy(ServerLevel hub) {
+    private int availableEnergy(ServerLevel hub, WorkshopEnergy supply) {
         int total = energy;
         ItemStack source = items.get(SLOT_ENERGY);
         int value = SpiritStoneItem.liquidValue(source);
         if (value > 0) {
             total = safeAdd(total, value * source.getCount());
         }
-        total = safeAdd(total, HubSpiritPoolSavedData.get(hub).liquid());
-        return total;
+        return safeAdd(total, supply.liquid(hub));
     }
 
     private static int safeAdd(int first, int second) {

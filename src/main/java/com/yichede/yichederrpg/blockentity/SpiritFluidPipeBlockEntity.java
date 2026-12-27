@@ -1,7 +1,7 @@
 package com.yichede.yichederrpg.blockentity;
 
 import com.yichede.yichederrpg.machine.FluidSideMode;
-import com.yichede.yichederrpg.machine.SpiritFluidPipeNetworkManager;
+import com.yichede.yichederrpg.machine.PipeNetworkAPI;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModFluids;
 import net.minecraft.core.HolderGetter;
@@ -42,7 +42,7 @@ public class SpiritFluidPipeBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel serverLevel)) return;
         pipe.tickFlowVisibility(serverLevel);
         if (serverLevel.getGameTime() % 10L == 0L) {
-            SpiritFluidPipeNetworkManager.tick(serverLevel, pos);
+            PipeNetworkAPI.current().ifPresent(pipes -> pipes.tick(serverLevel, pos));
         }
     }
 
@@ -55,7 +55,7 @@ public class SpiritFluidPipeBlockEntity extends BlockEntity {
         FluidSideMode next = reverse ? current.previous() : current.next();
         sideModes[side.ordinal()] = next;
         setChanged();
-        if (level instanceof ServerLevel serverLevel) SpiritFluidPipeNetworkManager.invalidate(serverLevel, worldPosition);
+        if (level instanceof ServerLevel serverLevel) PipeNetworkAPI.current().ifPresent(pipes -> pipes.invalidate(serverLevel, worldPosition));
         return next;
     }
 

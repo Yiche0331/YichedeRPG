@@ -4,14 +4,17 @@ import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.attribute.AttributeModule;
 import com.yichede.yichederrpg.dimension.DimensionModule;
+import com.yichede.yichederrpg.dungeon.DungeonModule;
 import com.yichede.yichederrpg.equipment.EquipmentModule;
 import com.yichede.yichederrpg.firearm.FirearmModule;
+import com.yichede.yichederrpg.machine.WorkshopModule;
 import com.yichede.yichederrpg.monster.MonsterModule;
 import com.yichede.yichederrpg.party.PartyModule;
 import com.yichede.yichederrpg.quest.QuestModule;
 import com.yichede.yichederrpg.refine.RefineModule;
 import com.yichede.yichederrpg.resource.ResourceModule;
 import com.yichede.yichederrpg.skill.SkillModule;
+import com.yichede.yichederrpg.warship.WarshipModule;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -41,7 +44,10 @@ public class ModuleManager {
                 new MonsterModule(),
                 new PartyModule(),
                 new QuestModule(),
-                new DimensionModule()));
+                new DimensionModule(),
+                new DungeonModule(),
+                new WorkshopModule(),
+                new WarshipModule()));
     }
 
     ModuleManager(List<? extends IRPGModule> initialModules) {

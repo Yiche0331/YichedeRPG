@@ -130,7 +130,19 @@ public final class DungeonOptimizationRegressionTest {
 
         String root = "src/main/java/com/yichede/yichederrpg/";
         String boss = Files.readString(Path.of(root + "worldevent/WorldBossEventManager.java"));
-        require(boss.contains("loot.grantOnce") && boss.contains("scheduleSave()") && boss.contains("SettlementDiskVerifier.requireClosedScope") && boss.indexOf("if (!settlementSave.isDone())") < boss.indexOf("data.clearEvent("), "durable settlement barrier before cleanup");
+        String rewards = Files.readString(Path.of(root + "dungeon/DungeonRewards.java"));
+        int grant = boss.indexOf("if (data.settlementSuccess()) grantRewards(overworld, data)");
+        int save = boss.indexOf("settlementSave = DungeonAPI.get().rewards().closeAndSave(overworld, scope)");
+        int wait = boss.indexOf("if (!settlementSave.isDone()) return;");
+        int retry = boss.indexOf("if (settlementSave.isCompletedExceptionally())");
+        require(grant >= 0 && grant < save && save < wait && wait < retry && retry < boss.indexOf("data.clearEvent(")
+                && boss.contains("loot.grantOnce(overworld, id, scope, rewards)")
+                && !boss.contains("DungeonLootSavedData"), "durable settlement barrier before cleanup");
+        int retire = rewards.indexOf("retireReceipts(scope)");
+        int persist = rewards.indexOf("scheduleSave().thenRunAsync");
+        require(rewards.contains("grantOnce(player, scope + \"/world_boss\", rewards)")
+                && retire >= 0 && retire < persist && persist < rewards.indexOf("SettlementDiskVerifier.requireClosedScope"),
+                "receipt key and durable close/save/verify order");
         require(!boss.contains("CONTRIBUTION") && !boss.contains("PARTICIPATION_SECONDS"), "no volatile contribution journal");
         String encounter = Files.readString(Path.of(root + "dungeon/DungeonEncounterManager.java"));
         require(encounter.split(java.util.regex.Pattern.quote("if (!canInteract(player, info)) return true;"), -1).length == 3, "both mutation entrypoints own authorization");

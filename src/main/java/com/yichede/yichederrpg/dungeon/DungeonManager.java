@@ -141,6 +141,12 @@ public class DungeonManager {
     }
 
     public static void onServerAboutToStart(MinecraftServer server) {
+        clearRuntime();
+        cleanupDungeonDimensionFolders(server, "startup");
+    }
+
+    /** Drop references only. Never cancel shared chunk futures or touch save folders here. */
+    static void clearRuntime() {
         PENDING_DESTRUCTIONS.clear();
         PENDING_END_COMPLETIONS.clear();
         PENDING_ENTRIES.clear();
@@ -151,7 +157,6 @@ public class DungeonManager {
         nextPoolWorkTick = 0L;
         CLEAN_TERRAIN_LEVELS.clear();
         TERRAIN_LAYOUTS.clear();
-        cleanupDungeonDimensionFolders(server, "startup");
     }
 
     public static void onServerStopping(MinecraftServer server) {
@@ -163,13 +168,7 @@ public class DungeonManager {
             boolean finished = DungeonSessionData.get(server.overworld()).session(id).getStringOr("state", "").equals("EXTRACTING");
             DungeonSessions.abort(server, id, "SERVER_STOPPING", !finished);
         }
-        PENDING_DESTRUCTIONS.clear();
-        PENDING_END_COMPLETIONS.clear();
-        PENDING_ENTRIES.clear();
-        PLAYERS_IN_PENDING_ENTRY.clear();
-        PREPARED_ENTRY_SLOTS.clear();
-        pendingPoolPreparation = null;
-        nextPoolWorkTick = 0L;
+        clearRuntime();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (ModDimensions.isDungeonDimension(player.level().dimension())) {
                 TeleportManager.returnToOverworld(player, true);

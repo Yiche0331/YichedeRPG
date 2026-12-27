@@ -1,9 +1,8 @@
 package com.yichede.yichederrpg.storage;
 
 import com.yichede.yichederrpg.registry.ModBlockEntities;
-import com.yichede.yichederrpg.hubraid.HubRaidManager;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.item.SpiritStoneItem;
-import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -53,7 +52,6 @@ public class PsynergyCompressorBlockEntity extends com.yichede.yichederrpg.machi
 
     private static final int[] INSERT_SLOTS = new int[]{SLOT_TEMPLATE, 1, 2, 3, 4, 5, 6, 7, 8, SLOT_FUEL};
     private static final int[] OUTPUT_SLOTS = new int[]{SLOT_OUTPUT};
-    private static final int SHARED_FUEL_REQUEST_TICKS = 200;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
@@ -120,6 +118,8 @@ public class PsynergyCompressorBlockEntity extends com.yichede.yichederrpg.machi
     }
 
     private boolean tickCompression() {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null) return false;
         int oldProgress = progress;
         int oldStatus = status;
         int oldFuelTicks = fuelTicks;
@@ -142,13 +142,13 @@ public class PsynergyCompressorBlockEntity extends com.yichede.yichederrpg.machi
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks);
         }
 
-        if (!ensureFuel()) {
+        if (!ensureFuel(energy)) {
             resetProgress(STATUS_MISSING_FUEL);
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks);
         }
 
         status = STATUS_COMPRESSING;
-        if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) {
+        if (!energy.canAdvance(level, worldPosition)) {
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks);
         }
         recordWork();
@@ -208,31 +208,11 @@ public class PsynergyCompressorBlockEntity extends com.yichede.yichederrpg.machi
                 || oldFuelTicks != fuelTicks || oldMaxFuelTicks != maxFuelTicks;
     }
 
-    private boolean ensureFuel() {
-        if (fuelTicks > 0) {
-            return true;
-        }
-
-        ItemStack fuel = items.get(SLOT_FUEL);
-        int burnTicks = SpiritStoneItem.fuelTicks(fuel);
-        if (burnTicks > 0) {
-            fuel.shrink(1);
-            fuelTicks = burnTicks;
-            maxFuelTicks = burnTicks;
-            return true;
-        }
-
-        if (level != null) {
-            int sharedFuel = HubSpiritPoolSavedData.extractFuel(level, SHARED_FUEL_REQUEST_TICKS);
-            if (sharedFuel > 0) {
-                fuelTicks = sharedFuel;
-                maxFuelTicks = sharedFuel;
-                return true;
-            }
-        }
-
-        maxFuelTicks = 0;
-        return false;
+    private boolean ensureFuel(WorkshopEnergy energy) {
+        if (fuelTicks > 0) return true;
+        var charge = energy.refill(level, items.get(SLOT_FUEL));
+        fuelTicks = maxFuelTicks = charge.ticks();
+        return fuelTicks > 0;
     }
 
     private void consumeFuelTick() {

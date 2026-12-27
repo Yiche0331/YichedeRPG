@@ -1,6 +1,6 @@
 package com.yichede.yichederrpg.blockentity;
 
-import com.yichede.yichederrpg.hubraid.HubRaidManager;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.machine.SpiritMachineFluidTank;
 import com.yichede.yichederrpg.machine.FluidSideMode;
 import com.yichede.yichederrpg.machine.SidedFluidHandler;
@@ -175,6 +175,8 @@ public class SpiritOreWasherBlockEntity extends com.yichede.yichederrpg.machine.
     }
 
     private boolean tickMachine() {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null) return false;
         int oldProgress = progress;
         int oldStatus = status;
         int oldWater = fluids.amount(0);
@@ -214,7 +216,7 @@ public class SpiritOreWasherBlockEntity extends com.yichede.yichederrpg.machine.
             return changed(oldProgress, oldStatus, oldWater, oldSpirit);
         }
         status = STATUS_WORKING;
-        if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) {
+        if (!energy.canAdvance(level, worldPosition)) {
             return changed(oldProgress, oldStatus, oldWater, oldSpirit);
         }
         recordWork();

@@ -10,13 +10,12 @@ import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.block.AlchemyFurnaceBlock;
 import com.yichede.yichederrpg.item.AlchemyFormulaItem;
 import com.yichede.yichederrpg.item.SpiritStoneItem;
-import com.yichede.yichederrpg.hubraid.HubRaidManager;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.menu.AlchemyFurnaceMenu;
 import com.yichede.yichederrpg.platform.RpgDamageBridge;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModItems;
 import com.yichede.yichederrpg.skill.SkillVisualEffects;
-import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -94,7 +93,6 @@ public class AlchemyFurnaceBlockEntity extends BaseContainerBlockEntity implemen
 
     private static final int[] OUTPUT_SLOTS = new int[]{SLOT_MAIN_OUTPUT, SLOT_BYPRODUCT};
     private static final int MP_TO_PROGRESS_TICKS = 6;
-    private static final int SHARED_FUEL_REQUEST_TICKS = 200;
     private static final int MAX_MP_INJECT_PER_CLICK = 50;
     private static final int TRIBULATION_STRIKE_INTERVAL = 36;
     private static final int TRIBULATION_END_DELAY = 24;
@@ -239,6 +237,8 @@ public class AlchemyFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     private boolean tickCrafting() {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null) return false;
         if (tribulationActive) {
             return tickTribulation();
         }
@@ -269,11 +269,11 @@ public class AlchemyFurnaceBlockEntity extends BaseContainerBlockEntity implemen
                 resetProgress(STATUS_MISSING_MATERIALS);
                 return false;
             }
-            if (!ensureFuel()) {
+            if (!ensureFuel(energy)) {
                 resetProgress(STATUS_NO_FUEL);
                 return false;
             }
-            if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) {
+            if (!energy.canAdvance(level, worldPosition)) {
                 boolean statusChanged = status != STATUS_CRAFTING;
                 status = STATUS_CRAFTING;
                 return statusChanged;
@@ -302,11 +302,11 @@ public class AlchemyFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             return false;
         }
 
-        if (!ensureFuel()) {
+        if (!ensureFuel(energy)) {
             status = STATUS_NO_FUEL;
             return false;
         }
-        if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) {
+        if (!energy.canAdvance(level, worldPosition)) {
             boolean statusChanged = status != STATUS_CRAFTING;
             status = STATUS_CRAFTING;
             return statusChanged;
@@ -320,28 +320,11 @@ public class AlchemyFurnaceBlockEntity extends BaseContainerBlockEntity implemen
         return true;
     }
 
-    private boolean ensureFuel() {
-        if (fuelTicks > 0) {
-            return true;
-        }
-        ItemStack fuel = items.get(SLOT_FUEL);
-        int burnTicks = SpiritStoneItem.fuelTicks(fuel);
-        if (burnTicks > 0) {
-            fuel.shrink(1);
-            fuelTicks = burnTicks;
-            maxFuelTicks = burnTicks;
-            return true;
-        }
-        if (level != null) {
-            int sharedFuel = HubSpiritPoolSavedData.extractFuel(level, SHARED_FUEL_REQUEST_TICKS);
-            if (sharedFuel > 0) {
-                fuelTicks = sharedFuel;
-                maxFuelTicks = sharedFuel;
-                return true;
-            }
-        }
-        maxFuelTicks = 0;
-        return false;
+    private boolean ensureFuel(WorkshopEnergy energy) {
+        if (fuelTicks > 0) return true;
+        var charge = energy.refill(level, items.get(SLOT_FUEL));
+        fuelTicks = maxFuelTicks = charge.ticks();
+        return fuelTicks > 0;
     }
 
     private void consumeFuelTick() {

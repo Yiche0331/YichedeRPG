@@ -15,6 +15,7 @@ public final class DungeonRegressionTest {
     private static void require(boolean value, String message) { assertions++; if (!value) throw new AssertionError(message); }
     public static void run() throws Exception {
         DungeonTerrainRegressionTest.run();
+        DungeonBoundaryTest.run();
         for (var state : DungeonLifecycle.values()) {
             require(state.mayEnter(DungeonLifecycle.ABORTED), "all phases safely abortable");
             if (state == DungeonLifecycle.ABORTED || state == DungeonLifecycle.EXTRACTING)
@@ -115,7 +116,11 @@ public final class DungeonRegressionTest {
         String manager = Files.readString(Path.of(root + "dungeon/DungeonManager.java"));
         String packet = Files.readString(Path.of(root + "network/packet/dungeon/RequestEnterDungeonPacket.java"));
         require(manager.contains("DungeonTicketTransaction.charge") && manager.contains("DungeonAdmission.check"), "production transaction wiring");
-        require(packet.contains("challengeLevel > 500") && packet.contains("noneMatch"), "server rejects invalid challenge/difficulty");
+        String api = Files.readString(Path.of(root + "dungeon/DungeonAPI.java"));
+        require(packet.contains("DungeonAPI.get().requestEntry(player, payload.dungeonId, payload.challengeLevel, payload.difficulty)")
+                && !packet.contains("DungeonManager."), "packet uses the admission boundary");
+        require(api.contains("if (invalidChallenge(challengeLevel, difficulty)) return;")
+                && api.contains("challengeLevel > 500") && api.contains("noneMatch"), "server rejects invalid challenge/difficulty");
         require(!manager.contains("name.startsWith(\"dungeon_\")"), "cleanup is an exact dimension allowlist");
         require(Files.readString(Path.of(root + "dungeon/DungeonCompletionReward.java")).contains("grantOnce"), "completion durable receipt wiring");
         System.out.println("Dungeon regression assertions: " + assertions);

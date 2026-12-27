@@ -1,6 +1,6 @@
 package com.yichede.yichederrpg.blockentity;
 
-import com.yichede.yichederrpg.hubraid.HubRaidManager;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.item.SpiritStoneItem;
 import com.yichede.yichederrpg.machine.SpiritMachineFluidTank;
 import com.yichede.yichederrpg.machine.FluidSideMode;
@@ -112,6 +112,8 @@ public class SpiritStoneLiquefierBlockEntity extends com.yichede.yichederrpg.mac
     public ContainerData dataAccess() { return data; }
 
     private boolean tickMachine() {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null) return false;
         int oldProgress = progress;
         int oldStatus = status;
         int oldAmount = fluid.amount(0);
@@ -128,7 +130,7 @@ public class SpiritStoneLiquefierBlockEntity extends com.yichede.yichederrpg.mac
             return oldProgress != progress || oldStatus != status;
         }
         status = STATUS_WORKING;
-        if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) return oldStatus != status;
+        if (!energy.canAdvance(level, worldPosition)) return oldStatus != status;
         recordWork();
         progress++;
         if (progress >= PROCESS_TICKS) {

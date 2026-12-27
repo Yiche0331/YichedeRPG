@@ -1,7 +1,7 @@
 package com.yichede.yichederrpg.block;
 
 import com.yichede.yichederrpg.blockentity.SpiritFluidPipeBlockEntity;
-import com.yichede.yichederrpg.machine.SpiritFluidPipeNetworkManager;
+import com.yichede.yichederrpg.machine.PipeNetworkAPI;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -109,12 +109,12 @@ public class SpiritFluidPipeBlock extends BaseEntityBlock {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (level instanceof ServerLevel serverLevel) SpiritFluidPipeNetworkManager.invalidate(serverLevel, pos);
+        if (level instanceof ServerLevel serverLevel) PipeNetworkAPI.current().ifPresent(pipes -> pipes.invalidate(serverLevel, pos));
     }
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        SpiritFluidPipeNetworkManager.invalidate(level, pos);
+        PipeNetworkAPI.current().ifPresent(pipes -> pipes.invalidate(level, pos));
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
@@ -123,7 +123,7 @@ public class SpiritFluidPipeBlock extends BaseEntityBlock {
                                    net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
         BlockState updated = updateConnections(state, level, pos);
         if (updated != state) level.setBlock(pos, updated, 3);
-        if (level instanceof ServerLevel serverLevel) SpiritFluidPipeNetworkManager.invalidate(serverLevel, pos);
+        if (level instanceof ServerLevel serverLevel) PipeNetworkAPI.current().ifPresent(pipes -> pipes.invalidate(serverLevel, pos));
         super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 

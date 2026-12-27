@@ -1,11 +1,10 @@
 package com.yichede.yichederrpg.blockentity;
 
 import com.yichede.yichederrpg.item.SpiritStoneItem;
-import com.yichede.yichederrpg.hubraid.HubRaidManager;
+import com.yichede.yichederrpg.machine.WorkshopEnergy;
 import com.yichede.yichederrpg.menu.SpiritStoneGrindingTableMenu;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModItems;
-import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import com.yichede.yichederrpg.spiritvein.SpiritVeinTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,7 +54,6 @@ public class SpiritStoneGrindingTableBlockEntity extends com.yichede.yichederrpg
 
     private static final int[] INSERT_SLOTS = new int[]{SLOT_INPUT, SLOT_FUEL};
     private static final int[] OUTPUT_SLOTS = new int[]{SLOT_SPIRIT_POWDER, SLOT_STONE_DUST, SLOT_HIGH_PURITY_POWDER};
-    private static final int SHARED_FUEL_REQUEST_TICKS = 200;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
@@ -130,6 +128,8 @@ public class SpiritStoneGrindingTableBlockEntity extends com.yichede.yichederrpg
     }
 
     private boolean tickGrinding() {
+        var energy = WorkshopEnergy.current().orElse(null);
+        if (energy == null) return false;
         int oldProgress = progress;
         int oldStatus = status;
         int oldFuelTicks = fuelTicks;
@@ -146,13 +146,13 @@ public class SpiritStoneGrindingTableBlockEntity extends com.yichede.yichederrpg
             resetProgress(STATUS_OUTPUT_FULL);
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks, oldTier);
         }
-        if (!ensureFuel()) {
+        if (!ensureFuel(energy)) {
             resetProgress(STATUS_MISSING_FUEL);
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks, oldTier);
         }
 
         status = STATUS_GRINDING;
-        if (!HubRaidManager.canAdvanceSpiritPoweredWork(level, worldPosition)) {
+        if (!energy.canAdvance(level, worldPosition)) {
             return changed(oldProgress, oldStatus, oldFuelTicks, oldMaxFuelTicks, oldTier);
         }
         recordWork();
@@ -198,28 +198,11 @@ public class SpiritStoneGrindingTableBlockEntity extends com.yichede.yichederrpg
                 || oldTier != currentTier;
     }
 
-    private boolean ensureFuel() {
-        if (fuelTicks > 0) {
-            return true;
-        }
-        ItemStack fuel = items.get(SLOT_FUEL);
-        int burnTicks = SpiritStoneItem.fuelTicks(fuel);
-        if (burnTicks > 0) {
-            fuel.shrink(1);
-            fuelTicks = burnTicks;
-            maxFuelTicks = burnTicks;
-            return true;
-        }
-        if (level != null) {
-            int sharedFuel = HubSpiritPoolSavedData.extractFuel(level, SHARED_FUEL_REQUEST_TICKS);
-            if (sharedFuel > 0) {
-                fuelTicks = sharedFuel;
-                maxFuelTicks = sharedFuel;
-                return true;
-            }
-        }
-        maxFuelTicks = 0;
-        return false;
+    private boolean ensureFuel(WorkshopEnergy energy) {
+        if (fuelTicks > 0) return true;
+        var charge = energy.refill(level, items.get(SLOT_FUEL));
+        fuelTicks = maxFuelTicks = charge.ticks();
+        return fuelTicks > 0;
     }
 
     private void consumeFuelTick() {

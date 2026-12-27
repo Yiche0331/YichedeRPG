@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.warship;
 
+import com.yichede.yichederrpg.api.RemoteMenuAccess;
 import com.yichede.yichederrpg.item.SpiritStoneItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -120,9 +121,9 @@ public final class WarshipCoreMenu extends AbstractContainerMenu {
             return false;
         }
         if (blockEntity.getLevel() != null
-                && blockEntity.getLevel().dimension().equals(WarshipDimensions.MACHINE_SPACE)
-                && !WarshipRemoteMenuSession.isActive(player)) {
-            return false;
+                && blockEntity.getLevel().dimension().equals(WarshipDimensions.MACHINE_SPACE)) {
+            var remote = RemoteMenuAccess.current().orElse(null);
+            if (remote == null || !remote.matches(player, blockEntity.getLevel(), blockEntity.getBlockPos())) return false;
         }
         if (!stillValid(player)) return false;
         if (id >= 10 && id <= 13) { selectTab(id - 10); return true; }

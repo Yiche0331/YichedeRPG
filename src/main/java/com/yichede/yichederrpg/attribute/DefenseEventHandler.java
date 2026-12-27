@@ -1,6 +1,6 @@
 package com.yichede.yichederrpg.attribute;
 
-import com.yichede.yichederrpg.dungeon.RiftGuardianCombatRules;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -23,9 +23,9 @@ public class DefenseEventHandler {
         }
         
         // Bypassing vanilla armor must not bypass RPG magic defense; true bypass damage still does.
-        boolean riftGuardianDamage = RiftGuardianCombatRules.isRiftGuardianDamageSource(event.getSource());
-        boolean isMagic = DefenseUtils.isMagic(event.getSource())
-                || (riftGuardianDamage && RiftGuardianCombatRules.usesMagicReduction(event.getSource()));
+        var guardianDamage = RiftGuardianAPI.damageType(event.getSource());
+        boolean riftGuardianDamage = guardianDamage != RiftGuardianAPI.Damage.NONE;
+        boolean isMagic = DefenseUtils.isMagic(event.getSource()) || guardianDamage == RiftGuardianAPI.Damage.MAGIC;
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || (event.getSource().is(DamageTypeTags.BYPASSES_ARMOR) && !riftGuardianDamage && !isMagic)) {
             return;

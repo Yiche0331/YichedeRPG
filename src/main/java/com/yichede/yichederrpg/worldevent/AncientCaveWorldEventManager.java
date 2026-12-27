@@ -1,10 +1,7 @@
 package com.yichede.yichederrpg.worldevent;
 
 import com.yichede.yichederrpg.YiCheDeRPG;
-import com.yichede.yichederrpg.dimension.TeleportManager;
-import com.yichede.yichederrpg.dungeon.DungeonEncounterManager;
-import com.yichede.yichederrpg.dungeon.DungeonManager;
-import com.yichede.yichederrpg.dungeon.DungeonSavedData;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.network.packet.dungeon.SyncDungeonEventMarkersPacket;
 import com.yichede.yichederrpg.platform.RpgNetworkBridge;
 import com.yichede.yichederrpg.registry.ModBlocks;
@@ -64,10 +61,7 @@ public final class AncientCaveWorldEventManager {
             return;
         }
         AncientCaveWorldEventSavedData data = AncientCaveWorldEventSavedData.get(overworld);
-        data.instanceId().ifPresent(instanceId -> {
-            DungeonEncounterManager.clearInstance(instanceId);
-            DungeonSavedData.get(overworld).removeInstance(instanceId);
-        });
+        data.instanceId().ifPresent(id -> DungeonAPI.get().ancientCaves().discardStale(overworld, id));
         if (data.state() == AncientCaveWorldEventSavedData.State.COMPLETING && data.hasEvent()) {
             data.entrancePos().ifPresent(pos -> removeEntrance(overworld, pos));
             data.clearEvent(overworld.getGameTime() + randomDelay(overworld, REPEAT_DELAY_MIN, REPEAT_DELAY_MAX));
@@ -143,7 +137,7 @@ public final class AncientCaveWorldEventManager {
         }
         if (data.state() == AncientCaveWorldEventSavedData.State.ACTIVE) {
             UUID instanceId = data.instanceId().orElse(null);
-            if (instanceId != null && DungeonManager.joinAncientCaveInstance(player, instanceId)) {
+            if (instanceId != null && DungeonAPI.get().ancientCaves().join(player, instanceId)) {
                 return true;
             }
             data.resetAvailable(level.getGameTime());
@@ -161,7 +155,7 @@ public final class AncientCaveWorldEventManager {
             entrants.add(player.getUUID());
         }
 
-        Optional<UUID> instance = DungeonManager.enterAncientCaveEvent(player, entrants);
+        Optional<UUID> instance = DungeonAPI.get().ancientCaves().prepare(player, entrants);
         if (instance.isEmpty()) {
             send(player, Component.translatable("message.yichederrpg.ancient_cave_entry_failed"), false);
             return true;
@@ -265,28 +259,8 @@ public final class AncientCaveWorldEventManager {
             }
             UUID instanceId = entry.getKey();
             COMPLETION_RETURN_TICKS.remove(instanceId);
-            DungeonSavedData registry = DungeonSavedData.get(overworld);
-            DungeonSavedData.InstanceInfo info = registry.getInstances().get(instanceId);
-            if (info != null) {
-                ServerLevel dungeonLevel = server.getLevel(DungeonManager.levelKey(info));
-                if (dungeonLevel != null) {
-                    List<ServerPlayer> returning = dungeonLevel.players().stream()
-                            .filter(player -> DungeonManager.findInstanceAt(dungeonLevel, player.blockPosition())
-                                    .filter(found -> found.uuid().equals(instanceId)).isPresent())
-                            .toList();
-                    for (ServerPlayer player : returning) {
-                        send(player, Component.translatable("message.yichederrpg.ancient_cave_completed_return"), false);
-                        TeleportManager.returnDungeonPlayerToLastOverworldPosition(player);
-                    }
-                    DungeonEncounterManager.clearInstance(instanceId);
-                    registry.removeInstance(instanceId);
-                    if (dungeonLevel.players().isEmpty()) {
-                        DungeonManager.requestDestruction(dungeonLevel);
-                    }
-                } else {
-                    registry.removeInstance(instanceId);
-                }
-            }
+            DungeonAPI.get().ancientCaves().finish(overworld, instanceId, player ->
+                    send(player, Component.translatable("message.yichederrpg.ancient_cave_completed_return"), false));
 
             data.entrancePos().ifPresent(pos -> removeEntrance(overworld, pos));
             data.clearEvent(overworld.getGameTime() + randomDelay(overworld, REPEAT_DELAY_MIN, REPEAT_DELAY_MAX));

@@ -1,7 +1,6 @@
 package com.yichede.yichederrpg.equipment;
 
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
-import com.yichede.yichederrpg.dungeon.RiftGuardianCombatRules;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.accessory.EquippedWeaponHelper;
 import com.yichede.yichederrpg.entity.RiftWeaponEffectEntity;
 import com.yichede.yichederrpg.event.ItemDurabilityHandler;
@@ -393,8 +392,7 @@ public class RiftGuardianWeaponEffectHandler {
         return target instanceof EnderDragon
                 || type == EntityTypes.WITHER
                 || type == EntityTypes.WARDEN
-                || target.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false)
-                || RiftGuardianCombatRules.isRiftGuardian(target);
+                || RiftGuardianAPI.isGuardian(target);
     }
 
     private void applyTridentSplash(Player attacker, LivingEntity target, float damage) {

@@ -1,6 +1,5 @@
 package com.yichede.yichederrpg.spiritvein;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +11,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.List;
@@ -23,7 +22,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public final class SpiritVeinVillageScanner {
     private static final int SCAN_DISPATCH_INTERVAL_TICKS = 20;
     private static final int RESCAN_INTERVAL_TICKS = 20 * 60;
@@ -31,24 +29,29 @@ public final class SpiritVeinVillageScanner {
     private static final int STRUCTURE_SEARCH_RADIUS = 2;
     private static final int MAX_ANCHOR_DISTANCE = 360;
     private static final int POI_CENTER_RADIUS = 128;
-    private static final Map<UUID, ScanState> SCAN_STATES = new HashMap<>();
-    private static int scanCursor;
+    private final Map<UUID, ScanState> scanStates = new HashMap<>();
+    private final SpiritVeinPhenomenonManager phenomena = new SpiritVeinPhenomenonManager();
+    private int scanCursor;
 
     private record ScanState(int chunkX, int chunkZ, int tick) {
     }
 
-    private SpiritVeinVillageScanner() {
+    @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent event) {
+        scanStates.clear();
+        scanCursor = 0;
+        phenomena.clear();
     }
 
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
+    public void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         ServerLevel overworld = server.overworld();
         SpiritVeinSavedData data = SpiritVeinSavedData.get(overworld);
 
         if (server.getTickCount() % SpiritVeinPhenomenonManager.OVERFLOW_INTERVAL_TICKS == 0) {
             data.recoverAll(overworld);
-            SpiritVeinPhenomenonManager.tick(overworld, data);
+            phenomena.tick(overworld, data);
         }
 
         int now = server.getTickCount();
@@ -62,13 +65,13 @@ public final class SpiritVeinVillageScanner {
             if (player.level() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
                 int chunkX = player.getBlockX() >> 4;
                 int chunkZ = player.getBlockZ() >> 4;
-                ScanState previous = SCAN_STATES.get(player.getUUID());
+                ScanState previous = scanStates.get(player.getUUID());
                 if (previous != null && now - previous.tick() < RESCAN_INTERVAL_TICKS
                         && Math.abs(chunkX - previous.chunkX()) < RESCAN_CHUNK_DISTANCE
                         && Math.abs(chunkZ - previous.chunkZ()) < RESCAN_CHUNK_DISTANCE) {
                     continue;
                 }
-                SCAN_STATES.put(player.getUUID(), new ScanState(chunkX, chunkZ, now));
+                scanStates.put(player.getUUID(), new ScanState(chunkX, chunkZ, now));
                 scanAround(level, player.blockPosition());
                 break;
             }
@@ -76,7 +79,7 @@ public final class SpiritVeinVillageScanner {
         if (now % RESCAN_INTERVAL_TICKS == SCAN_DISPATCH_INTERVAL_TICKS / 2) {
             Set<UUID> online = new HashSet<>();
             players.forEach(player -> online.add(player.getUUID()));
-            SCAN_STATES.keySet().removeIf(uuid -> !online.contains(uuid));
+            scanStates.keySet().removeIf(uuid -> !online.contains(uuid));
         }
     }
 

@@ -5,7 +5,7 @@ import com.yichede.yichederrpg.api.Rarity;
 import com.yichede.yichederrpg.attribute.AttributeAPIImpl;
 import com.yichede.yichederrpg.attribute.AttributeTypes;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.registry.ModDataComponents;
 import com.yichede.yichederrpg.platform.RpgItemDataBridge;
 import com.yichede.yichederrpg.platform.RpgPlayerBridge;
@@ -171,7 +171,7 @@ public class AccessorySpecialEffectHandler {
         }
 
         if (ModDimensions.isDungeon(entity.level())
-                && entity.getPersistentData().getBoolean(DungeonEventHandler.RIFT_GUARDIAN_TAG).orElse(false)
+                && RiftGuardianAPI.isGuardian(entity)
                 && RANDOM.nextDouble() < 0.05) {
             ItemStack fragment = new ItemStack(ModItems.RIFT_WEAPON_FRAGMENT.get());
             ItemEntity itemEntity = new ItemEntity(entity.level(), entity.getX(), entity.getY() + 0.5, entity.getZ(), fragment);

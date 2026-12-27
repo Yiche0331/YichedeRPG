@@ -7,7 +7,7 @@ import com.yichede.yichederrpg.blockentity.PsynergyTurretBlockEntity;
 import com.yichede.yichederrpg.config.RPGConfig;
 import com.yichede.yichederrpg.dimension.HubIslandGenerator;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonLootSavedData;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.entity.HubRaidBossEntity;
 import com.yichede.yichederrpg.entity.HubRaidGuardEntity;
 import com.yichede.yichederrpg.job.PlayerEffectiveLevel;
@@ -2444,7 +2444,7 @@ public final class HubRaidManager {
         if (stack.isEmpty()) {
             return;
         }
-        DungeonLootSavedData.get(realHubLevel(hub)).addLoot(player.getUUID(), stack.copy());
+        DungeonAPI.get().addReward(realHubLevel(hub), player.getUUID(), stack);
     }
 
     private static boolean isEligibleRaidLootRecipient(ServerPlayer player, BlockPos origin) {

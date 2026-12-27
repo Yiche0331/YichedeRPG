@@ -122,6 +122,7 @@ public final class MaintenanceRegressionTest {
         require(ShapedRecipe.MAP_CODEC.codec().parse(ops,JsonParser.parseString(fixture.replace("equipment","tools"))).error().isPresent(),"native codec rejects old category");
         checkDockDiagnostics();
         SpiritWorkshopRegressionTest.run();
+        com.yichede.yichederrpg.machine.WorkshopServiceTest.run();
         LifeProgressionRegressionTest.run();
         CombatBalanceRegressionTest.run();
         BossBalanceRegressionTest.run();

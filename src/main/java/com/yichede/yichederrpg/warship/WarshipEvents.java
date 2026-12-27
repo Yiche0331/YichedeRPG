@@ -13,50 +13,58 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class WarshipEvents {
-    private WarshipEvents() {
+    private final WarshipRemoteMenuSession menus;
+
+    WarshipEvents(WarshipRemoteMenuSession menus) {
+        this.menus = menus;
     }
-    @SubscribeEvent public static void onShipJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+    @SubscribeEvent public void onShipJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof SpiritWarshipEntity ship) WarshipCrewIndex.update(ship);
     }
-    @SubscribeEvent public static void onShipLeave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+    @SubscribeEvent public void onShipLeave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
         if (event.getEntity() instanceof SpiritWarshipEntity ship) WarshipCrewIndex.remove(ship);
     }
 
     @SubscribeEvent
-    public static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+    public void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
         WarshipShadowTickets.releaseSession(event.getServer());
     }
 
     @SubscribeEvent
-    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
-        WarshipShadowTickets.releaseSession(event.getServer());
-        WarshipCrewRecovery.clearSession();
-        WarshipCrewIndex.clear();
-        SpiritWarshipEntity.clearShadowOwners();
-        com.yichede.yichederrpg.warship.network.RequestWarshipStructurePacket.clearSession();
-        WarshipMiningService.clearSession();
+    public void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        try {
+            WarshipShadowTickets.releaseSession(event.getServer());
+        } finally {
+            menus.clear();
+            WarshipCrewRecovery.clearSession();
+            WarshipCrewIndex.clear();
+            SpiritWarshipEntity.clearShadowOwners();
+            com.yichede.yichederrpg.warship.network.RequestWarshipStructurePacket.clearSession();
+            WarshipMiningService.clearSession();
+        }
     }
 
-    @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+    @SubscribeEvent public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) WarshipCrewRecovery.queue(player, false);
     }
-    @SubscribeEvent public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+    @SubscribeEvent public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            WarshipCrewRecovery.disconnected(player); WarshipRemoteMenuSession.close(player);
+            WarshipCrewRecovery.disconnected(player);
+            menus.close(player);
             WarshipCrewIndex.leave(player);
             WarshipMiningService.clearPlayer(player.getUUID());
         }
     }
-    @SubscribeEvent public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+    @SubscribeEvent public void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!event.isEndConquered() && event.getEntity() instanceof ServerPlayer player) WarshipCrewRecovery.queue(player, true);
     }
-    @SubscribeEvent public static void onClone(PlayerEvent.Clone event) {
+    @SubscribeEvent public void onClone(PlayerEvent.Clone event) {
         if (event.getOriginal() instanceof ServerPlayer oldPlayer && event.getEntity() instanceof ServerPlayer newPlayer)
             WarshipCrewRecovery.copyBed(oldPlayer, newPlayer);
     }
 
     @SubscribeEvent
-    public static void onStartTracking(PlayerEvent.StartTracking event) {
+    public void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer viewer
                 && event.getTarget() instanceof SpiritWarshipEntity warship) {
             RpgNetworkBridge.sendToPlayer(viewer, SyncWarshipStructurePacket.from(warship));
@@ -64,7 +72,7 @@ public final class WarshipEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
+    public void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         WarshipCrewRecovery.tick(player);
         if (player.getVehicle() instanceof SpiritWarshipEntity ship) {
@@ -102,12 +110,12 @@ public final class WarshipEvents {
     }
 
     @SubscribeEvent
-    public static void onContainerClose(PlayerContainerEvent.Close event) {
-        WarshipRemoteMenuSession.close(event.getEntity());
+    public void onContainerClose(PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer player) menus.close(player);
     }
 
     @SubscribeEvent
-    public static void onShadowBlockPlaced(BlockEvent.EntityPlaceEvent event) {
+    public void onShadowBlockPlaced(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel shadow)) {
             return;
         }
@@ -130,7 +138,7 @@ public final class WarshipEvents {
     }
 
     @SubscribeEvent
-    public static void onShadowBlockBroken(BreakBlockEvent event) {
+    public void onShadowBlockBroken(BreakBlockEvent event) {
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel shadow)) {
             return;
         }

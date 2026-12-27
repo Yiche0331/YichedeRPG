@@ -1,7 +1,7 @@
 package com.yichede.yichederrpg.fivedomain;
 
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonManager;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.registry.ModItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -147,7 +147,7 @@ public enum FiveDomainCoreType {
         if (!ModDimensions.isDungeon(level)) {
             return null;
         }
-        return DungeonManager.findInstanceAt(level, mob.blockPosition())
+        return DungeonAPI.get().instanceAt(level, mob.blockPosition())
                 .map(info -> forDungeonTypeId(info.typeId(), mob))
                 .orElse(null);
     }

@@ -1,6 +1,5 @@
 package com.yichede.yichederrpg.dungeon;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.platform.RpgDamageBridge;
 import com.yichede.yichederrpg.registry.ModParticles;
@@ -13,14 +12,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import java.util.List;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public final class DungeonSessionEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void joined(EntityJoinLevelEvent event) {
@@ -60,19 +57,34 @@ public final class DungeonSessionEvents {
             mob.setHealth(mob.getMaxHealth() * ratio);
         }
     }
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void damage(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity().level() instanceof ServerLevel level) || !ModDimensions.isDungeon(level)) return;
+    private static Entity damageSource(LivingIncomingDamageEvent event) {
         Entity source = event.getSource().getEntity();
         if (source == null && event.getSource().getDirectEntity() instanceof Projectile projectile) source = projectile.getOwner();
+        return source;
+    }
+
+    // Reject invalid hits before skill and equipment handlers spend cooldowns or grant stacks.
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void guardDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level) || !ModDimensions.isDungeon(level)) return;
+        Entity source = damageSource(event);
         UUID victim = DungeonSessions.owner(event.getEntity()), attacker = source == null ? null : DungeonSessions.owner(source);
         var session = victim == null ? null : DungeonSessionData.get(level).session(victim);
         if (session != null && java.util.Set.of("PREPARING", "READY", "ENTERING").contains(session.getStringOr("state", ""))) { event.setCanceled(true); return; }
         if (session != null && session.getLongOr("retryAt", 0L) > System.currentTimeMillis()) { event.setCanceled(true); return; }
         if (source != null && !java.util.Objects.equals(victim, attacker)
                 || event.getEntity() instanceof ServerPlayer p && DungeonSessions.waiting(p)
-                || source instanceof ServerPlayer p && DungeonSessions.waiting(p)) { event.setCanceled(true); return; }
-        if (source instanceof Mob && attacker != null && event.getEntity() instanceof ServerPlayer)
+                || source instanceof ServerPlayer p && DungeonSessions.waiting(p)) event.setCanceled(true);
+    }
+
+    // Apply difficulty after normal modifiers but before the final world-boss equipment pass.
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void damage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !ModDimensions.isDungeon(player.level())
+                || !(damageSource(event) instanceof Mob mob)) return;
+        ServerLevel level = (ServerLevel) player.level();
+        UUID attacker = DungeonSessions.owner(mob);
+        if (attacker != null)
             event.setAmount((float) (event.getAmount() * DungeonRules.damageScale(DungeonSessionData.get(level).difficulty(attacker).ordinal())));
     }
     @SubscribeEvent(priority = EventPriority.HIGHEST)

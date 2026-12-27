@@ -1,52 +1,53 @@
 package com.yichede.yichederrpg.machine;
 
-import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.blockentity.SpiritFluidPipeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import java.util.*;
 
-@EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
-public final class SpiritFluidPipeNetworkManager {
+/** A fresh handler per module load keeps late chunk callbacks out of future instances. */
+public final class SpiritFluidPipeNetworkManager implements PipeNetworkAPI {
     private static final int TRANSFER_PER_CYCLE = 1_000;
-    private static final Map<ServerLevel, LevelCache> CACHES = new WeakHashMap<>();
-    private SpiritFluidPipeNetworkManager() {}
+    private final Map<ServerLevel, LevelCache> caches = new WeakHashMap<>();
+    SpiritFluidPipeNetworkManager() {}
 
-    public static void invalidate(ServerLevel level, BlockPos changed) {
-        LevelCache cache = CACHES.get(level);
+    @Override
+    public void invalidate(ServerLevel level, BlockPos changed) {
+        LevelCache cache = caches.get(level);
         if (cache == null) return;
         cache.invalidateAt(changed);
         for (Direction side : Direction.values()) cache.invalidateAt(changed.relative(side));
     }
 
-    @SubscribeEvent public static void chunkLoaded(ChunkEvent.Load event) { chunkChanged(event); }
-    @SubscribeEvent public static void chunkUnloaded(ChunkEvent.Unload event) { chunkChanged(event); }
-    private static void chunkChanged(ChunkEvent event) {
+    @SubscribeEvent public void chunkLoaded(ChunkEvent.Load event) { chunkChanged(event); }
+    @SubscribeEvent public void chunkUnloaded(ChunkEvent.Unload event) { chunkChanged(event); }
+    private void chunkChanged(ChunkEvent<?> event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         long chunk = event.getChunk().getPos().pack();
         // Chunk callbacks never inspect the world or request a chunk.
         Runnable invalidate = () -> {
-            LevelCache cache = CACHES.get(level);
+            LevelCache cache = caches.get(level);
             if (cache != null) cache.invalidateChunk(chunk);
         };
         if (level.getServer().isSameThread()) invalidate.run();
         else level.getServer().execute(invalidate);
     }
-    @SubscribeEvent public static void levelUnloaded(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel level) CACHES.remove(level);
+    @SubscribeEvent public void levelUnloaded(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level) caches.remove(level);
     }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { CACHES.clear(); }
+    @SubscribeEvent public void stopped(ServerStoppedEvent event) { clear(); }
+    void clear() { caches.clear(); }
 
-    public static void tick(ServerLevel level, BlockPos pipePos) {
-        PipeNetwork network = CACHES.computeIfAbsent(level, ignored -> new LevelCache()).networkAt(level, pipePos);
+    @Override
+    public void tick(ServerLevel level, BlockPos pipePos) {
+        PipeNetwork network = caches.computeIfAbsent(level, ignored -> new LevelCache()).networkAt(level, pipePos);
         if (network == null || network.lastTransferTick == level.getGameTime()) return;
         network.lastTransferTick = level.getGameTime();
         List<FluidTransferCycle.Port> ports = new ArrayList<>();

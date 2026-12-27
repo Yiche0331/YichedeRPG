@@ -1,8 +1,7 @@
 package com.yichede.yichederrpg.skill;
 
 import com.yichede.yichederrpg.api.RPGSystemAPI;
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
-import com.yichede.yichederrpg.dungeon.RiftGuardianCombatRules;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,8 +22,7 @@ public final class SpellControlHelper {
         return type == EntityTypes.WITHER
                 || type == EntityTypes.WARDEN
                 || type == EntityTypes.ELDER_GUARDIAN
-                || target.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false)
-                || RiftGuardianCombatRules.isRiftGuardian(target)
+                || RiftGuardianAPI.isGuardian(target)
                 || RPGSystemAPI.getMonsterAPI().map(api -> api.isBoss(target)).orElse(false);
     }
 }

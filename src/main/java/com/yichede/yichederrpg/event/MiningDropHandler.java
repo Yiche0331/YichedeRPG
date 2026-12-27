@@ -2,7 +2,7 @@ package com.yichede.yichederrpg.event;
 
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.lifeskill.HarvestEligibility;
-import com.yichede.yichederrpg.dungeon.DungeonMiningLootHandler;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.registry.ModItems;
 import com.yichede.yichederrpg.registry.ModBlocks;
 import com.yichede.yichederrpg.item.SpiritStoneItem;
@@ -64,7 +64,7 @@ public class MiningDropHandler {
             BlockPos pos = event.getPos();
             ItemStack spaceStone = new ItemStack(ModItems.SPACE_STONE.get());
             if (!(player instanceof ServerPlayer serverPlayer)
-                    || !DungeonMiningLootHandler.redirectBonusDrop(level, serverPlayer, pos, spaceStone)) {
+                    || !DungeonAPI.get().redirectBonusDrop(level, serverPlayer, pos, spaceStone)) {
                 Containers.dropItemStack(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, spaceStone);
             }
         }

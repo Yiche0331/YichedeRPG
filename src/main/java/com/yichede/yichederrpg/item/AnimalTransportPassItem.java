@@ -4,8 +4,7 @@ import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.dimension.HubAnimalDockingManager;
 import com.yichede.yichederrpg.dimension.HubIslandGenerator;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonManager;
-import com.yichede.yichederrpg.dungeon.DungeonSavedData;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -47,13 +46,13 @@ public class AnimalTransportPassItem extends Item {
         if (!(player instanceof ServerPlayer serverPlayer) || !(player.level() instanceof ServerLevel sourceLevel)) {
             return InteractionResult.PASS;
         }
-        Optional<DungeonSavedData.InstanceInfo> dungeonInstance = Optional.empty();
+        Optional<DungeonAPI.Instance> dungeonInstance = Optional.empty();
         if (sourceLevel.dimension() != Level.OVERWORLD) {
             if (!ModDimensions.isDungeon(sourceLevel)) {
                 com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(serverPlayer, Component.translatable("message.yichederrpg.animal_transport_pass.overworld_only"), true);
                 return InteractionResult.CONSUME;
             }
-            dungeonInstance = DungeonManager.findInstanceAt(sourceLevel, target.blockPosition());
+            dungeonInstance = DungeonAPI.get().instanceAt(sourceLevel, target.blockPosition());
             if (dungeonInstance.isEmpty()) {
                 com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(serverPlayer, Component.translatable("message.yichederrpg.animal_transport_pass.no_dungeon_instance"), true);
                 return InteractionResult.CONSUME;
@@ -96,7 +95,7 @@ public class AnimalTransportPassItem extends Item {
         if (!serverPlayer.getAbilities().instabuild) {
             stack.shrink(1);
         }
-        dungeonInstance.ifPresent(info -> DungeonSavedData.get(sourceLevel).markAnimalTransportUsed(info.uuid()));
+        dungeonInstance.ifPresent(info -> DungeonAPI.get().markAnimalTransportUsed(sourceLevel, info.id()));
         HubAnimalDockingManager.beginTransport(serverPlayer, target, anchor.get());
         com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(serverPlayer, Component.translatable("message.yichederrpg.animal_transport_pass.started", target.getDisplayName()), true);
         return InteractionResult.CONSUME;

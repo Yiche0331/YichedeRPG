@@ -63,6 +63,12 @@ public class HubSpiritPoolSavedData extends SavedData {
         return tag;
     }
 
+    public static int availableFuelTicks(Level level) {
+        if (!(level instanceof ServerLevel serverLevel) || !ModDimensions.isRPGHub(serverLevel)) return 0;
+        HubSpiritPoolSavedData data = get(serverLevel);
+        return fuelTicksFromLiquid(data.liquid(), data.tier().fuelCostMultiplier(data.surplusActive()), Integer.MAX_VALUE);
+    }
+
     public static int extractFuel(Level level, int maxAmount) {
         if (!(level instanceof ServerLevel serverLevel) || !ModDimensions.isRPGHub(serverLevel) || maxAmount <= 0) {
             return 0;

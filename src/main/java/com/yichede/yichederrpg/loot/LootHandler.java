@@ -6,11 +6,9 @@ import com.yichede.yichederrpg.config.RPGConfig;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.api.Rarity;
 import com.yichede.yichederrpg.api.skill.Skill;
-import com.yichede.yichederrpg.dungeon.DungeonEventHandler;
-import com.yichede.yichederrpg.dungeon.DungeonManager;
-import com.yichede.yichederrpg.dungeon.DungeonSavedData;
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
+import com.yichede.yichederrpg.dungeon.RiftGuardianAPI;
 import com.yichede.yichederrpg.dimension.ModDimensions;
-import com.yichede.yichederrpg.dungeon.DungeonLootSavedData;
 import com.yichede.yichederrpg.hubraid.HubRaidManager;
 import com.yichede.yichederrpg.monster.MonsterAPIImpl;
 import com.yichede.yichederrpg.monster.PesticideFrenzyHandler;
@@ -26,7 +24,6 @@ import com.yichede.yichederrpg.equipment.DroppedEquipmentBaseBonusHelper;
 import com.yichede.yichederrpg.equipment.RiftGuardianWeaponHelper;
 import com.yichede.yichederrpg.equipment.RiftHunterBowHelper;
 import com.yichede.yichederrpg.firearm.registry.FirearmItems;
-import com.yichede.yichederrpg.dungeon.RiftGuardianCombatRules;
 import com.yichede.yichederrpg.fivedomain.FiveDomainCoreType;
 import com.yichede.yichederrpg.item.RiftAccessoryBoxItem;
 import com.yichede.yichederrpg.item.SkillPageType;
@@ -46,8 +43,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -128,7 +123,7 @@ public class LootHandler {
         }
 
         if (!(entity instanceof Mob mob)) {
-            redirectDungeonDrops(event, entity);
+            DungeonAPI.get().redirectMobDrops(event);
             return;
         }
 
@@ -145,7 +140,7 @@ public class LootHandler {
         var equipmentAPI = RPGSystemAPI.getEquipmentAPI();
         
         if (monsterAPI.isEmpty() || equipmentAPI.isEmpty()) {
-            redirectDungeonDrops(event, mob);
+            DungeonAPI.get().redirectMobDrops(event);
             return;
         }
         
@@ -162,9 +157,9 @@ public class LootHandler {
         int treasureHunterLevel = !isAnimal ? getEquippedSkillLevel(treasurePlayer, TREASURE_HUNTER_SKILL_ID) : 0;
         double lootMultiplier = monsterRarity.getLootMultiplier();
         boolean dungeonMob = ModDimensions.isDungeon(mob.level());
-        boolean riftGuardian = mob.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false);
+        boolean riftGuardian = RiftGuardianAPI.isGuardian(mob);
         if (riftGuardian) {
-            lootMultiplier *= Math.max(1.0D, mob.getPersistentData().getDoubleOr(DungeonEventHandler.RIFT_GUARDIAN_LOOT_MULTIPLIER_TAG, 1.0D));
+            lootMultiplier *= RiftGuardianAPI.lootMultiplier(mob);
         }
         if (!isAnimal && pesticideFrenzied) {
             lootMultiplier *= PesticideFrenzyHandler.LOOT_MULTIPLIER;
@@ -289,7 +284,7 @@ public class LootHandler {
         if (!dungeonMob) {
             removeRiftFragmentDrops(event);
         }
-        redirectDungeonDrops(event, mob);
+        DungeonAPI.get().redirectMobDrops(event);
     }
 
     private static void removeRiftFragmentDrops(LivingDropsEvent event) {
@@ -298,61 +293,6 @@ public class LootHandler {
             return stack.is(ModItems.RIFT_WEAPON_FRAGMENT.get())
                     || stack.is(ModItems.RIFT_ACCESSORY_FRAGMENT.get());
         });
-    }
-
-    private static boolean redirectDungeonDrops(LivingDropsEvent event, LivingEntity entity) {
-        if (entity instanceof Player
-                || event.getDrops().isEmpty()
-                || !(entity.level() instanceof ServerLevel level)
-                || !ModDimensions.isDungeon(level)) {
-            return false;
-        }
-
-        ServerPlayer owner = resolveDungeonLootOwner(event, entity, level);
-        if (owner == null) {
-            return false;
-        }
-
-        DungeonLootSavedData lootData = DungeonLootSavedData.get(level);
-        if (lootData.isFull(owner.getUUID())) return false;
-        for (ItemEntity itemEntity : event.getDrops()) {
-            ItemStack stack = itemEntity.getItem();
-            if (!stack.isEmpty()) {
-                lootData.addLoot(owner.getUUID(), stack.copy());
-            }
-        }
-        event.getDrops().clear();
-        return true;
-    }
-
-    private static ServerPlayer resolveDungeonLootOwner(LivingDropsEvent event, LivingEntity entity, ServerLevel level) {
-        if (event.getSource().getEntity() instanceof ServerPlayer sourcePlayer) {
-            return sourcePlayer;
-        }
-        if (entity.getLastHurtByMob() instanceof ServerPlayer lastHurtByPlayer) {
-            return lastHurtByPlayer;
-        }
-        if (entity.getKillCredit() instanceof ServerPlayer killCredit) {
-            return killCredit;
-        }
-
-        DungeonSavedData.InstanceInfo entityInstance = DungeonManager.findInstanceAt(level, entity.blockPosition()).orElse(null);
-        ServerPlayer nearest = null;
-        double nearestDistance = Double.MAX_VALUE;
-        for (ServerPlayer player : level.players()) {
-            if (entityInstance != null) {
-                DungeonSavedData.InstanceInfo playerInstance = DungeonManager.findInstanceAt(level, player.blockPosition()).orElse(null);
-                if (playerInstance == null || !playerInstance.uuid().equals(entityInstance.uuid())) {
-                    continue;
-                }
-            }
-            double distance = player.distanceToSqr(entity);
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearest = player;
-            }
-        }
-        return nearest;
     }
 
     private static void tryDropFiveDomainCore(LivingDropsEvent event, Mob mob, boolean playerParticipated) {
@@ -1082,7 +1022,7 @@ public class LootHandler {
     }
 
     private static ItemStack createRandomRiftGuardianWeaponDrop(Mob guardian) {
-        int guardianLevel = RiftGuardianCombatRules.getGuardianLevel(guardian);
+        int guardianLevel = RiftGuardianAPI.level(guardian);
         double chance = guardianLevel >= 300
                 ? RIFT_GUARDIAN_WEAPON_300_CHANCE
                 : guardianLevel >= 250
@@ -1094,7 +1034,7 @@ public class LootHandler {
     }
 
     private static ItemStack createRandomRiftHunterBowBoxDrop(Mob guardian) {
-        int guardianLevel = RiftGuardianCombatRules.getGuardianLevel(guardian);
+        int guardianLevel = RiftGuardianAPI.level(guardian);
         double chance = guardianLevel >= 300
                 ? RIFT_HUNTER_BOW_BOX_300_CHANCE
                 : guardianLevel >= 250
