@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.attribute;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.accessory.AccessoryDefinition;
 import com.yichede.yichederrpg.accessory.AccessorySpecialEffectHandler;
@@ -42,7 +43,6 @@ public class AttributeEventHandler {
             YiCheDeRPG.MOD_ID, "rpg_base_health");
 
     private final AttributeAPIImpl api;
-    private final Map<UUID, Integer> lastArmorValues = new ConcurrentHashMap<>();
     private final Map<UUID, Double> lastMaxManaValues = new ConcurrentHashMap<>();
     private final Map<UUID, Double> lastMaxStaminaValues = new ConcurrentHashMap<>();
     private final Map<UUID, ResourceSnapshot> lastResourceSnapshots = new ConcurrentHashMap<>();
@@ -94,7 +94,6 @@ public class AttributeEventHandler {
     public void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         storeHealthSnapshot(event.getEntity());
         UUID id = event.getEntity().getUUID();
-        lastArmorValues.remove(id);
         lastMaxManaValues.remove(id);
         lastMaxStaminaValues.remove(id);
         lastResourceSnapshots.remove(id);
@@ -107,44 +106,33 @@ public class AttributeEventHandler {
             return;
         }
         
-        Player player = event.getEntity();
-        AttributeContainer container = RpgPlayerBridge.attributes(player);
-        applyVitalityBreathBonus(player);
+        try (var timing = RpgPerformance.ATTRIBUTES.sample()) {
+            Player player = event.getEntity();
+            AttributeContainer container = RpgPlayerBridge.attributes(player);
+            applyVitalityBreathBonus(player);
 
-        UUID id = player.getUUID();
-        boolean needsUpdate = false;
-        
-        // 檢查護甲值是否變化（包含原版盔甲），變動則強制標髒以重新計算防禦/減傷
-        int armorNow = player.getArmorValue();
-        Integer armorPrev = lastArmorValues.get(id);
-        if (armorPrev == null || armorPrev != armorNow) {
-            lastArmorValues.put(id, armorNow);
-            container.markDirty(AttributeTypes.DEFENSE);
-            container.markDirty(AttributeTypes.PHYSICAL_REDUCTION);
-            needsUpdate = true;
-        }
-        
-        // 檢查武器是否變化，只在變化時標記物攻為 dirty
-        // 只在有變化或容器為 dirty 時才應用衍生屬性（減少不必要的計算）
-        if (needsUpdate || container.isDirty() || player.tickCount % 5 == 0) {
-            applyDerivedToPlayer(player);
-        }
-        
-        // 每 10 tick (0.5 秒) 同步一次，提升流暢度
-        if (player.tickCount % 10 == 0) {
-            if (container.isDirty()) {
-                if (player instanceof ServerPlayer serverPlayer) {
-                    syncToClient(serverPlayer, container);
-                }
-                container.markClean();
+            UUID id = player.getUUID();
+            container.observeDefense(player.getArmorValue(), AttributeAPIImpl.resistanceLevel(player));
+            if (container.takeApplication() || player.tickCount % 5 == 0) {
+                applyDerivedToPlayer(player);
             }
-        }
 
-        if (player.tickCount % 20 == 0) {
-            storeHealthSnapshot(player);
-            HealthRestoreSnapshot snapshot = pendingLoginHealthRestores.get(id);
-            if (snapshot != null && player.tickCount - snapshot.loginTick() > LOGIN_HEALTH_RESTORE_TICKS) {
-                pendingLoginHealthRestores.remove(id);
+            // 每 10 tick (0.5 秒) 同步一次，提升流暢度
+            if (player.tickCount % 10 == 0) {
+                if (container.isDirty()) {
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        syncToClient(serverPlayer, container);
+                        container.markClean();
+                    }
+                }
+            }
+
+            if (player.tickCount % 20 == 0) {
+                storeHealthSnapshot(player);
+                HealthRestoreSnapshot snapshot = pendingLoginHealthRestores.get(id);
+                if (snapshot != null && player.tickCount - snapshot.loginTick() > LOGIN_HEALTH_RESTORE_TICKS) {
+                    pendingLoginHealthRestores.remove(id);
+                }
             }
         }
     }
@@ -322,29 +310,7 @@ public class AttributeEventHandler {
                         net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT,
                         net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.2F);
                 
-                // 2. 粒子效果：在目標位置生成爆擊粒子
-                for (int i = 0; i < 15; i++) {
-                    double offsetX = (attacker.getRandom().nextDouble() - 0.5) * 0.6;
-                    double offsetY = attacker.getRandom().nextDouble() * 0.8;
-                    double offsetZ = (attacker.getRandom().nextDouble() - 0.5) * 0.6;
-                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
-                            target.getX() + offsetX,
-                            target.getY() + offsetY,
-                            target.getZ() + offsetZ,
-                            1, 0, 0, 0, 0.1);
-                }
-                
-                // 3. 額外的金色粒子
-                for (int i = 0; i < 8; i++) {
-                    double angle = Math.toRadians(i * 45);
-                    double offsetX = Math.cos(angle) * 0.4;
-                    double offsetZ = Math.sin(angle) * 0.4;
-                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.GLOW,
-                            target.getX() + offsetX,
-                            target.getY() + 0.5,
-                            target.getZ() + offsetZ,
-                            1, 0, 0.1, 0, 0.05);
-                }
+                com.yichede.yichederrpg.effect.CombatVisuals.critical(level, target.position());
             }
         }
     }
@@ -427,7 +393,6 @@ public class AttributeEventHandler {
         }
 
         UUID id = player.getUUID();
-        lastArmorValues.remove(id);
         lastMaxManaValues.remove(id);
         lastMaxStaminaValues.remove(id);
         lastResourceSnapshots.remove(id);

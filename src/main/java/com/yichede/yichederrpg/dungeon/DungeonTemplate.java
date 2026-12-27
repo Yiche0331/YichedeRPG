@@ -9,7 +9,6 @@ import java.util.AbstractList;
 import java.util.List;
 import java.util.RandomAccess;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 /** A fixed, ordered plan relative to zero. Never retain a job, world or translated position. */
@@ -23,6 +22,20 @@ final class DungeonTemplate<E extends DungeonTemplate.Edit> {
     @FunctionalInterface
     interface Factory<E> {
         E create(BlockPos pos, BlockState state, int flags);
+    }
+
+    @FunctionalInterface
+    interface Writer {
+        void set(BlockPos pos, BlockState state, int flags);
+    }
+
+    @FunctionalInterface
+    interface Readiness {
+        boolean ready(int x, int z);
+    }
+
+    interface Parts {
+        List<? extends List<? extends Edit>> parts();
     }
 
     // Five primitive bytes and a shared state reference per edit. The herb route extends past Z=127.
@@ -79,6 +92,20 @@ final class DungeonTemplate<E extends DungeonTemplate.Edit> {
             return factory.create(origin.offset(x[i], y[i], z[i]), states[i], flags[i]);
         }
 
+        // Use the compact template directly. Writers can retain the position, so never reuse it.
+        private int apply(int start, int end, Function<BlockPos, BlockState> currentState, Writer write, Readiness ready) {
+            BlockState air = Blocks.AIR.defaultBlockState();
+            int ox = origin.getX(), oy = origin.getY(), oz = origin.getZ();
+            for (int i = start; i < end; i++) {
+                int px = ox + x[i], pz = oz + z[i];
+                if (ready != null && !ready.ready(px, pz)) return i;
+                var pos = new BlockPos(px, oy + y[i], pz);
+                if (flags[i] == 2 && states[i] == air && currentState.apply(pos) == air) continue;
+                write.set(pos, states[i], flags[i]);
+            }
+            return end;
+        }
+
         private boolean boundsCoveredBy(Set<Long> chunks) {
             if (isEmpty()) return true;
             for (int cx = (origin.getX() + minX) >> 4; cx <= (origin.getX() + maxX) >> 4; cx++) {
@@ -99,13 +126,38 @@ final class DungeonTemplate<E extends DungeonTemplate.Edit> {
 
     /** Skipped air clears still consume their slot, so turn lengths and completion timing do not change. */
     static int applySlice(List<? extends Edit> edits, int index, int budget,
-                          Function<BlockPos, BlockState> currentState, Consumer<Edit> write) {
+                          Function<BlockPos, BlockState> currentState, Writer write) {
+        return applySlice(edits, index, budget, currentState, write, null);
+    }
+
+    /** A cold chunk stops *before* the first edit in it. Never skip later parts of a joined plan. */
+    static int applySlice(List<? extends Edit> edits, int index, int budget,
+                          Function<BlockPos, BlockState> currentState, Writer write, Readiness ready) {
         int end = Math.min(edits.size(), index + budget);
+        if (index >= end) return index;
+        if (edits instanceof DungeonTemplate<?>.View view) {
+            return view.apply(index, end, currentState, write, ready);
+        }
+        if (edits instanceof Parts joined) {
+            // Keep overlaps and per-run edits in order, even across a tick boundary.
+            int offset = 0;
+            for (var part : joined.parts()) {
+                int limit = offset + part.size();
+                if (index < limit) {
+                    index = offset + applySlice(part, index - offset, end - index, currentState, write, ready);
+                    if (index < limit || index == end) break;
+                }
+                offset = limit;
+            }
+            return index;
+        }
         BlockState air = Blocks.AIR.defaultBlockState();
         while (index < end) {
-            Edit edit = edits.get(index++);
+            Edit edit = edits.get(index);
+            if (ready != null && !ready.ready(edit.pos().getX(), edit.pos().getZ())) return index;
+            index++;
             if (edit.flags() == 2 && edit.state() == air && currentState.apply(edit.pos()) == air) continue;
-            write.accept(edit);
+            write.set(edit.pos(), edit.state(), edit.flags());
         }
         return index;
     }

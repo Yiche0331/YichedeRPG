@@ -40,6 +40,11 @@ public final class WarshipClientEvents {
     }
 
     @SubscribeEvent
+    public static void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        SpiritWarshipRenderer.beginFrame();
+    }
+
+    @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         SpiritWarshipRenderer.clientTick();
         WarshipClientPacketHandler.clientTick();

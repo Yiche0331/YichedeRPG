@@ -11,12 +11,16 @@ The code is MIT-licensed. Original artwork and media are reserved separately.
 
 ## 遊玩與安裝
 
-目前開發版 **1.1.193**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
+目前開發版 **1.1.195**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
 尚待遊戲內及多人驗收。建議用新測試世界；舊世界先完整備份，勿直接覆蓋唯一存檔。
 
 1. 安裝對應的 [NeoForge](https://neoforged.net/)（建置版本 `26.4.1.7-beta`）。
-2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.193.jar`。
+2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.195.jar`。
 3. [JEI](https://github.com/mezz/JustEnoughItems) 是選用的用戶端整合。加速版已內嵌 Windows x64 戰艦運算程式庫，玩家不需安裝 Rust。其他平台或無法載入時自動使用 Java；可用 JVM 參數 `-Dyichederrpg.hull.javaOnly=true` 強制使用 Java。
+
+1.1.195 的戰鬥特效採用網路協定 7，客戶端與伺服器請一起更新，勿與 1.1.194 混用。
+管理員可用 `/rpg perf start` 開始採樣、`/rpg perf` 查看、`/rpg perf stop` 停止。
+詳見[負載控制、Rust 對照與實機驗收](docs/performance-1.1.195.md)。
 
 ## 從原始碼建置
 
@@ -45,6 +49,7 @@ macOS / Linux：
 
 ## 參與維護
 
-- [模組架構](docs/architecture.md) · [Java 基準與 Rust 評估](docs/compute-assessment.md) · [變更紀錄](CHANGELOG.md) · [貢獻與回報](CONTRIBUTING.md)
+- [模組架構](docs/architecture.md) · [船體連通基準](docs/compute-assessment.md) · [碰撞、副本與彈道測試](docs/rust-trials.md)
+- [變更紀錄](CHANGELOG.md) · [貢獻與回報](CONTRIBUTING.md)
 - 程式碼採 [MIT](LICENSE)，模型、貼圖、音效等另見 [素材權利說明](ASSETS.md)。第三方依賴依各自授權。
 - 本專案為非官方模組，與 Mojang 或 Microsoft 無隸屬關係。

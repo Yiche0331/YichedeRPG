@@ -8,7 +8,7 @@
 
 1. 建構時由 `core/ContentBootstrap` 掛上註冊表、能力和屬性。註冊時機不能移到 common setup，
    也不能以玩法開關移除既有 ID。用戶端專用登錄限實體用戶端執行。
-2. `network/ModNetworking` 依原順序呼叫九組封包，協定 6。戰艦仍由
+2. `network/ModNetworking` 依原順序呼叫九組封包，協定 7（批次戰鬥特效）。戰艦仍由
    `warship/network/WarshipNetworking` 負責，協定 2。變更編解碼、方向或版本時，同步檢查兩端與
    `NetworkRegistrationTest`。請勿把用戶端類別提早載入專用伺服器。
 3. Common setup 的排程工作呼叫 `core/ModuleManager`。先檢查重複、缺少與循環相依，
@@ -61,8 +61,14 @@
 
 工坊 `PipeReachability` 只記住同一拓撲的單向可達性，不快取設備或交易結果。
 副本 `DungeonTemplate` 保存不可變相對座標與方塊狀態；逐場選擇的隨機內容留在工作佇列。
+固定模板直接把座標、狀態、旗標傳給寫入端。組合清單依序切片，空氣略寫仍占用當刻預算。
+`TerrainChunkBridge` 和遭遇工作使用只載入、不模擬的短期票。26.4.1 的 `getChunkFuture`
+在主執行緒會進入 `managedBlock`，這些路徑改為 `addTicketAndLoadWithRadius`（半徑 0）。
+同刻共用 `TerrainTickBudget`；沒有取得區塊就不能推進施工游標。詳見[效能紀錄](performance-1.1.195.md)。
+戰艦 `WarshipCollisionCursor` 的區段資料只活在一次掃描內，區段判定仍由 Java 世界提供。
+實驗用的原生函式庫只由 `benchmarkRpg` 系列使用，與正式版分開編譯。
 
-診斷方法與本機結果見 [Java 基準與 Rust 評估](compute-assessment.md)。
+診斷方法與本機結果見 [船體連通基準](compute-assessment.md)、[戰艦碰撞、副本與槍械](rust-trials.md)。
 `checkGameplayModules` 在獨立 JVM 以實際事件匯流排驗證兩輪載入、重複載入、卸載與最後階段失敗回滾。
 其他針對性測試：`checkModuleLifecycle`、`checkHullConnectivity`、`checkWorldgenSchema`、
 `checkMaintenanceRegression`、`checkWarshipLifecycle`。完整驗證命令見 README。

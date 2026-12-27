@@ -9,6 +9,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 public class RPGSystemDiagnostics {
     
+    // Collect the previous tick only after all Post listeners (including visual batching) completed.
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre event) {
+        RpgPerformance.finishTick();
+    }
+
+    @SubscribeEvent
+    public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        RpgPerformance.stop();
+        RpgPerformance.clear();
+    }
+
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         Player player = event.getEntity();
@@ -82,16 +94,8 @@ public class RPGSystemDiagnostics {
                 double maxMP = api.getAttribute(player, "max_mana");
                 double maxSP = api.getAttribute(player, "max_stamina");
                 
-                double expectedHP = 20 + vit * 10;
-                double expectedMP = 50 + intel * 5;
-                double expectedSP = 50 + agi * 3;
-                
-                YiCheDeRPG.LOGGER.info("  - 最大生命: {} (預期: {}) {}", maxHP, expectedHP, 
-                    Math.abs(maxHP - expectedHP) < 0.1 ? "✓" : "✗");
-                YiCheDeRPG.LOGGER.info("  - 最大魔力: {} (預期: {}) {}", maxMP, expectedMP,
-                    Math.abs(maxMP - expectedMP) < 0.1 ? "✓" : "✗");
-                YiCheDeRPG.LOGGER.info("  - 最大體力: {} (預期: {}) {}", maxSP, expectedSP,
-                    Math.abs(maxSP - expectedSP) < 0.1 ? "✓" : "✗");
+                // Use the same registered formulas, modifiers and caps as gameplay.
+                YiCheDeRPG.LOGGER.info("  - 最大生命 / 魔力 / 體力（含裝備與效果）: {} / {} / {}", maxHP, maxMP, maxSP);
             }
         } catch (Exception e) {
             YiCheDeRPG.LOGGER.error("  ✗ 讀取玩家數據失敗", e);

@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.machine;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.blockentity.SpiritFluidPipeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,25 +48,27 @@ public final class SpiritFluidPipeNetworkManager implements PipeNetworkAPI {
 
     @Override
     public void tick(ServerLevel level, BlockPos pipePos) {
-        PipeNetwork network = caches.computeIfAbsent(level, ignored -> new LevelCache()).networkAt(level, pipePos);
-        if (network == null || network.lastTransferTick == level.getGameTime()) return;
-        network.lastTransferTick = level.getGameTime();
-        List<FluidTransferCycle.Port> ports = new ArrayList<>();
-        for (Endpoint endpoint : network.endpoints) {
-            if (!loaded(level, endpoint.machinePos) || !loaded(level, endpoint.pipePos)) continue;
-            if (!(level.getBlockEntity(endpoint.pipePos) instanceof SpiritFluidPipeBlockEntity pipe)) continue;
-            FluidSideMode mode = pipe.sideMode(endpoint.pipeSide);
-            if (mode == FluidSideMode.CLOSED) continue;
-            var handler = level.getCapability(Capabilities.Fluid.BLOCK, endpoint.machinePos, endpoint.machineSide);
-            if (handler != null) ports.add(new FluidTransferCycle.Port(endpoint.machinePos, endpoint.pipePos, handler,
-                    mode.allowsInsert(), mode.allowsExtract()));
-        }
-        var result = FluidTransferCycle.transfer(ports, TRANSFER_PER_CYCLE, network.sourceCursor++, network.targetCursor++,
-                network::canReach);
-        if (!result.fluid().isEmpty()) {
-            for (BlockPos position : network.pipes) {
-                if (loaded(level, position) && level.getBlockEntity(position) instanceof SpiritFluidPipeBlockEntity pipe)
-                    pipe.showFlow(result.fluid());
+        try (var timing = RpgPerformance.PIPES.sample()) {
+            PipeNetwork network = caches.computeIfAbsent(level, ignored -> new LevelCache()).networkAt(level, pipePos);
+            if (network == null || network.lastTransferTick == level.getGameTime()) return;
+            network.lastTransferTick = level.getGameTime();
+            List<FluidTransferCycle.Port> ports = new ArrayList<>();
+            for (Endpoint endpoint : network.endpoints) {
+                if (!loaded(level, endpoint.machinePos) || !loaded(level, endpoint.pipePos)) continue;
+                if (!(level.getBlockEntity(endpoint.pipePos) instanceof SpiritFluidPipeBlockEntity pipe)) continue;
+                FluidSideMode mode = pipe.sideMode(endpoint.pipeSide);
+                if (mode == FluidSideMode.CLOSED) continue;
+                var handler = level.getCapability(Capabilities.Fluid.BLOCK, endpoint.machinePos, endpoint.machineSide);
+                if (handler != null) ports.add(new FluidTransferCycle.Port(endpoint.machinePos, endpoint.pipePos, handler,
+                        mode.allowsInsert(), mode.allowsExtract()));
+            }
+            var result = FluidTransferCycle.transfer(ports, TRANSFER_PER_CYCLE, network.sourceCursor++, network.targetCursor++,
+                    network::canReach);
+            if (!result.fluid().isEmpty() && network.flow.refresh(result.fluid().getFluid(), level.getGameTime())) {
+                for (BlockPos position : network.pipes) {
+                    if (loaded(level, position) && level.getBlockEntity(position) instanceof SpiritFluidPipeBlockEntity pipe)
+                        pipe.showFlow(result.fluid(), network.flow);
+                }
             }
         }
     }
@@ -179,6 +182,7 @@ public final class SpiritFluidPipeNetworkManager implements PipeNetworkAPI {
         final List<Endpoint> endpoints;
         final Set<Long> watchedChunks;
         final PipeReachability<BlockPos> routes;
+        final PipeFlowPulse flow = new PipeFlowPulse();
         long lastTransferTick = Long.MIN_VALUE;
         int sourceCursor, targetCursor;
         PipeNetwork(Set<BlockPos> pipes, List<Endpoint> endpoints, Map<BlockPos, List<BlockPos>> edges, Set<Long> watchedChunks, boolean directional) {

@@ -37,7 +37,18 @@ final class WarshipPerformanceRegressionTest {
         }
         int[] runs={0};
         var emptyScan=new WarshipCollisionCursor(0,0,0,191,79,191,(x,y,z)->{runs[0]++;return true;});
-        require(!emptyScan.advance()&&runs[0]==12*80*192,"192x80x192 empty scan visits row spans instead of 2949120 cells");
+        require(!emptyScan.advance()&&runs[0]==12*5*12,"192x80x192 visits each section exactly once");
+        runs[0]=0;
+        var early=new WarshipCollisionCursor(-4,-2,0,191,79,191,(x,y,z)->{runs[0]++;return false;});
+        require(early.advance()&&early.nextX()==-4&&runs[0]==1,"early hit does not probe later sections");
+        runs[0]=0;
+        var prefix=new WarshipCollisionCursor(-17,-2,0,191,79,191,(x,y,z)->{runs[0]++;return x<0;});
+        require(prefix.advance()&&prefix.nextX()==0&&runs[0]==3,"empty prefix stops at first occupied section");
+        for (int width : new int[]{127,128}) {
+            runs[0]=0;
+            var wide=new WarshipCollisionCursor(-16,0,0,16*(width-1)-1,2,1,(x,y,z)->{runs[0]++;return true;});
+            require(!wide.advance()&&runs[0]==width,"signed span limit and oversized fallback");
+        }
         BlockCollisions.class.getDeclaredConstructor(CollisionGetter.class,CollisionContext.class,AABB.class,boolean.class,java.util.function.BiFunction.class);
         require(BlockCollisions.class.getDeclaredField("cursor").getType()==Cursor3D.class,"exact 26.4.1 mixin target field");
         nativeCollisionShapes(random);

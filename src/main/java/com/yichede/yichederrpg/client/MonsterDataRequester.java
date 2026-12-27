@@ -19,6 +19,22 @@ public class MonsterDataRequester {
     private static long lastRequestTick = 0;
 
     @SubscribeEvent
+    public static void onLeave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (!(event.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel level)
+                || level != Minecraft.getInstance().level || !(event.getEntity() instanceof Mob mob)) return;
+        MonsterClientData.remove(mob.getId());
+        if (lastEntityId == mob.getId()) lastEntityId = -1;
+    }
+
+    @SubscribeEvent
+    public static void onUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
+        if (!(event.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel)) return;
+        MonsterClientData.clear();
+        lastEntityId = -1;
+        lastRequestTick = 0;
+    }
+
+    @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         var player = mc.player;

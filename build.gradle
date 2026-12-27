@@ -8,7 +8,7 @@ plugins {
 
 apply from: 'gradle/dimensional_storage_textures.gradle'
 
-version = '1.1.193'
+version = '1.1.195'
 group = 'com.yichede.yichederrpg'
 
 repositories {
@@ -619,7 +619,7 @@ tasks.withType(JavaCompile).configureEach {
 
 // Only our isolated check/export programs use this convention; game launch tasks are untouched.
 tasks.withType(JavaExec).configureEach {
-    if (name.startsWith('check') || name.startsWith('export') || name == 'benchmarkModuleKernels' || name.startsWith('benchmarkHull')) {
+    if (name.startsWith('check') || name.startsWith('export') || name.startsWith('benchmark')) {
         dependsOn tasks.named('testClasses')
         classpath = sourceSets.test.runtimeClasspath
         // Standalone Java checks also write reports before any of the Node generators run.
@@ -651,6 +651,32 @@ def compileHull = tasks.register('compileRustHull', Exec) {
             '-C', 'opt-level=3',
             '-C', 'strip=symbols', '-C', 'codegen-units=1', '-C', 'target-feature=+crt-static',
             'native/hull.rs', '-o', nativeHullFile.get().asFile.absolutePath
+}
+
+// Experimental symbols live in a separate library that is never packaged.
+def trialLibrary = layout.buildDirectory.file('native/trials/yiche_trials.dll')
+def compileTrials = tasks.register('compileRustTrials', Exec) {
+    group = 'verification'
+    def compiler = providers.gradleProperty('rustc').getOrElse('rustc')
+    inputs.files(fileTree('native') { include '*.rs' })
+    outputs.file(trialLibrary)
+    outputs.upToDateWhen { false }
+    doFirst { mkdir trialLibrary.get().asFile.parentFile }
+    commandLine compiler, '--edition=2024', '--crate-type=cdylib', '--cfg', 'experiments',
+            '-C', 'opt-level=3', '-C', 'strip=symbols', '-C', 'codegen-units=1', '-C', 'target-feature=+crt-static',
+            'native/hull.rs', '-o', trialLibrary.get().asFile.absolutePath
+}
+['benchmarkRpg', 'benchmarkRpgSecond', 'benchmarkRpgThird'].each { benchName ->
+    tasks.register(benchName, JavaExec) {
+        group = 'verification'
+        dependsOn compileTrials
+        systemProperty 'test.dungeonOnly', providers.gradleProperty('dungeonOnly').isPresent()
+        mainClass = 'com.yichede.yichederrpg.compute.TrialBench'
+        minHeapSize = '512m'
+        maxHeapSize = '1g'
+        jvmArgs '--enable-native-access=ALL-UNNAMED'
+        args trialLibrary.get().asFile.absolutePath
+    }
 }
 
 // Keep editable source layouts and processed test fixtures, but ship only runtime aliases.
@@ -889,6 +915,9 @@ tasks.register('checkMaintenanceRegression', JavaExec) {
     mainClass = 'com.yichede.yichederrpg.warship.MaintenanceRegressionTest'
 }
 [
+    checkRpgPerformance: 'debug.RpgPerformanceTest',
+    checkAttributeCache: 'attribute.AttributeCacheTest',
+    checkMonsterCache: 'monster.client.MonsterCacheTest',
     checkModuleLifecycle: 'core.ModuleLifecycleTest',
     checkGameplayModules: 'core.GameplayModulesTest',
     checkHullConnectivity: 'compute.HullConnectivityTest',
@@ -931,6 +960,15 @@ tasks.named('check') { dependsOn tasks.named('checkMaintenanceRegression') }
         }
     }
     tasks.named('check') { dependsOn smoke }
+}
+
+tasks.register('benchmarkRefitPlans', JavaExec) {
+    group = 'verification'
+    description = 'Compares two refit topology plans on the same Java backend, without launching the game.'
+    mainClass = 'com.yichede.yichederrpg.warship.RefitPlanBenchmark'
+    systemProperty 'yichederrpg.hull.javaOnly', true
+    minHeapSize = '512m'
+    maxHeapSize = '1g'
 }
 
 tasks.register('benchmarkModuleKernels', JavaExec) {

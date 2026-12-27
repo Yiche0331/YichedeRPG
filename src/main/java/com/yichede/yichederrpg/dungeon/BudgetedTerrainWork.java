@@ -3,7 +3,8 @@ package com.yichede.yichederrpg.dungeon;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import com.yichede.yichederrpg.registry.ModTerrainTickets;
+import com.yichede.yichederrpg.platform.TerrainChunkBridge;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.*;
@@ -14,6 +15,8 @@ public final class BudgetedTerrainWork {
     public static final int EDITS_PER_TICK = 768;
     public static final int SLICE = 128;
     public static final int MAX_CHUNK_REQUESTS = 2;
+    private record Lease(ServerLevel level, ChunkPos chunk) {}
+    private static final TerrainLeases<Lease> LEASES = new TerrainLeases<>();
     private static final Deque<Job> JOBS = new ArrayDeque<>();
     private static final Set<CompletableFuture<?>> IN_FLIGHT = new HashSet<>();
     private static long lastTick = Long.MIN_VALUE;
@@ -33,53 +36,88 @@ public final class BudgetedTerrainWork {
             BooleanSupplier active, Runnable complete, Runnable failed) {
         JOBS.addLast(new Job(scope, level, chunks, plan, valid, active, complete, failed));
     }
-    public static void tick(MinecraftServer server) {
+    static boolean hasWork() {
+        // An inactive job remains resumable, but must not reserve a slice on every tick.
+        for (Job job : JOBS) if (!job.suspended) return true;
+        return false;
+    }
+
+    static int inFlight() {
+        IN_FLIGHT.removeIf(CompletableFuture::isDone);
+        return IN_FLIGHT.size();
+    }
+
+    static boolean needsChunkSlot() {
+        return inFlight() < MAX_CHUNK_REQUESTS && JOBS.stream().anyMatch(job -> job.waiting);
+    }
+
+    static void tick(MinecraftServer server, TerrainTickBudget budget) {
         if (runtimeServer != server) { runtimeServer = server; lastTick = Long.MIN_VALUE; }
         long tick = server.getTickCount();
         if (lastTick == tick) return;
         lastTick = tick;
         IN_FLIGHT.removeIf(CompletableFuture::isDone);
-        TerrainTickBudget budget = new TerrainTickBudget();
+        if (JOBS.isEmpty()) return;
+        // Renew independently of edit turns; even a long queue must not outlive a 40-tick lease.
+        if (tick % 16 == 0) {
+            for (Job job : JOBS) {
+                if (job.held.isEmpty()) continue;
+                if (!job.valid.getAsBoolean() || !job.active.getAsBoolean()) { job.suspended = true; job.release(); }
+                else for (ChunkPos chunk : job.held) job.hold(chunk);
+            }
+        }
         int turns = JOBS.size();
-        while (budget.hasSlice() && turns-- > 0 && !JOBS.isEmpty()) {
+        // If all jobs were suspended last tick, poll even on a saturated entry tick. A returning
+        // player makes that job eligible for the protected slice on the very next tick.
+        while (turns-- > 0 && !JOBS.isEmpty()) {
             Job job = JOBS.removeFirst();
-            if (!job.valid.getAsBoolean()) { job.release(); continue; }
-            if (!job.active.getAsBoolean()) { job.release(); JOBS.addLast(job); continue; }
-            if (++job.activeTicks > 20 * 120) { job.release(); job.failed.run(); continue; }
-            boolean loaded = true, broken = false;
-            for (ChunkPos chunk : job.chunks) {
-                if (job.held.contains(chunk)) job.level.getChunkSource().addTicketWithRadius(
-                        com.yichede.yichederrpg.registry.ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
-                if (job.level.hasChunk(chunk.x(), chunk.z())) continue;
-                loaded = false;
-                CompletableFuture<?> prior = job.loading.get(chunk.pack());
-                if (prior != null && prior.isCompletedExceptionally()) { broken = true; break; }
-                if ((prior == null || prior.isDone()) && IN_FLIGHT.size() < MAX_CHUNK_REQUESTS && budget.requestChunk()) {
-                    job.level.getChunkSource().addTicketWithRadius(
-                            com.yichede.yichederrpg.registry.ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
-                    job.held.add(chunk);
-                    var future = job.level.getChunkSource().getChunkFuture(chunk.x(), chunk.z(), ChunkStatus.FULL, true);
-                    job.loading.put(chunk.pack(), future); IN_FLIGHT.add(future);
+            // Until the turn is returned to the queue, every exception must release its tickets.
+            boolean retained = false;
+            try {
+                if (!job.valid.getAsBoolean()) continue;
+                job.suspended = !job.active.getAsBoolean();
+                if (job.suspended) { job.release(); JOBS.addLast(job); retained = true; continue; }
+                if (!budget.hasSlice()) { JOBS.addFirst(job); retained = true; break; }
+                if (++job.activeTicks > 20 * 120) { job.failed.run(); continue; }
+                boolean loaded = true, broken = false;
+                for (ChunkPos chunk : job.chunks) {
+                    if (job.level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null) continue;
+                    loaded = false;
+                    CompletableFuture<?> prior = job.loading.get(chunk.pack());
+                    if (prior != null && TerrainChunkBridge.failed(prior)) {
+                        broken = true;
+                        break;
+                    }
+                    if ((prior == null || prior.isDone()) && IN_FLIGHT.size() < MAX_CHUNK_REQUESTS
+                            && DungeonManager.hasPreloadCapacity(IN_FLIGHT.size()) && budget.requestChunk()) {
+                        var future = job.level.getChunkSource().addTicketAndLoadWithRadius(
+                                ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
+                        if (job.held.add(chunk)) LEASES.acquire(new Lease(job.level, chunk));
+                        job.loading.put(chunk.pack(), future); IN_FLIGHT.add(future);
+                    }
                 }
-            }
-            if (broken) { job.release(); job.failed.run(); continue; }
-            if (!loaded) { JOBS.addLast(job); continue; }
-            if (job.edits == null) {
-                job.edits = job.plan.get();
-                // Fail closed if a plan unexpectedly exceeds its preloaded footprint.
-                if (!DungeonTemplate.coveredBy(job.edits, job.chunkKeys)) {
-                    job.release(); job.failed.run(); continue;
+                job.waiting = !loaded;
+                if (broken) { job.failed.run(); continue; }
+                if (!loaded) { JOBS.addLast(job); retained = true; continue; }
+                if (job.edits == null) {
+                    job.edits = job.plan.get();
+                    // Fail closed if a plan unexpectedly exceeds its preloaded footprint.
+                    if (!DungeonTemplate.coveredBy(job.edits, job.chunkKeys)) {
+                        job.failed.run(); continue;
+                    }
                 }
+                budget.consumeSlice(); // Charge before writes, including bounded terminal objective sockets.
+                int taken = Math.min(SLICE, job.edits.size() - job.index);
+                for (int i = 0; i < taken; i++) {
+                    var edit = job.edits.get(job.index++);
+                    if (!job.level.getBlockState(edit.pos()).equals(edit.state()))
+                        job.level.setBlock(edit.pos(), edit.state(), edit.flags());
+                }
+                if (taken == 0) job.complete.run();
+                else { JOBS.addLast(job); retained = true; }
+            } finally {
+                if (!retained) job.release();
             }
-            int taken = Math.min(SLICE, job.edits.size() - job.index);
-            for (int i = 0; i < taken; i++) {
-                var edit = job.edits.get(job.index++);
-                if (!job.level.getBlockState(edit.pos()).equals(edit.state()))
-                    job.level.setBlock(edit.pos(), edit.state(), edit.flags());
-            }
-            budget.consumeSlice(); // Includes bounded objective sockets (< 64 blocks) on a separate terminal turn.
-            if (taken == 0) { job.release(); job.complete.run(); }
-            else JOBS.addLast(job);
         }
     }
     private static final class Job {
@@ -90,12 +128,18 @@ public final class BudgetedTerrainWork {
         final Set<ChunkPos> held = new HashSet<>();
         List<AncientCaveArenaLayout.Placement> edits;
         int index, activeTicks;
+        boolean waiting, suspended;
+        void hold(ChunkPos chunk) {
+            level.getChunkSource().addTicketWithRadius(
+                    ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
+        }
         void release() {
-            // Tickets have one owner per location within this queue; overlapping jobs retain their lease.
-            for (ChunkPos chunk : held) if (JOBS.stream().noneMatch(other -> other != this
-                    && other.level == level && other.held.contains(chunk)))
+            waiting = false;
+            loading.clear();
+            // No queue traversal, even when cancelling a whole group of overlapping jobs.
+            for (ChunkPos chunk : held) if (LEASES.release(new Lease(level, chunk)))
                 level.getChunkSource().removeTicketWithRadius(
-                        com.yichede.yichederrpg.registry.ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
+                        ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
             held.clear();
         }
         Job(UUID scope, ServerLevel level, List<ChunkPos> chunks, Supplier<List<AncientCaveArenaLayout.Placement>> plan,

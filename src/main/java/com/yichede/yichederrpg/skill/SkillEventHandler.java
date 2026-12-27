@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.skill;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.accessory.AccessorySpecialEffectHandler;
 import com.yichede.yichederrpg.alchemy.AlchemyEffectManager;
@@ -87,25 +88,27 @@ public class SkillEventHandler {
         Player player = event.getEntity();
         if (player.level().isClientSide()) return;
 
-        migrateMisplacedEquippedSkills(player);
+        try (var timing = RpgPerformance.SKILLS.sample()) {
+            migrateMisplacedEquippedSkills(player);
 
-        List<String> equipped = singleExclusiveFlightPassiveView(api.getEquippedPassiveSkills(player));
-        updateFlightAbility(player, equipped);
-        for (String skillId : equipped) {
-            if (skillId.isEmpty()) continue;
-            
-            api.getSkill(skillId).ifPresent(skill -> {
-                if (skill.getPassiveTriggerType() == Skill.PassiveTriggerType.CONTINUOUS) {
-                    int level = api.getSkillLevel(player, skillId);
-                    if (level > 0 && api.checkAndTrigger(player, skillId)) {
-                        runWithSkillTreeContext(player, skillId, () -> skill.onPassiveTick(player, level));
-                        SkillRuneVariantEffects.afterPassiveTick(player, skillId, level);
+            List<String> equipped = singleExclusiveFlightPassiveView(api.getEquippedPassiveSkills(player));
+            updateFlightAbility(player, equipped);
+            for (String skillId : equipped) {
+                if (skillId.isEmpty()) continue;
+
+                api.getSkill(skillId).ifPresent(skill -> {
+                    if (skill.getPassiveTriggerType() == Skill.PassiveTriggerType.CONTINUOUS) {
+                        int level = api.getSkillLevel(player, skillId);
+                        if (level > 0 && api.checkAndTrigger(player, skillId)) {
+                            runWithSkillTreeContext(player, skillId, () -> skill.onPassiveTick(player, level));
+                            SkillRuneVariantEffects.afterPassiveTick(player, skillId, level);
+                        }
                     }
-                }
-            });
-        }
+                });
+            }
 
-        SkillUsageHelper.flushPendingSync(player);
+            SkillUsageHelper.flushPendingSync(player);
+        }
     }
 
     @SubscribeEvent

@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.end.EnderDragonFight;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import com.yichede.yichederrpg.platform.TerrainChunkBridge;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndSpikeFeature;
 import net.minecraft.world.level.storage.LevelResource;
@@ -791,14 +791,15 @@ public class DungeonManager {
         PENDING_DESTRUCTIONS.put(level.dimension(), System.currentTimeMillis() + 5000);
     }
 
-    public static void tick(MinecraftServer server) {
+    static void tick(MinecraftServer server, TerrainTickBudget work) {
         ACTIVE_PRELOADS.removeIf(CompletableFuture::isDone);
-        tickPendingDungeonEntries(server);
+        boolean hadEntries = !PENDING_ENTRIES.isEmpty();
+        tickPendingDungeonEntries(server, work);
         if (server.getPlayerList().getPlayerCount() == 0) {
             // Abandon unpublished preparation, without cancelling shared chunk futures or deleting blocks.
             pendingPoolPreparation = null;
-        } else if (PENDING_ENTRIES.isEmpty()) {
-            tickDungeonEntryPool(server);
+        } else if (!hadEntries && PENDING_ENTRIES.isEmpty()) {
+            tickDungeonEntryPool(server, work);
         }
         if (server.getTickCount() % 20 != 0) return;
 
@@ -887,7 +888,7 @@ public class DungeonManager {
         });
     }
 
-    private static void tickPendingDungeonEntries(MinecraftServer server) {
+    private static void tickPendingDungeonEntries(MinecraftServer server, TerrainTickBudget work) {
         // Retire cancelled/offline/timed-out entries even when they are not at the queue head.
         for (Iterator<DungeonPreparationJob> it = PENDING_ENTRIES.iterator(); it.hasNext();) {
             DungeonPreparationJob pending = it.next();
@@ -897,14 +898,13 @@ public class DungeonManager {
                 pending.fail(server, true);
             }
         }
-        if (server.getAverageTickTimeNanos() > 45_000_000L && server.getTickCount() % 3 != 0) return;
         DungeonPreparationJob job = PENDING_ENTRIES.peekFirst();
         if (job == null) {
             return;
         }
 
         try {
-            if (job.tick(server)) {
+            if (job.tick(server, work)) {
                 PENDING_ENTRIES.removeFirst();
                 PLAYERS_IN_PENDING_ENTRY.removeAll(job.memberIds);
             } else {
@@ -929,7 +929,7 @@ public class DungeonManager {
         for (int i = next.size() - 1; i >= 0; i--) PENDING_ENTRIES.addFirst(next.get(i));
     }
 
-    private static void tickDungeonEntryPool(MinecraftServer server) {
+    private static void tickDungeonEntryPool(MinecraftServer server, TerrainTickBudget work) {
         long now = server.getTickCount();
         long averageTickNanos = server.getAverageTickTimeNanos();
         if (now < nextPoolWorkTick || averageTickNanos > POOL_MAX_AVERAGE_TICK_NANOS) {
@@ -947,7 +947,7 @@ public class DungeonManager {
         }
 
         try {
-            if (pendingPoolPreparation.tick(server)) {
+            if (pendingPoolPreparation.tick(server, work)) {
                 pendingPoolPreparation = null;
             }
         } catch (Exception e) {
@@ -1004,20 +1004,27 @@ public class DungeonManager {
     }
 
     private interface DungeonPrepTask {
-        boolean tick(MinecraftServer server, DungeonPreparationJob job);
+        boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work);
     }
 
     private interface PoolPrepTask {
-        boolean tick(MinecraftServer server, DungeonPoolPreparationJob job);
+        boolean tick(MinecraftServer server, DungeonPoolPreparationJob job, TerrainTickBudget work);
     }
 
     private record ChunkCoord(int x, int z) {
     }
 
-    private static CompletableFuture<?> requestPreload(ServerLevel level, ChunkCoord chunk) {
+    static boolean hasPreloadCapacity(int encounterRequests) {
         ACTIVE_PRELOADS.removeIf(CompletableFuture::isDone);
-        if (ACTIVE_PRELOADS.size() >= ENTRY_PRELOAD_CONCURRENCY) return null;
-        CompletableFuture<?> future = level.getChunkSource().getChunkFuture(chunk.x(), chunk.z(), ChunkStatus.FULL, true);
+        return ACTIVE_PRELOADS.size() + encounterRequests < ENTRY_PRELOAD_CONCURRENCY;
+    }
+
+    private static CompletableFuture<?> requestPreload(ServerLevel level, ChunkCoord chunk, TerrainTickBudget work) {
+        ACTIVE_PRELOADS.removeIf(CompletableFuture::isDone);
+        if (ACTIVE_PRELOADS.size() >= ENTRY_PRELOAD_CONCURRENCY
+                || !work.requestPreparationChunk(ACTIVE_PRELOADS.size() + BudgetedTerrainWork.inFlight(), ENTRY_PRELOAD_CONCURRENCY))
+            return null;
+        CompletableFuture<?> future = TerrainChunkBridge.preload(level, chunk.x(), chunk.z());
         ACTIVE_PRELOADS.add(future);
         return future;
     }
@@ -1044,7 +1051,7 @@ public class DungeonManager {
             this.levelKey = levelKey;
         }
 
-        private boolean tick(MinecraftServer server) {
+        private boolean tick(MinecraftServer server, TerrainTickBudget work) {
             if (System.currentTimeMillis() - createdAt > DungeonConfig.PREPARATION_SECONDS.get() * 1000L)
                 throw new IllegalStateException("Cached dungeon preparation timed out");
             ServerLevel level = server.getLevel(levelKey);
@@ -1065,7 +1072,7 @@ public class DungeonManager {
             if (task == null) {
                 return true;
             }
-            if (task.tick(server, this)) {
+            if (task.tick(server, this, work)) {
                 tasks.removeFirst();
             }
             return tasks.isEmpty();
@@ -1109,8 +1116,8 @@ public class DungeonManager {
         }
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job) {
-            boolean done = delegate.tick(server, context);
+        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job, TerrainTickBudget work) {
+            boolean done = delegate.tick(server, context, work);
             if (context.failed) {
                 throw new IllegalStateException("Failed to prepare cached " + job.type.id + " dungeon slot");
             }
@@ -1128,7 +1135,7 @@ public class DungeonManager {
         }
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 return true;
@@ -1137,14 +1144,14 @@ public class DungeonManager {
             for (Iterator<CompletableFuture<?>> iterator = inFlight.iterator(); iterator.hasNext();) {
                 CompletableFuture<?> future = iterator.next();
                 if (future.isDone()) {
-                    future.join();
+                    checkLoaded(future);
                     iterator.remove();
                 }
             }
 
             while (index < chunks.size() && inFlight.size() < POOL_PRELOAD_CONCURRENCY) {
                 ChunkCoord chunk = chunks.get(index);
-                CompletableFuture<?> future = requestPreload(level, chunk);
+                CompletableFuture<?> future = requestPreload(level, chunk, work);
                 if (future == null) break;
                 inFlight.addLast(future);
                 index++;
@@ -1154,13 +1161,14 @@ public class DungeonManager {
     }
 
     private static int applyPreparationEdits(ServerLevel level, List<? extends DungeonTemplate.Edit> edits,
-                                             int index, int budget) {
-        return DungeonTemplate.applySlice(edits, index, budget, level::getBlockState,
-                edit -> level.setBlock(edit.pos(), edit.state(), edit.flags()));
+                                             int index, int budget, SampleChunk sample, TerrainTickBudget work) {
+        return DungeonTemplate.applySlice(edits, index, budget, level::getBlockState, level::setBlock,
+                (x, z) -> sample.ready(level, x, z, work));
     }
 
     private static final class PoolBlockEditTask implements PoolPrepTask {
         private final List<? extends DungeonTemplate.Edit> edits;
+        private final SampleChunk sample = new SampleChunk();
         private int index;
 
         private PoolBlockEditTask(List<? extends DungeonTemplate.Edit> edits) {
@@ -1168,13 +1176,14 @@ public class DungeonManager {
         }
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 return true;
             }
 
-            index = applyPreparationEdits(level, edits, index, POOL_PREP_BLOCKS_PER_TICK);
+            index = applyPreparationEdits(level, edits, index,
+                    work.claimPreparation(Math.min(edits.size() - index, POOL_PREP_BLOCKS_PER_TICK)), sample, work);
             return index >= edits.size();
         }
     }
@@ -1186,9 +1195,10 @@ public class DungeonManager {
         private int baseZ;
         private boolean hasAttempt;
         private EndOuterSupportScan supportScan;
+        private final SampleChunk sample = new SampleChunk();
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 return true;
@@ -1197,7 +1207,7 @@ public class DungeonManager {
             int chunkOps = 0;
             while (chunkOps < PRELOAD_CHUNKS_PER_TICK) {
                 if (supportScan != null) {
-                    supportScan.step(level);
+                    if (!supportScan.step(level, sample, work)) return false;
                     chunkOps++;
                     if (supportScan.done()) {
                         if (supportScan.accepted()) {
@@ -1230,10 +1240,11 @@ public class DungeonManager {
                     continue;
                 }
 
-                int[] offset = END_OUTER_SCAN_OFFSETS.get(offsetIndex++);
+                int[] offset = END_OUTER_SCAN_OFFSETS.get(offsetIndex);
                 int x = baseX + offset[0];
                 int z = baseZ + offset[1];
-                level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
+                if (!sample.ready(level, x, z, work)) return false;
+                offsetIndex++;
                 chunkOps++;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 if (isEndOuterSurfaceCandidate(level, x, y, z)) {
@@ -1248,7 +1259,7 @@ public class DungeonManager {
         private boolean done;
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPoolPreparationJob job, TerrainTickBudget work) {
             if (!done && preparedSlots(job.type).size() < preparedSlotLimit()) {
                 preparedSlots(job.type).addLast(new PreparedDungeonSlot(job.type, job.levelKey, job.spawnCenter));
                 YiCheDeRPG.LOGGER.info("[Dungeon] Cached {} dungeon entry slot at {}, {}", job.type.id, job.spawnCenter.getX(), job.spawnCenter.getZ());
@@ -1295,7 +1306,7 @@ public class DungeonManager {
                     || memberIds.stream().noneMatch(id -> server.getPlayerList().getPlayer(id) != null);
         }
 
-        private boolean tick(MinecraftServer server) {
+        private boolean tick(MinecraftServer server, TerrainTickBudget work) {
             if (expired(server)) {
                 fail(server, true); return true;
             }
@@ -1337,7 +1348,7 @@ public class DungeonManager {
             if (task == null) {
                 return true;
             }
-            if (task.tick(server, this)) {
+            if (task.tick(server, this, work)) {
                 if (failed) {
                     return true;
                 }
@@ -1399,7 +1410,7 @@ public class DungeonManager {
         }
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 job.fail(server, true);
@@ -1409,14 +1420,14 @@ public class DungeonManager {
             for (Iterator<CompletableFuture<?>> iterator = inFlight.iterator(); iterator.hasNext();) {
                 CompletableFuture<?> future = iterator.next();
                 if (future.isDone()) {
-                    future.join();
+                    checkLoaded(future);
                     iterator.remove();
                 }
             }
 
             while (index < chunks.size() && inFlight.size() < ENTRY_PRELOAD_CONCURRENCY) {
                 ChunkCoord chunk = chunks.get(index);
-                CompletableFuture<?> future = requestPreload(level, chunk);
+                CompletableFuture<?> future = requestPreload(level, chunk, work);
                 if (future == null) break;
                 inFlight.addLast(future);
                 index++;
@@ -1427,6 +1438,7 @@ public class DungeonManager {
 
     private static final class BlockEditTask implements DungeonPrepTask {
         private final List<? extends DungeonTemplate.Edit> edits;
+        private final SampleChunk sample = new SampleChunk();
         private int index;
 
         private BlockEditTask(List<? extends DungeonTemplate.Edit> edits) {
@@ -1434,29 +1446,33 @@ public class DungeonManager {
         }
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 job.fail(server, true);
                 return true;
             }
 
-            index = applyPreparationEdits(level, edits, index, PREP_BLOCKS_PER_TICK);
+            index = applyPreparationEdits(level, edits, index,
+                    work.claimPreparation(Math.min(edits.size() - index, PREP_BLOCKS_PER_TICK)), sample, work);
             return index >= edits.size();
         }
     }
 
     private static final class HerbRealmGatekeeperTask implements DungeonPrepTask {
+        private final SampleChunk sample = new SampleChunk();
         private boolean done;
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             if (!done) {
                 ServerLevel level = server.getLevel(job.levelKey);
                 if (level == null) {
                     job.fail(server, true);
                     return true;
                 }
+                BlockPos arena = HerbRealmDungeon.arenaFloorCenter(job.spawnCenter);
+                if (!sample.readyBox(level, arena, 2, work) || work.claimPreparation(125) != 125) return false;
                 if (!HerbRealmDungeon.spawnGatekeeper(level, job.spawnCenter, job.targetLevel)) {
                     YiCheDeRPG.LOGGER.warn("[Dungeon] Failed to spawn herb realm gatekeeper for instance {}", job.instanceId);
                     job.fail(server, true);
@@ -1475,9 +1491,10 @@ public class DungeonManager {
         private int baseZ;
         private boolean hasAttempt;
         private EndOuterSupportScan supportScan;
+        private final SampleChunk sample = new SampleChunk();
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 job.fail(server, true);
@@ -1487,7 +1504,7 @@ public class DungeonManager {
             int chunkOps = 0;
             while (chunkOps < PRELOAD_CHUNKS_PER_TICK) {
                 if (supportScan != null) {
-                    supportScan.step(level);
+                    if (!supportScan.step(level, sample, work)) return false;
                     chunkOps++;
                     if (supportScan.done()) {
                         if (supportScan.accepted()) {
@@ -1520,10 +1537,11 @@ public class DungeonManager {
                     continue;
                 }
 
-                int[] offset = END_OUTER_SCAN_OFFSETS.get(offsetIndex++);
+                int[] offset = END_OUTER_SCAN_OFFSETS.get(offsetIndex);
                 int x = baseX + offset[0];
                 int z = baseZ + offset[1];
-                level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
+                if (!sample.ready(level, x, z, work)) return false;
+                offsetIndex++;
                 chunkOps++;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 if (isEndOuterSurfaceCandidate(level, x, y, z)) {
@@ -1532,6 +1550,42 @@ public class DungeonManager {
             }
             return false;
         }
+    }
+
+    /** One outstanding sample at most per job. Never advance a cursor until that chunk is available. */
+    private static final class SampleChunk {
+        private CompletableFuture<?> pending;
+        private TerrainTickBudget lastTurn;
+        private int lastX, lastZ;
+        boolean readyBox(ServerLevel level, BlockPos center, int radius, TerrainTickBudget work) {
+            int maxX = (center.getX() + radius) >> 4, maxZ = (center.getZ() + radius) >> 4;
+            for (int cx = (center.getX() - radius) >> 4; cx <= maxX; cx++)
+                for (int cz = (center.getZ() - radius) >> 4; cz <= maxZ; cz++)
+                    if (!ready(level, cx << 4, cz << 4, work)) return false;
+            return true;
+        }
+        boolean ready(ServerLevel level, int x, int z, TerrainTickBudget work) {
+            int cx = x >> 4, cz = z >> 4;
+            if (lastTurn == work && cx == lastX && cz == lastZ) return true;
+            if (pending != null) {
+                if (!pending.isDone()) return false;
+                checkLoaded(pending);
+                pending = null;
+            }
+            if (level.getChunkSource().getChunkNow(cx, cz) != null) {
+                lastTurn = work;
+                lastX = cx;
+                lastZ = cz;
+                return true;
+            }
+            pending = requestPreload(level, new ChunkCoord(cx, cz), work);
+            return false;
+        }
+    }
+
+    private static void checkLoaded(CompletableFuture<?> future) {
+        if (future.resultNow() instanceof net.minecraft.server.level.ChunkResult<?> result && !result.isSuccess())
+            throw new IllegalStateException("Dungeon chunk preload failed: " + result.getError());
     }
 
     private static final class EndOuterSupportScan {
@@ -1547,18 +1601,18 @@ public class DungeonManager {
             this.z = z;
         }
 
-        private void step(ServerLevel level) {
-            if (done()) {
-                return;
-            }
-            int[] offset = END_OUTER_SUPPORT_OFFSETS.get(index++);
+        private boolean step(ServerLevel level, SampleChunk sample, TerrainTickBudget work) {
+            if (done()) return true;
+            int[] offset = END_OUTER_SUPPORT_OFFSETS.get(index);
             int sampleX = x + offset[0];
             int sampleZ = z + offset[1];
-            level.getChunk(sampleX >> 4, sampleZ >> 4, ChunkStatus.FULL, true);
+            if (!sample.ready(level, sampleX, sampleZ, work)) return false;
+            index++;
             int sampleY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sampleX, sampleZ);
             if (Math.abs(sampleY - y) <= 10 && level.getBlockState(new BlockPos(sampleX, sampleY - 1, sampleZ)).is(Blocks.END_STONE)) {
                 support++;
             }
+            return true;
         }
 
         private boolean done() {
@@ -1578,7 +1632,7 @@ public class DungeonManager {
         private boolean done;
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             if (!done) {
                 ServerLevel level = server.getLevel(job.levelKey);
                 if (level == null) {
@@ -1593,6 +1647,7 @@ public class DungeonManager {
     }
 
     private static final class EndMainIslandResetTask implements DungeonPrepTask {
+        private final SampleChunk sample = new SampleChunk();
         private int x = -END_MAIN_ISLAND_RADIUS;
         private int z = -END_MAIN_ISLAND_RADIUS;
         private int y;
@@ -1601,14 +1656,14 @@ public class DungeonManager {
         private boolean clearingAir;
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 job.fail(server, true);
                 return true;
             }
 
-            int budget = PREP_BLOCKS_PER_TICK;
+            int budget = work.claimPreparation(PREP_BLOCKS_PER_TICK);
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
             while (budget > 0 && x <= END_MAIN_ISLAND_RADIUS) {
                 if (!columnReady) {
@@ -1624,6 +1679,7 @@ public class DungeonManager {
                     columnReady = true;
                 }
 
+                if (!sample.ready(level, x, z, work)) return false;
                 mutable.set(x, y, z);
                 if (!clearingAir) {
                     if (!isProtectedEndArenaBlock(level.getBlockState(mutable))) {
@@ -1660,6 +1716,7 @@ public class DungeonManager {
     }
 
     private static final class EndSpikeResetTask implements DungeonPrepTask {
+        private final SampleChunk sample = new SampleChunk();
         private final EndSpikeFeature.EndSpike spike;
         private final int minX;
         private final int maxX;
@@ -1689,7 +1746,7 @@ public class DungeonManager {
         }
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 job.fail(server, true);
@@ -1697,23 +1754,26 @@ public class DungeonManager {
             }
 
             if (!blocksDone) {
-                tickBlocks(level);
+                tickBlocks(level, work);
                 return false;
             }
-            if (!tickCage(level)) {
+            if (!tickCage(level, work)) {
                 return false;
             }
             if (!crystalDone) {
+                if (!sample.ready(level, spike.getCenterX(), spike.getCenterZ(), work)) return false;
+                if (work.claimPreparation(2) != 2) return false;
                 spawnCrystal(level);
                 crystalDone = true;
             }
             return true;
         }
 
-        private void tickBlocks(ServerLevel level) {
+        private void tickBlocks(ServerLevel level, TerrainTickBudget work) {
             int radius = spike.getRadius();
-            int budget = PREP_BLOCKS_PER_TICK;
+            int budget = work.claimPreparation(PREP_BLOCKS_PER_TICK);
             while (budget > 0 && x <= maxX) {
+                if (!sample.ready(level, x, z, work)) return;
                 BlockPos pos = new BlockPos(x, y, z);
                 double dx = x - spike.getCenterX();
                 double dz = z - spike.getCenterZ();
@@ -1740,16 +1800,19 @@ public class DungeonManager {
             }
         }
 
-        private boolean tickCage(ServerLevel level) {
+        private boolean tickCage(ServerLevel level, TerrainTickBudget work) {
             if (!spike.isGuarded()) {
                 return true;
             }
             if (cageEdits == null) {
                 cageEdits = createSpikeCageEdits(spike);
             }
+            int allowance = work.claimPreparation(cageEdits.size() - cageIndex);
             int applied = 0;
-            while (cageIndex < cageEdits.size() && applied < PREP_BLOCKS_PER_TICK) {
-                BlockEdit edit = cageEdits.get(cageIndex++);
+            while (cageIndex < cageEdits.size() && applied < allowance) {
+                BlockEdit edit = cageEdits.get(cageIndex);
+                if (!sample.ready(level, edit.pos().getX(), edit.pos().getZ(), work)) return false;
+                cageIndex++;
                 level.setBlock(edit.pos(), edit.state(), edit.flags());
                 applied++;
             }
@@ -1771,16 +1834,19 @@ public class DungeonManager {
     }
 
     private static final class EndDragonTask implements DungeonPrepTask {
+        private final SampleChunk sample = new SampleChunk();
         private boolean done;
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             if (!done) {
                 ServerLevel level = server.getLevel(job.levelKey);
                 if (level == null) {
                     job.fail(server, true);
                     return true;
                 }
+                if (!sample.ready(level, 0, 0, work)
+                        || !sample.ready(level, job.spawnCenter.getX(), job.spawnCenter.getZ(), work)) return false;
                 ensureDungeonEndDragon(level, job.spawnCenter, job.targetLevel);
                 if (level.getEntitiesOfClass(EnderDragon.class, new AABB(job.spawnCenter).inflate(INSTANCE_RADIUS, 512, INSTANCE_RADIUS)).isEmpty()) {
                     job.fail(server, true); return true;
@@ -1795,7 +1861,7 @@ public class DungeonManager {
         private boolean done;
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             if (!done) {
                 DungeonSavedData registry = DungeonSavedData.get(server.overworld());
                 registry.addInstance(new DungeonSavedData.InstanceInfo(
@@ -1833,13 +1899,14 @@ public class DungeonManager {
     }
 
     private static final class TeleportMembersTask implements DungeonPrepTask {
+        private final SampleChunk sample = new SampleChunk();
         private int index;
         private int skipped;
         private int teleported;
         private boolean charged;
 
         @Override
-        public boolean tick(MinecraftServer server, DungeonPreparationJob job) {
+        public boolean tick(MinecraftServer server, DungeonPreparationJob job, TerrainTickBudget work) {
             ServerLevel level = server.getLevel(job.levelKey);
             if (level == null) {
                 job.fail(server, true);
@@ -1849,6 +1916,7 @@ public class DungeonManager {
             var journal = DungeonSessionData.get(server.overworld());
             var session = journal.session(job.instanceId);
             if (session == null) { job.fail(server, true); return true; }
+            if (!sample.readyBox(level, job.spawnCenter, 1, work)) return false;
             if (!charged) {
                 ServerPlayer leader = server.getPlayerList().getPlayer(job.leaderId);
                 if (leader == null || job.type != DungeonType.ANCIENT_CAVE

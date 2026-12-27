@@ -256,6 +256,10 @@ public final class NetworkClientHandlers {
         );
     }
 
+    public static void handleCombatVisuals(com.yichede.yichederrpg.network.packet.CombatVisualBatchPacket batch) {
+        com.yichede.yichederrpg.client.effect.ClientCombatVisuals.play(batch);
+    }
+
     public static void handleSkillVisualEffect(SkillVisualEffectPacket payload) {
         ClientSkillVisualEffects.handle(payload);
     }

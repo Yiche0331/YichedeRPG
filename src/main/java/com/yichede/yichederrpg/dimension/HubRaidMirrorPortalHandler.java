@@ -120,7 +120,7 @@ public final class HubRaidMirrorPortalHandler {
             if (ModDimensions.isRPGHubMirror(level)) {
                 event.setCanceled(true);
             } else if (ModDimensions.isRPGHub(level)) {
-                HubRaidManager.onDefenseBlockChanged(level, event.getPos(), event.getPlacedBlock());
+                HubRaidManager.checkDefenseAfterEvent(level, event.getPos());
                 tryActivatePlacedFrame(level, event.getPos());
             }
         }
@@ -132,7 +132,7 @@ public final class HubRaidMirrorPortalHandler {
             if (ModDimensions.isRPGHubMirror(level)) {
                 event.setCanceled(true);
             } else if (ModDimensions.isRPGHub(level)) {
-                HubRaidManager.onDefenseBlockChanged(level, event.getPos(), Blocks.AIR.defaultBlockState());
+                HubRaidManager.checkDefenseAfterEvent(level, event.getPos());
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.hubraid;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.api.Rarity;
@@ -156,7 +157,6 @@ public final class HubRaidManager {
     private static final double GUARD_BLOCK_RADIUS_SQR = GUARD_BLOCK_RADIUS * GUARD_BLOCK_RADIUS;
     private static final int MIRROR_DEFENSE_SYNC_INTERVAL_TICKS = 20 * 3;
     private static final int DEFENSE_REGISTRY_RECONCILE_TICKS = 20 * 60 * 5;
-    private static final int DEFENSE_REGISTRY_BLOCKS_PER_TICK = 2048;
     private static final int RAID_MOB_RECONCILE_TICKS = 20 * 10;
     private static final double TURRET_LEVEL_DAMAGE_SCALE = 0.10D;
     private static final double TURRET_RANGE = 36.0D;
@@ -172,9 +172,6 @@ public final class HubRaidManager {
     private static final DustParticleOptions RAID_CORE_DUST = new DustParticleOptions(0x88F8FF, 1.45F);
     private static final DustParticleOptions RAID_CORE_INNER_DUST = new DustParticleOptions(0xF7FFFF, 1.05F);
     private static final DustParticleOptions RAID_CORE_WOUNDED_DUST = new DustParticleOptions(0xB65CFF, 1.7F);
-    private static final DustParticleOptions TURRET_BEAM_DUST = new DustParticleOptions(0x58F4FF, 1.35F);
-    private static final DustParticleOptions TURRET_CORE_DUST = new DustParticleOptions(0xD9FFFF, 0.95F);
-    private static final DustParticleOptions TURRET_IMPACT_DUST = new DustParticleOptions(0xB86CFF, 1.55F);
     private static final Random RANDOM = new Random();
     private static final Set<BlockPos> DEFENSE_BLOCK_POSITIONS = new LinkedHashSet<>();
     private static final Set<BlockPos> DIRTY_DEFENSE_POSITIONS = new LinkedHashSet<>();
@@ -183,23 +180,30 @@ public final class HubRaidManager {
     private static final Deque<Long> PENDING_RAID_CHUNKS = new ArrayDeque<>();
     private static final Set<Long> QUEUED_RAID_CHUNKS = new HashSet<>();
     private static boolean defenseRegistryInitialized;
-    private static boolean defenseRegistryScanning;
+    private static DefenseScan defenseScan, mirrorScan;
+    private static DefenseChunkProbe.Pending defenseRequest = new DefenseChunkProbe.Pending();
+    private static DefenseChunkProbe.Pending mirrorRequest = new DefenseChunkProbe.Pending();
+    private static final Set<BlockPos> BARRIER_ANCHORS = new HashSet<>();
+    private static final Set<BlockPos> VERIFY_DEFENSE = new LinkedHashSet<>();
     private static long nextDefenseRegistryReconcileTick;
     private static long lastDefenseRegistryScanTick = Long.MIN_VALUE;
-    private static int defenseScanX;
-    private static int defenseScanY;
-    private static int defenseScanZ;
     private static long nextRaidMobReconcileTick;
     private static CompletableFuture<?> raidChunkFuture;
     private static long raidChunkInFlight = Long.MIN_VALUE;
     private static MinecraftServer runtimeServer;
+    private static boolean occupiedLastTick;
 
     private HubRaidManager() {
     }
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        tick(event.getServer());
+        try (var timing = RpgPerformance.RAID.sample()) { tick(event.getServer()); }
+    }
+
+    @SubscribeEvent
+    public static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        if (runtimeServer == event.getServer()) ensureRuntimeServer(null);
     }
 
     @SubscribeEvent
@@ -411,7 +415,7 @@ public final class HubRaidManager {
             return false;
         }
         boolean started = startWarning(hub, true, Component.literal("GM \u89f8\u767c\u7a7a\u5cf6\u7a81\u8972\u3002"));
-        if (started && sourceLevel != null && ModDimensions.isRPGHubMirror(sourceLevel)
+        if (started && HubRaidSavedData.get(server).active && sourceLevel != null && ModDimensions.isRPGHubMirror(sourceLevel)
                 && HubIslandGenerator.ensureIslandExists(sourceLevel)) {
             syncMirrorDefense(hub, sourceLevel);
             HubRaidSavedData data = HubRaidSavedData.get(server);
@@ -724,6 +728,9 @@ public final class HubRaidManager {
         ServerLevel combat = raidCombatLevel(server);
         long now = hub == null ? server.overworld().getGameTime() : hub.getGameTime();
         HubRaidSavedData data = HubRaidSavedData.get(server);
+        if (!data.pendingRaidReason.isEmpty()) {
+            return "active=false, pending=正在確認空島防禦設備, reason=" + data.pendingRaidReason;
+        }
         if (data.active) {
             return "active=" + true
                     + ", warning=" + data.warning
@@ -757,10 +764,21 @@ public final class HubRaidManager {
         if (combat == null) {
             return;
         }
-        ensureDefenseRegistry(hub, server.getLevel(ModDimensions.RPG_HUB_MIRROR_LEVEL));
         HubRaidSavedData data = HubRaidSavedData.get(server);
         long now = hub.getGameTime();
         boolean hasOnlinePlayers = server.getPlayerList().getPlayerCount() > 0;
+        boolean occupied = !hub.players().isEmpty() || !combat.players().isEmpty();
+        boolean entered = occupied && !occupiedLastTick;
+        occupiedLastTick = occupied;
+        verifyDefense(hub);
+        // Placement/break hooks keep the index current while a periodic repair scan is suspended.
+        if (hasOnlinePlayers && (data.active || occupied || !data.pendingRaidReason.isEmpty())) {
+            ensureDefenseRegistry(hub, server.getLevel(ModDimensions.RPG_HUB_MIRROR_LEVEL));
+            if (!data.pendingRaidReason.isEmpty() && defenseRegistryInitialized && defenseScan == null) {
+                issueWarning(hub, data, data.pendingRaidForced, Component.literal(data.pendingRaidReason));
+                return;
+            }
+        }
 
         if (data.active) {
             if (data.warning) {
@@ -806,10 +824,13 @@ public final class HubRaidManager {
             return;
         }
 
-        maybeClearInactiveClientHud(server);
-        clearRaidCoreBlocks(server);
+        // Finishing a raid and login already clear the HUD. An idle repair check never loads chunks.
+        if (entered || (occupied && now % 100 == 0)) {
+            clearLoadedInactiveCore(hub);
+            if (combat != hub) clearLoadedInactiveCore(combat);
+        }
         HubServiceUnsealManager.tick(hub, data, now);
-        if (!data.enabled || !hasOnlinePlayers || now < data.cooldownUntilTick) {
+        if (!data.enabled || !hasOnlinePlayers || !data.pendingRaidReason.isEmpty() || now < data.cooldownUntilTick) {
             return;
         }
         if (data.nextRandomCheckTick <= 0L) {
@@ -843,12 +864,17 @@ public final class HubRaidManager {
             return;
         }
         runtimeServer = server;
+        occupiedLastTick = false;
         DEFENSE_BLOCK_POSITIONS.clear();
         DIRTY_DEFENSE_POSITIONS.clear();
         DEFENSE_SCAN_FOUND_POSITIONS.clear();
         RAID_MOB_IDS.clear();
         defenseRegistryInitialized = false;
-        defenseRegistryScanning = false;
+        defenseScan = mirrorScan = null;
+        defenseRequest = new DefenseChunkProbe.Pending();
+        mirrorRequest = new DefenseChunkProbe.Pending();
+        BARRIER_ANCHORS.clear();
+        VERIFY_DEFENSE.clear();
         nextDefenseRegistryReconcileTick = 0L;
         lastDefenseRegistryScanTick = Long.MIN_VALUE;
         nextRaidMobReconcileTick = 0L;
@@ -890,6 +916,7 @@ public final class HubRaidManager {
         for (BlockPos pos : List.copyOf(DIRTY_DEFENSE_POSITIONS)) {
             BlockState realState = hub.getBlockState(pos);
             BlockState mirrorState = mirror.getBlockState(pos);
+            recordAnchor(pos, realState);
             boolean realDefense = isMirrorDefenseBlock(realState);
             boolean mirrorDefense = isMirrorDefenseBlock(mirrorState);
             if (realDefense) {
@@ -905,14 +932,40 @@ public final class HubRaidManager {
         DIRTY_DEFENSE_POSITIONS.clear();
     }
 
+    /** Place/break events can still be cancelled. Inspect their final states on the next turn. */
+    public static void checkDefenseAfterEvent(ServerLevel level, BlockPos pos) {
+        if (!ModDimensions.isRPGHub(level) || !isInDefenseScanArea(pos)) return;
+        ensureRuntimeServer(level.getServer());
+        VERIFY_DEFENSE.add(pos.immutable());
+    }
+
+    private static void verifyDefense(ServerLevel hub) {
+        if (VERIFY_DEFENSE.isEmpty()) return;
+        for (BlockPos pos : VERIFY_DEFENSE) {
+            var chunk = hub.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk == null) {
+                // No stale anchor bonus if a changed chunk was unloaded before verification.
+                defenseRegistryInitialized = false;
+                defenseScan = null;
+            } else {
+                onDefenseBlockChanged(hub, pos, chunk.getBlockState(pos));
+            }
+        }
+        VERIFY_DEFENSE.clear();
+    }
+
     public static void onDefenseBlockChanged(ServerLevel level, BlockPos pos, BlockState state) {
         if (level == null || !ModDimensions.isRPGHub(level) || !isInDefenseScanArea(pos)) {
             return;
         }
+        ensureRuntimeServer(level.getServer());
         BlockPos immutable = pos.immutable();
+        if (!isMirrorDefenseBlock(state) && !DEFENSE_BLOCK_POSITIONS.contains(immutable)
+                && !BARRIER_ANCHORS.contains(immutable) && !DEFENSE_SCAN_FOUND_POSITIONS.contains(immutable)) return;
+        recordAnchor(immutable, state);
         if (isMirrorDefenseBlock(state)) {
             DEFENSE_BLOCK_POSITIONS.add(immutable);
-            if (defenseRegistryScanning) {
+            if (defenseScan != null) {
                 DEFENSE_SCAN_FOUND_POSITIONS.add(immutable);
             }
         } else {
@@ -923,65 +976,49 @@ public final class HubRaidManager {
     }
 
     private static void ensureDefenseRegistry(ServerLevel hub, ServerLevel mirror) {
+        ensureRuntimeServer(hub.getServer());
+        HubRaidSavedData data = HubRaidSavedData.get(hub.getServer());
         long now = hub.getGameTime();
-        if (!defenseRegistryScanning && defenseRegistryInitialized && now < nextDefenseRegistryReconcileTick) {
-            return;
-        }
-        if (!defenseRegistryScanning) {
-            BlockPos center = shieldCenter();
-            defenseScanX = center.getX() - 42;
-            defenseScanY = HubIslandGenerator.TOP_Y - 4;
-            defenseScanZ = center.getZ() - 42;
+        boolean needed = data.active || !data.pendingRaidReason.isEmpty();
+        if (lastDefenseRegistryScanTick == now) return;
+        if (defenseScan == null && (!defenseRegistryInitialized || now >= nextDefenseRegistryReconcileTick)) {
+            defenseScan = new DefenseScan(shieldCenter(), HubIslandGenerator.TOP_Y);
             DEFENSE_SCAN_FOUND_POSITIONS.clear();
-            defenseRegistryScanning = true;
         }
-        if (lastDefenseRegistryScanTick == now) {
-            return;
-        }
-        lastDefenseRegistryScanTick = now;
-        BlockPos center = shieldCenter();
-        int minX = center.getX() - 42;
-        int maxX = center.getX() + 42;
-        int minZ = center.getZ() - 42;
-        int maxZ = center.getZ() + 42;
-        int maxY = HubIslandGenerator.TOP_Y + 36;
-        int checked = 0;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        while (defenseRegistryScanning && checked++ < DEFENSE_REGISTRY_BLOCKS_PER_TICK) {
-            cursor.set(defenseScanX, defenseScanY, defenseScanZ);
-            boolean realDefense = isMirrorDefenseBlock(hub.getBlockState(cursor));
-            boolean mirrorDefense = mirror != null && isMirrorDefenseBlock(mirror.getBlockState(cursor));
-            if (realDefense) {
-                BlockPos pos = cursor.immutable();
+        if (defenseScan != null) {
+            lastDefenseRegistryScanTick = now;
+            // Read only loaded chunks during peacetime. An accepted raid can load one at a time.
+            var probe = new DefenseChunkProbe(hub, needed, defenseRequest, HubRaidManager::isMirrorDefenseBlock);
+            if (!defenseScan.step(probe, pos -> {
                 DEFENSE_SCAN_FOUND_POSITIONS.add(pos);
                 DEFENSE_BLOCK_POSITIONS.add(pos);
-            }
-            if (realDefense || mirrorDefense) {
-                DIRTY_DEFENSE_POSITIONS.add(cursor.immutable());
-            }
-            defenseScanX++;
-            if (defenseScanX > maxX) {
-                defenseScanX = minX;
-                defenseScanZ++;
-                if (defenseScanZ > maxZ) {
-                    defenseScanZ = minZ;
-                    defenseScanY++;
-                    if (defenseScanY > maxY) {
-                        defenseRegistryScanning = false;
-                    }
-                }
-            }
-        }
-        if (!defenseRegistryScanning) {
+                DIRTY_DEFENSE_POSITIONS.add(pos);
+                recordAnchor(pos, hub.getBlockState(pos));
+            })) return;
             for (BlockPos stale : List.copyOf(DEFENSE_BLOCK_POSITIONS)) {
                 if (!DEFENSE_SCAN_FOUND_POSITIONS.contains(stale)) {
                     DEFENSE_BLOCK_POSITIONS.remove(stale);
+                    BARRIER_ANCHORS.remove(stale);
                     DIRTY_DEFENSE_POSITIONS.add(stale);
                 }
             }
+            defenseScan = null;
             defenseRegistryInitialized = true;
             nextDefenseRegistryReconcileTick = now + DEFENSE_REGISTRY_RECONCILE_TICKS;
+            // Stale mirror-only blocks matter in combat, not while the mirror is empty.
+            mirrorScan = new DefenseScan(shieldCenter(), HubIslandGenerator.TOP_Y);
+            return;
         }
+        if (data.active && mirrorScan != null && mirror != null) {
+            lastDefenseRegistryScanTick = now;
+            var probe = new DefenseChunkProbe(mirror, true, mirrorRequest, HubRaidManager::isMirrorDefenseBlock);
+            if (mirrorScan.step(probe, DIRTY_DEFENSE_POSITIONS::add)) mirrorScan = null;
+        }
+    }
+
+    private static void recordAnchor(BlockPos pos, BlockState state) {
+        if (state.is(ModBlocks.HUB_BARRIER_ANCHOR.get())) BARRIER_ANCHORS.add(pos.immutable());
+        else BARRIER_ANCHORS.remove(pos);
     }
 
     private static List<BlockPos> defenseBlockPositions(ServerLevel hub) {
@@ -989,7 +1026,9 @@ public final class HubRaidManager {
         ensureDefenseRegistry(hub, mirror);
         List<BlockPos> result = new ArrayList<>();
         for (BlockPos pos : List.copyOf(DEFENSE_BLOCK_POSITIONS)) {
-            if (isMirrorDefenseBlock(hub.getBlockState(pos))) {
+            BlockState current = hub.getBlockState(pos);
+            recordAnchor(pos, current);
+            if (isMirrorDefenseBlock(current)) {
                 result.add(pos);
             } else {
                 DEFENSE_BLOCK_POSITIONS.remove(pos);
@@ -1024,6 +1063,11 @@ public final class HubRaidManager {
             return;
         }
         hub.setBlock(pos, ModBlocks.HUB_RAID_CORE.get().defaultBlockState(), 3);
+    }
+
+    private static void clearLoadedInactiveCore(ServerLevel level) {
+        BlockPos pos = raidCorePos();
+        if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null) clearRaidCoreBlock(level);
     }
 
     private static void clearRaidCoreBlocks(MinecraftServer server) {
@@ -1089,6 +1133,34 @@ public final class HubRaidManager {
         if (!forced && now < data.cooldownUntilTick) {
             return false;
         }
+        if (!data.pendingRaidReason.isEmpty()) return false;
+        ensureRuntimeServer(hub.getServer());
+        data.pendingRaidReason = reason.getString();
+        data.pendingRaidForced = forced;
+        data.setDirty();
+        if (!VERIFY_DEFENSE.isEmpty()) return true;
+        ensureDefenseRegistry(hub, null);
+        if (!defenseRegistryInitialized || defenseScan != null) return true;
+        return issueWarning(hub, data, forced, reason);
+    }
+
+    public static boolean isWarningPending(MinecraftServer server) {
+        return !HubRaidSavedData.get(server).pendingRaidReason.isEmpty();
+    }
+
+    public static boolean cancelPendingWarning(MinecraftServer server) {
+        HubRaidSavedData data = HubRaidSavedData.get(server);
+        if (data.active || data.pendingRaidReason.isEmpty()) return false;
+        data.pendingRaidReason = "";
+        data.pendingRaidForced = false;
+        data.setDirty();
+        return true;
+    }
+
+    private static boolean issueWarning(ServerLevel hub, HubRaidSavedData data, boolean forced, Component reason) {
+        long now = hub.getGameTime();
+        data.pendingRaidReason = "";
+        data.pendingRaidForced = false;
         markHubEntered(hub.getServer());
         data.mirrorEntrants.clear();
         ServerLevel mirror = hub.getServer().getLevel(ModDimensions.RPG_HUB_MIRROR_LEVEL);
@@ -1123,7 +1195,7 @@ public final class HubRaidManager {
         data.batchesRemaining = 0;
         data.raidInstanceId = data.raidInstanceId == Long.MAX_VALUE ? 1L : data.raidInstanceId + 1L;
         int baseShieldMax = 1_200 + poolLevel * 550;
-        int anchorBonus = Math.min(MAX_ANCHOR_BONUS_PERCENT, countBarrierAnchors(hub) * ANCHOR_BONUS_PERCENT);
+        int anchorBonus = Math.min(MAX_ANCHOR_BONUS_PERCENT, BARRIER_ANCHORS.size() * ANCHOR_BONUS_PERCENT);
         int upgradeBonus = Math.max(0, data.shieldUpgradeLevel) * SHIELD_UPGRADE_BONUS_PERCENT;
         data.shieldMax = baseShieldMax * 3 / 2 * (100 + upgradeBonus + anchorBonus) / 100;
         data.shieldHealth = data.shieldMax;
@@ -2526,19 +2598,6 @@ public final class HubRaidManager {
         guards.forEach(Mob::discard);
     }
 
-    private static int countBarrierAnchors(ServerLevel hub) {
-        int count = 0;
-        for (BlockPos pos : defenseBlockPositions(hub)) {
-            if (hub.getBlockState(pos).is(ModBlocks.HUB_BARRIER_ANCHOR.get())) {
-                count++;
-                if (count * ANCHOR_BONUS_PERCENT >= MAX_ANCHOR_BONUS_PERCENT) {
-                    return count;
-                }
-            }
-        }
-        return count;
-    }
-
     public static BarrierAnchorStatus barrierAnchorStatus(ServerLevel hub, BlockPos pos) {
         int anchors = barrierAnchorPositions(hub).size();
         int effectiveAnchors = Math.min(maxEffectiveBarrierAnchors(), anchors);
@@ -2585,7 +2644,8 @@ public final class HubRaidManager {
             return;
         }
         BlockPos target = anchors.get(RANDOM.nextInt(anchors.size()));
-        hub.destroyBlock(target, false);
+        if (!hub.destroyBlock(target, false)) return;
+        onDefenseBlockChanged(hub, target, hub.getBlockState(target));
         data.anchorDamageBreaks++;
         data.setDirty();
         hub.playSound(null, target, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 1.0F, 0.62F);
@@ -2677,30 +2737,14 @@ public final class HubRaidManager {
     private static void renderTurretShot(ServerLevel hub, BlockPos turretPos, Mob target) {
         Vec3 from = Vec3.atCenterOf(turretPos).add(0.0D, 0.95D, 0.0D);
         Vec3 to = target.position().add(0.0D, target.getBbHeight() * 0.65D, 0.0D);
-        Vec3 delta = to.subtract(from);
-        double distance = delta.length();
-        int steps = Math.min(16, Math.max(6, (int) (distance * 0.45D)));
-        Vec3 step = delta.scale(1.0D / steps);
-        for (int i = 0; i <= steps; i++) {
-            Vec3 p = from.add(step.scale(i));
-            hub.sendParticles(TURRET_BEAM_DUST, p.x, p.y, p.z, 1, 0.012D, 0.012D, 0.012D, 0.0D);
-            if (i % 4 == 0) {
-                hub.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.018D, 0.018D, 0.018D, 0.0D);
-            }
-        }
-        hub.sendParticles(TURRET_CORE_DUST, from.x, from.y, from.z, 12, 0.18D, 0.16D, 0.18D, 0.01D);
-        hub.sendParticles(TURRET_IMPACT_DUST, to.x, to.y, to.z, 18, 0.3D, 0.3D, 0.3D, 0.035D);
-        hub.sendParticles(ParticleTypes.ENCHANT, to.x, to.y, to.z, 20, 0.32D, 0.32D, 0.32D, 0.08D);
-        hub.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 10, 0.24D, 0.24D, 0.24D, 0.04D);
-        hub.sendParticles(ModParticles.RPG_SHOCKWAVE_RING.get(), target.getX(), target.getY() + 0.12D, target.getZ(),
-                1, 0.04D, 0.0D, 0.04D, 0.02D);
+        com.yichede.yichederrpg.effect.CombatVisuals.turret(hub, from, to, target.getY() + 0.12D);
         hub.playSound(null, turretPos, SoundEvents.CROSSBOW_SHOOT, SoundSource.BLOCKS, 0.75F, 1.65F);
         hub.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 0.42F, 1.55F);
     }
 
     private static boolean isInDefenseScanArea(BlockPos pos) {
         BlockPos center = shieldCenter();
-        int radius = 42;
+        int radius = DefenseScan.RADIUS;
         return pos.getX() >= center.getX() - radius && pos.getX() <= center.getX() + radius
                 && pos.getZ() >= center.getZ() - radius && pos.getZ() <= center.getZ() + radius
                 && pos.getY() >= HubIslandGenerator.TOP_Y - 4 && pos.getY() <= HubIslandGenerator.TOP_Y + 36;
@@ -2800,16 +2844,6 @@ public final class HubRaidManager {
     private static void syncInactive(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             RpgNetworkBridge.sendToPlayer(player, SyncHubRaidEventPacket.inactive());
-        }
-    }
-
-    private static void maybeClearInactiveClientHud(MinecraftServer server) {
-        if (server.getTickCount() % 100 != 0) {
-            return;
-        }
-        HubRaidSavedData data = HubRaidSavedData.get(server);
-        if (!data.active) {
-            syncInactive(server);
         }
     }
 
@@ -3005,7 +3039,7 @@ public final class HubRaidManager {
             for (int dz = -radiusChunks; dz <= radiusChunks; dz++) {
                 int chunkX = centerChunkX + dx;
                 int chunkZ = centerChunkZ + dz;
-                if (hub.hasChunk(chunkX, chunkZ)) {
+                if (hub.getChunkSource().getChunkNow(chunkX, chunkZ) != null) {
                     continue;
                 }
                 long key = packChunk(chunkX, chunkZ);
@@ -3021,7 +3055,9 @@ public final class HubRaidManager {
             if (!raidChunkFuture.isDone()) {
                 return;
             }
-            raidChunkFuture.join();
+            if (com.yichede.yichederrpg.platform.TerrainChunkBridge.failed(raidChunkFuture)) {
+                YiCheDeRPG.LOGGER.warn("Hub raid preload failed; dropping request {}", raidChunkInFlight);
+            }
             QUEUED_RAID_CHUNKS.remove(raidChunkInFlight);
             raidChunkFuture = null;
             raidChunkInFlight = Long.MIN_VALUE;
@@ -3030,13 +3066,12 @@ public final class HubRaidManager {
             long key = PENDING_RAID_CHUNKS.removeFirst();
             int chunkX = unpackChunkX(key);
             int chunkZ = unpackChunkZ(key);
-            if (hub.hasChunk(chunkX, chunkZ)) {
+            if (hub.getChunkSource().getChunkNow(chunkX, chunkZ) != null) {
                 QUEUED_RAID_CHUNKS.remove(key);
                 continue;
             }
             raidChunkInFlight = key;
-            raidChunkFuture = hub.getChunkSource().getChunkFuture(chunkX, chunkZ,
-                    net.minecraft.world.level.chunk.status.ChunkStatus.FULL, true);
+            raidChunkFuture = com.yichede.yichederrpg.platform.TerrainChunkBridge.preload(hub, chunkX, chunkZ);
             return;
         }
     }

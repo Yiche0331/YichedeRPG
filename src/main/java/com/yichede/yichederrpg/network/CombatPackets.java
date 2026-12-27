@@ -1,6 +1,7 @@
 package com.yichede.yichederrpg.network;
 
 import com.yichede.yichederrpg.client.NetworkClientHandlers;
+import com.yichede.yichederrpg.network.packet.CombatVisualBatchPacket;
 import com.yichede.yichederrpg.network.packet.RpgEffectPacket;
 import com.yichede.yichederrpg.network.packet.SkillVisualEffectPacket;
 import com.yichede.yichederrpg.network.packet.SyncAccessoriesPacket;
@@ -41,6 +42,8 @@ final class CombatPackets {
                 clientHandler(() -> NetworkClientHandlers::handleSyncPlayerAnimation));
         registrar.playToClient(SkillVisualEffectPacket.TYPE, SkillVisualEffectPacket.STREAM_CODEC,
                 clientHandler(() -> NetworkClientHandlers::handleSkillVisualEffect));
+        registrar.playToClient(CombatVisualBatchPacket.TYPE, CombatVisualBatchPacket.STREAM_CODEC,
+                clientHandler(() -> NetworkClientHandlers::handleCombatVisuals));
         registrar.playToClient(RpgEffectPacket.TYPE, RpgEffectPacket.STREAM_CODEC,
                 clientHandler(() -> NetworkClientHandlers::handleRpgEffect));
     }

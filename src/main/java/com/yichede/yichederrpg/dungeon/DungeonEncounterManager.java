@@ -413,8 +413,14 @@ public final class DungeonEncounterManager {
     }
 
     private static ServerPlayer activePlayer(ServerLevel level, DungeonSavedData.InstanceInfo info, EventPoint point, int radius) {
-        return playersInInstance(level, info).stream().filter(p -> !DungeonSessions.waiting(p)
-                && p.distanceToSqr(point.x + .5, p.getY(), point.z + .5) <= radius * radius).findFirst().orElse(null);
+        // Most encounters have no nearby player. Do not build a whole party list or query remote cells.
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(point.x + .5, player.getY(), point.z + .5) > radius * radius
+                    || !DungeonSessions.member(player, info.uuid()) || DungeonSessions.waiting(player)) continue;
+            if (DungeonManager.findInstanceAt(level, player.blockPosition())
+                    .filter(found -> found.uuid().equals(info.uuid())).isPresent()) return player;
+        }
+        return null;
     }
 
     private static void queueTerrain(ServerLevel level, DungeonSavedData.InstanceInfo info, EventPoint point) {

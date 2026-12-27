@@ -16,11 +16,21 @@ import java.util.*;
 
 public final class SpiritWarshipRenderer extends EntityRenderer<SpiritWarshipEntity,SpiritWarshipRenderState> {
     private static final Map<SpiritWarshipEntity,HullCache> CACHES=new WeakHashMap<>();
+    private static final WarshipRenderPolicy.FrameLane BUILDS = new WarshipRenderPolicy.FrameLane(WarshipRenderPolicy.BUILD_PER_FRAME);
+    private static final WarshipRenderPolicy.FrameLane LIGHTS = new WarshipRenderPolicy.FrameLane(WarshipRenderPolicy.LIGHT_PER_FRAME);
+    private static long frame;
+    static void beginFrame() {
+        frame++;
+        BUILDS.begin();
+        LIGHTS.begin();
+    }
+
     private static Object modelSet;
     private static boolean lastAO,lastLeaves;
     private static final class HullCache {
         final Map<Long,CachedSection> sections=new HashMap<>();
         final WarshipRenderPolicy.Budget budget=new WarshipRenderPolicy.Budget();
+        final WarshipRenderPolicy.SectionWait edits = new WarshipRenderPolicy.SectionWait();
         int width,depth;
     }
     private record CachedSection(Map<BlockPos,SpiritWarshipEntity.ClientRenderBlock> source,
@@ -28,7 +38,12 @@ public final class SpiritWarshipRenderer extends EntityRenderer<SpiritWarshipEnt
             WarshipSectionMesh.GeometryCache geometry) {}
     public static void clientTick() {
         var level=Minecraft.getInstance().level;
-        CACHES.keySet().removeIf(ship->ship.isRemoved()||ship.level()!=level);
+        CACHES.keySet().removeIf(ship -> {
+            if (!ship.isRemoved() && ship.level() == level) return false;
+            BUILDS.forget(ship.getId());
+            LIGHTS.forget(ship.getId());
+            return true;
+        });
     }
     public SpiritWarshipRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=0;CACHES.clear();}
     @Override public SpiritWarshipRenderState createRenderState(){return new SpiritWarshipRenderState();}
@@ -60,25 +75,42 @@ public final class SpiritWarshipRenderer extends EntityRenderer<SpiritWarshipEnt
         var camera=mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         HullCache cache=CACHES.computeIfAbsent(entity,k->new HullCache());
         if(cache.width!=state.width||cache.depth!=state.depth) {
-            cache.sections.clear();cache.width=state.width;cache.depth=state.depth;
+            cache.sections.clear();cache.edits.clear();cache.width=state.width;cache.depth=state.depth;
         }
         var sections=entity.clientRenderSections();
         cache.sections.keySet().retainAll(sections.keySet());
+        cache.edits.retain(sections.keySet());
         state.sections.clear();
         double a=Math.toRadians(-state.yRot),c=Math.cos(a),s=Math.sin(a);
-        // Oldest lighting first, so a small budget cannot starve the back of a large ship.
-        var order=new ArrayList<>(sections.entrySet());
-        order.sort(Comparator.comparingLong(e->{var old=cache.sections.get(e.getKey());return old==null?Long.MIN_VALUE:old.lightTick();}));
-        for(var section:order) {
+        record Visible(long key, Map<BlockPos,SpiritWarshipEntity.ClientRenderBlock> source,
+                       net.minecraft.world.phys.AABB bounds, CachedSection old, double distance, long since) {
+            boolean dirty() { return old == null || old.source() != source; }
+        }
+        var order = new ArrayList<Visible>();
+        for (var section : sections.entrySet()) {
             BlockPos grid=BlockPos.of(section.getKey());
             var bounds=WarshipRenderPolicy.worldBounds(grid.getX(),grid.getY(),grid.getZ(),state.width,state.depth,state.x,state.y,state.z,state.yRot);
             if(camera.initialized&&!camera.cullFrustum.isVisible(bounds))continue;
-            var previous=cache.sections.get(section.getKey());
-            boolean dirty=previous==null||previous.source()!=section.getValue();
-            boolean refresh=dirty||(WarshipRenderPolicy.due(tick,previous.lightTick())&&cache.budget.take(tick,section.getValue().size()));
+            order.add(new Visible(section.getKey(), section.getValue(), bounds, cache.sections.get(section.getKey()),
+                    camera.initialized ? bounds.distanceToSqr(camera.pos) : 0.0, cache.edits.since(section.getKey())));
+        }
+        order.sort(Comparator.comparingInt((Visible v) -> v.dirty() ? 0 : 1)
+                .thenComparingLong(v -> v.dirty() ? v.since() : Long.MAX_VALUE)
+                .thenComparingDouble(v -> v.dirty() ? v.distance() : v.old().lightTick()));
+        for (Visible section : order) {
+            var previous = section.old();
+            boolean dirty = section.dirty();
+            int cost = section.source().size();
+            boolean refresh = dirty ? BUILDS.take(entity.getId(), cost)
+                    : WarshipRenderPolicy.due(tick, previous.lightTick()) && cache.budget.fits(tick, cost)
+                    && LIGHTS.take(entity.getId(), cost) && cache.budget.take(tick, cost);
+            if (dirty && !refresh) cache.edits.deferred(section.key(), frame);
+            else if (section.since() != Long.MAX_VALUE) cache.edits.completed(section.key());
+            // Defer only presentation. Retain the last immutable section until the new mesh is ready.
+            if (!refresh && previous == null) continue;
             if(refresh) {
                 List<SpiritWarshipRenderState.Entry> entries=new ArrayList<>();
-                for(var block:section.getValue().entrySet()) {
+                for(var block:section.source().entrySet()) {
                     if(block.getValue().state().getRenderShape()!=RenderShape.MODEL)continue;
                     BlockPos p=block.getKey();
                     double lx=p.getX()+.5-state.width/2.0,lz=p.getZ()+.5-state.depth/2.0;
@@ -90,11 +122,11 @@ public final class SpiritWarshipRenderer extends EntityRenderer<SpiritWarshipEnt
                 }
                 var immutable=List.copyOf(entries);
                 var geometry=previous==null?new WarshipSectionMesh.GeometryCache():previous.geometry();
-                if(dirty)geometry.retain(section.getValue().keySet());
-                previous=new CachedSection(section.getValue(),immutable,WarshipSectionMesh.bake(immutable,state.width,state.depth,geometry),tick,geometry);
-                cache.sections.put(section.getKey(),previous);
+                if(dirty)geometry.retain(section.source().keySet());
+                previous=new CachedSection(section.source(),immutable,WarshipSectionMesh.bake(immutable,state.width,state.depth,geometry),tick,geometry);
+                cache.sections.put(section.key(),previous);
             }
-            state.sections.add(new SpiritWarshipRenderState.Section(bounds,previous.entries(),previous.mesh()));
+            state.sections.add(new SpiritWarshipRenderState.Section(section.bounds(),previous.entries(),previous.mesh()));
         }
     }
 }

@@ -19,6 +19,15 @@ public final class PipeReachabilityTest {
         boundedRetention();
         invalidation();
         transfers();
+        var flow = new PipeFlowPulse();
+        int visits = 0;
+        for (int tick = 0; tick < 1000; tick += 10) {
+            if (flow.refresh(Fluids.WATER, tick)) visits += 4096;
+            require(flow.visible(tick + 9), "steady flow");
+        }
+        require(visits == 4096 && flow.visible(1013) && !flow.visible(1014), "one walk, 24 tick lease");
+        require(flow.refresh(Fluids.WATER, 1014) && flow.refresh(Fluids.LAVA, 1015), "restart and color change");
+        require(!flow.visible(1) && new PipeFlowPulse().refresh(Fluids.LAVA, 1016), "clock rewind / split");
         System.out.println("PASS: directed pipe BFS parity, bounded source reuse, topology eviction and transfer order.");
     }
 

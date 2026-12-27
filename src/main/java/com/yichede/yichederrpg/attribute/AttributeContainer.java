@@ -28,11 +28,16 @@ public class AttributeContainer {
     
     private final Map<String, Double> baseValues = new ConcurrentHashMap<>();
     private final Map<String, List<AttributeModifier>> modifiers = new ConcurrentHashMap<>();
-    private final Map<String, Double> cachedValues = new ConcurrentHashMap<>();
+    private record Calculation(double input, AttributeDefinition definition, double result) {}
+    private final Map<String, Calculation> cachedValues = new ConcurrentHashMap<>();
     
     private int availablePoints = 0;
     private int level = 1;
-    private boolean dirty = true;
+    // Network acknowledgements must never make a stale combat calculation valid.
+    private boolean pendingSync = true;
+    private boolean pendingApplication = true;
+    private int armor = -1;
+    private int resistance = -1;
     
     // ==================== 基礎值操作 ====================
     
@@ -82,26 +87,21 @@ public class AttributeContainer {
     // ==================== 計算值 ====================
     
     public double getValue(String attributeId, AttributeDefinition definition) {
-        if (!dirty && cachedValues.containsKey(attributeId)) {
-            return cachedValues.get(attributeId);
-        }
-        
         double base = getBaseValue(attributeId);
         if (base == 0 && definition != null) {
             base = definition.defaultValue();
         }
         
-        double value = computeWithModifiers(attributeId, base, definition);
-        cachedValues.put(attributeId, value);
-        return value;
+        return getValueWithBase(attributeId, base, definition);
     }
-    
+
     public double getValueWithBase(String attributeId, double baseValue, AttributeDefinition definition) {
-        if (!dirty && cachedValues.containsKey(attributeId)) {
-            return cachedValues.get(attributeId);
+        Calculation cached = cachedValues.get(attributeId);
+        if (cached != null && cached.definition == definition && Double.compare(cached.input, baseValue) == 0) {
+            return cached.result;
         }
         double value = computeWithModifiers(attributeId, baseValue, definition);
-        cachedValues.put(attributeId, value);
+        cachedValues.put(attributeId, new Calculation(baseValue, definition, value));
         return value;
     }
     
@@ -143,7 +143,9 @@ public class AttributeContainer {
     }
     
     public void setAvailablePoints(int points) {
-        this.availablePoints = Math.max(0, points);
+        int updated = Math.max(0, points);
+        if (availablePoints != updated) pendingSync = true;
+        availablePoints = updated;
     }
     
     public void addAvailablePoints(int points) {
@@ -152,7 +154,7 @@ public class AttributeContainer {
     
     public boolean spendPoints(int points) {
         if (availablePoints >= points) {
-            availablePoints -= points;
+            setAvailablePoints(availablePoints - points);
             return true;
         }
         return false;
@@ -172,20 +174,35 @@ public class AttributeContainer {
     
     public void markDirty(String attributeId) {
         cachedValues.remove(attributeId);
-        dirty = true;
+        pendingApplication = pendingSync = true;
     }
     
     public void markAllDirty() {
         cachedValues.clear();
-        dirty = true;
+        pendingApplication = pendingSync = true;
     }
     
     public void markClean() {
-        dirty = false;
+        pendingSync = false;
     }
     
     public boolean isDirty() {
-        return dirty;
+        return pendingSync;
+    }
+
+    boolean takeApplication() {
+        boolean needed = pendingApplication;
+        pendingApplication = false;
+        return needed;
+    }
+
+    // Combat reads its live inputs immediately. Also notify the panel on status transitions.
+    void observeDefense(int armorNow, int resistanceNow) {
+        if (armor != armorNow || resistance != resistanceNow) {
+            armor = armorNow;
+            resistance = resistanceNow;
+            pendingSync = true;
+        }
     }
     
     public void reset(Map<String, AttributeDefinition> definitions) {

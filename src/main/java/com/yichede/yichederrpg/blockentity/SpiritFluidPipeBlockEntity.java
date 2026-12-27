@@ -1,6 +1,7 @@
 package com.yichede.yichederrpg.blockentity;
 
 import com.yichede.yichederrpg.machine.FluidSideMode;
+import com.yichede.yichederrpg.machine.PipeFlowPulse;
 import com.yichede.yichederrpg.machine.PipeNetworkAPI;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModFluids;
@@ -24,14 +25,13 @@ import org.jspecify.annotations.Nullable;
 
 public class SpiritFluidPipeBlockEntity extends BlockEntity {
     private static final String FLOW_COLOR_TAG = "FlowColor";
-    private static final int FLOW_VISIBLE_TICKS = 24;
     private static final int WATER_COLOR = 0xFF3DADF2;
     private static final int LAVA_COLOR = 0xFFFF7628;
     private static final int SPIRIT_COLOR = 0xFF55E7D5;
     private static final int OTHER_FLUID_COLOR = 0xFF9E72E8;
     private final FluidSideMode[] sideModes = new FluidSideMode[6];
     private int flowColor;
-    private int flowVisibleTicks;
+    private PipeFlowPulse flow;
 
     public SpiritFluidPipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SPIRIT_FLUID_PIPE.get(), pos, state);
@@ -64,20 +64,27 @@ public class SpiritFluidPipeBlockEntity extends BlockEntity {
     }
 
     public void showFlow(FluidResource resource) {
+        if (resource == null || resource.isEmpty() || level == null) return;
+        var single = new PipeFlowPulse();
+        single.refresh(resource.getFluid(), level.getGameTime());
+        showFlow(resource, single);
+    }
+
+    public void showFlow(FluidResource resource, PipeFlowPulse pulse) {
         if (resource == null || resource.isEmpty()) return;
         int newColor = colorFor(resource.getFluid());
         boolean needsSync = flowColor != newColor;
         flowColor = newColor;
-        flowVisibleTicks = FLOW_VISIBLE_TICKS;
+        flow = pulse;
         if (needsSync && level instanceof ServerLevel serverLevel) {
             syncFlowState(serverLevel);
         }
     }
 
     private void tickFlowVisibility(ServerLevel level) {
-        if (flowVisibleTicks <= 0) return;
-        flowVisibleTicks--;
-        if (flowVisibleTicks == 0 && flowColor != 0) {
+        if (flow == null || flow.visible(level.getGameTime())) return;
+        flow = null;
+        if (flowColor != 0) {
             flowColor = 0;
             syncFlowState(level);
         }

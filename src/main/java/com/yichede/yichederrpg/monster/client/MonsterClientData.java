@@ -2,65 +2,54 @@ package com.yichede.yichederrpg.monster.client;
 
 import com.yichede.yichederrpg.api.Rarity;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.LinkedHashMap;
+import java.util.concurrent.TimeUnit;
 
 public final class MonsterClientData {
 
     private static final int MAX_ENTRIES = 2048;
-    private static final long ENTRY_TTL_MILLIS = 10L * 60L * 1000L;
-    private static final Map<Integer, CacheEntry> MONSTERS = new ConcurrentHashMap<>();
+    static final long TTL = TimeUnit.MINUTES.toNanos(10);
+    // Ordered by last update (not by reads). putLast also moves refreshed IDs to the tail.
+    private static final LinkedHashMap<Integer, CacheEntry> MONSTERS = new LinkedHashMap<>();
 
     private MonsterClientData() {}
 
     public static void update(int entityId, int rarityIndex, int level) {
-        long now = System.currentTimeMillis();
-        MONSTERS.put(entityId, new CacheEntry(
+        update(entityId, rarityIndex, level, System.nanoTime());
+    }
+
+    static synchronized void update(int entityId, int rarityIndex, int level, long now) {
+        MONSTERS.putLast(entityId, new CacheEntry(
                 new MonsterInfo(Rarity.fromIndex(rarityIndex), Math.max(1, level)), now));
-        prune(now);
+        // A burst after a long pause cannot turn one packet into a full sweep.
+        for (int i = 0; i < 4 && !MONSTERS.isEmpty(); i++) {
+            if (MONSTERS.size() <= MAX_ENTRIES && now - MONSTERS.firstEntry().getValue().updatedAt <= TTL) break;
+            MONSTERS.pollFirstEntry();
+        }
     }
 
     public static MonsterInfo get(int entityId) {
-        CacheEntry entry = MONSTERS.get(entityId);
-        if (entry == null) {
-            return null;
-        }
-        long now = System.currentTimeMillis();
-        if (now - entry.lastAccessMillis() > ENTRY_TTL_MILLIS) {
-            MONSTERS.remove(entityId, entry);
-            return null;
-        }
-        return entry.info();
+        return get(entityId, System.nanoTime());
     }
 
-    public static void remove(int entityId) {
+    static synchronized MonsterInfo get(int entityId, long now) {
+        CacheEntry entry = MONSTERS.get(entityId);
+        if (entry == null) return null;
+        if (now - entry.updatedAt > TTL) {
+            MONSTERS.remove(entityId);
+            return null;
+        }
+        return entry.info;
+    }
+
+    public static synchronized void remove(int entityId) {
         MONSTERS.remove(entityId);
     }
 
-    public static void clear() {
+    public static synchronized void clear() {
         MONSTERS.clear();
     }
 
-    private static void prune(long now) {
-        MONSTERS.entrySet().removeIf(entry -> now - entry.getValue().lastAccessMillis() > ENTRY_TTL_MILLIS);
-        if (MONSTERS.size() <= MAX_ENTRIES) {
-            return;
-        }
-        MONSTERS.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue((left, right) -> Long.compare(left.lastAccessMillis(), right.lastAccessMillis())))
-                .limit(MONSTERS.size() - MAX_ENTRIES)
-                .map(Map.Entry::getKey)
-                .toList()
-                .forEach(MONSTERS::remove);
-    }
-
     public record MonsterInfo(Rarity rarity, int level) {}
-    private record CacheEntry(MonsterInfo info, long lastAccessMillis) {}
+    private record CacheEntry(MonsterInfo info, long updatedAt) {}
 }
-
-
-
-
-
-
-

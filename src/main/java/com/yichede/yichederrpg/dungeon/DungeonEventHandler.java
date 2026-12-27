@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.dungeon;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.Rarity;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
@@ -102,8 +103,11 @@ public class DungeonEventHandler {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        DungeonManager.tick(event.getServer());
-        BudgetedTerrainWork.tick(event.getServer());
+        var server = event.getServer();
+        var budget = new TerrainTickBudget(server.getAverageTickTimeNanos(),
+                BudgetedTerrainWork.hasWork(), BudgetedTerrainWork.needsChunkSlot());
+        try (var timing = RpgPerformance.DUNGEON.sample()) { DungeonManager.tick(server, budget); }
+        try (var timing = RpgPerformance.TERRAIN.sample()) { BudgetedTerrainWork.tick(server, budget); }
         DungeonSessions.tick(event.getServer());
         DungeonEntryInviteManager.tick(event.getServer());
         RiftGuardianTelegraphManager.tick(event.getServer());
@@ -615,8 +619,9 @@ public class DungeonEventHandler {
                         || player.getY() < sl.getMinY() + 2 || player.getY() >= sl.getMaxY() - 2) {
                     DungeonSessions.checkpoint(player, DungeonSessionData.get(sl).session(owned)); return;
                 }
+                var location = DungeonManager.findInstanceAt(sl, player.blockPosition());
                 if ((player.tickCount + player.getId()) % 10 == 0) {
-                    DungeonSavedData.InstanceInfo playerInstance = DungeonManager.findInstanceAt(sl, player.blockPosition()).orElse(null);
+                    DungeonSavedData.InstanceInfo playerInstance = location.orElse(null);
                     for (Mob guardian : RiftGuardianTelegraphManager.livingGuardians(sl)) {
                         if (guardian.getTarget() != null || playerInstance == null) {
                             continue;
@@ -632,13 +637,12 @@ public class DungeonEventHandler {
                 }
 
                 if ((player.tickCount + player.getId()) % 100 == 0) {
-                    DungeonManager.findInstanceAt(sl, player.blockPosition())
-                            .ifPresentOrElse(
+                    location.ifPresentOrElse(
                                     info -> DungeonManager.syncDungeonTimer(player, info),
                                     () -> DungeonManager.clearDungeonTimer(player));
                 }
 
-                DungeonManager.findInstanceAt(sl, player.blockPosition()).ifPresent(info -> {
+                location.ifPresent(info -> {
                     DungeonEncounterManager.tickPlayer(player, sl, info);
                     HerbRealmDungeon.tickPlayer(player, sl, info);
 

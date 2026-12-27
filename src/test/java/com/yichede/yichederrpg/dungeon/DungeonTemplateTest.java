@@ -63,6 +63,7 @@ public final class DungeonTemplateTest {
             // The fixed and randomized sections are read-only to consumers.
         }
         checkFootprintAndSnapshot();
+        checkInterruptedSlices(plan);
         int writes = simulate(plan, 180);
         check(simulate(plan, 700) == writes, "same edits for both preparation budgets");
         fixed += plan.size() - 810; // 3 x 9 x 15 x 2 edits belong to the per-run crop selection.
@@ -103,6 +104,11 @@ public final class DungeonTemplateTest {
         check(!DungeonTemplate.coveredBy(view, chunks), "reject missing chunk");
         check(view.get(1).equals(new Edit(new BlockPos(31, 68, 15), Blocks.STONE.defaultBlockState(), 3)),
                 "snapshot source and mutable origin");
+        int previousReads = reads[0];
+        List<Edit> writes = new ArrayList<>();
+        check(DungeonTemplate.applySlice(view, 0, 2, p -> Blocks.STONE.defaultBlockState(),
+                (pos, state, flags) -> writes.add(new Edit(pos, state, flags))) == 2, "template slice size");
+        check(previousReads == reads[0] && view.equals(writes), "template writes directly without Edit factory");
         try {
             view.clear();
             throw new AssertionError("template accepted mutation");
@@ -111,24 +117,50 @@ public final class DungeonTemplateTest {
         }
     }
 
+    private static void checkInterruptedSlices(List<Edit> plan) {
+        // A loaded stone fixture forces each operation to be observable, including air clears.
+        var out = new ArrayList<Edit>();
+        DungeonTemplate.Writer write = (pos, state, flags) -> out.add(new Edit(pos, state, flags));
+        int stalled = DungeonTemplate.applySlice(plan, 0, 700, p -> { throw new AssertionError("read before load"); },
+                write, (x, z) -> false);
+        check(stalled == 0 && out.isEmpty(), "unloaded first position");
+        int cursor = 0;
+        var random = new Random(195);
+        while (cursor < plan.size()) {
+            int[] allowance = {1 + random.nextInt(699)};
+            int expected = Math.min(plan.size(), cursor + allowance[0]);
+            cursor = DungeonTemplate.applySlice(plan, cursor, 700, p -> Blocks.STONE.defaultBlockState(), write,
+                    (x, z) -> allowance[0]-- > 0);
+            check(cursor == expected && out.size() == expected, "cold chunk must not skip or repeat a step");
+        }
+        check(out.equals(plan), "every edit, flag and overlap preserved across cold chunks");
+    }
+
     private static int simulate(List<Edit> plan, int budget) {
         var air = Blocks.AIR.defaultBlockState();
         Map<BlockPos, BlockState> actual = new HashMap<>(), expected = new HashMap<>();
+        List<Edit> trace = new ArrayList<>(budget), reference = new ArrayList<>(budget);
         int[] writes = {0};
         for (int i = 0; i < plan.size();) {
             int start = i;
-            i = DungeonTemplate.applySlice(plan, i, budget, pos -> actual.getOrDefault(pos, air), edit -> {
+            trace.clear();
+            reference.clear();
+            i = DungeonTemplate.applySlice(plan, i, budget, pos -> actual.getOrDefault(pos, air), (pos, state, flags) -> {
                 writes[0]++;
-                actual.put(edit.pos(), edit.state());
+                trace.add(new Edit(pos, state, flags));
+                actual.put(pos, state);
             });
             check(i == Math.min(plan.size(), start + budget), "skips consume budget");
             for (int j = start; j < i; j++) {
                 Edit edit = plan.get(j);
+                if (edit.flags() == 2 && edit.state() == air && expected.getOrDefault(edit.pos(), air) == air) continue;
+                reference.add(edit);
                 expected.put(edit.pos(), edit.state());
             }
+            check(reference.equals(trace), "ordered writes and flags across preparation parts");
             for (int j = start; j < i; j++) {
                 BlockPos pos = plan.get(j).pos();
-                check(actual.getOrDefault(pos, air) == expected.get(pos), "same state after each turn");
+                check(actual.getOrDefault(pos, air) == expected.getOrDefault(pos, air), "same state after each turn");
             }
         }
         check(writes[0] < plan.size(), "redundant air writes skipped");

@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.firearm.entity;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.firearm.registry.FirearmEntities;
 import com.yichede.yichederrpg.firearm.FirearmDamage;
 import com.yichede.yichederrpg.firearm.FirearmHitGeometry;
@@ -142,39 +143,41 @@ public class FirearmBulletEntity extends ThrowableItemProjectile implements Item
             return;
         }
 
-        baseTick();
-        ServerLevel serverLevel = (ServerLevel) level();
-        ticksAlive++;
-        if (ticksAlive > maxLifeTicks || isInWater()) {
-            discard();
-            return;
-        }
-
-        Vec3 start = position();
-        Vec3 motion = getDeltaMovement();
-        Vec3 end = start.add(motion);
-        Vec3 cursor = start;
-        // Preserve this tick's complete segment through pierced targets, including a wall behind them.
-        // Every entity hit is recorded before the next sweep, so even overlapping boxes make progress.
-        for (int hits = 0; hits < 64 && !isRemoved(); hits++) {
-            HitResult hit = findHit(cursor, end);
-            if (hit == null || hit.getType() == HitResult.Type.MISS) {
-                setPos(end);
-                break;
+        try (var timing = RpgPerformance.BULLETS.sample()) {
+            baseTick();
+            ServerLevel serverLevel = (ServerLevel) level();
+            ticksAlive++;
+            if (ticksAlive > maxLifeTicks || isInWater()) {
+                discard();
+                return;
             }
-            setPos(hit.getLocation());
-            if (hit instanceof EntityHitResult entityHit) onHitEntity(entityHit);
-            else if (hit instanceof BlockHitResult blockHit) onHitBlock(blockHit);
-            cursor = hit.getLocation();
-            if (hits == 63 && !isRemoved()) discard(); // Bound work in pathological entity piles.
-        }
-        Vec3 visualEnd = position();
-        if (start.distanceToSqr(visualEnd) > 0.0025D) {
-            SkillVisualEffects.playLine(serverLevel, SkillVisualEffects.SPIRIT_GUNNER_BULLET_TRAIL, start, visualEnd, 0.35D);
-        }
 
-        if (!isRemoved()) {
-            setDeltaMovement(motion.add(0.0D, -gravity, 0.0D));
+            Vec3 start = position();
+            Vec3 motion = getDeltaMovement();
+            Vec3 end = start.add(motion);
+            Vec3 cursor = start;
+            // Preserve this tick's complete segment through pierced targets, including a wall behind them.
+            // Every entity hit is recorded before the next sweep, so even overlapping boxes make progress.
+            for (int hits = 0; hits < 64 && !isRemoved(); hits++) {
+                HitResult hit = findHit(cursor, end);
+                if (hit == null || hit.getType() == HitResult.Type.MISS) {
+                    setPos(end);
+                    break;
+                }
+                setPos(hit.getLocation());
+                if (hit instanceof EntityHitResult entityHit) onHitEntity(entityHit);
+                else if (hit instanceof BlockHitResult blockHit) onHitBlock(blockHit);
+                cursor = hit.getLocation();
+                if (hits == 63 && !isRemoved()) discard(); // Bound work in pathological entity piles.
+            }
+            Vec3 visualEnd = position();
+            if (start.distanceToSqr(visualEnd) > 0.0025D) {
+                com.yichede.yichederrpg.effect.CombatVisuals.trail(serverLevel, start, visualEnd);
+            }
+
+            if (!isRemoved()) {
+                setDeltaMovement(motion.add(0.0D, -gravity, 0.0D));
+            }
         }
     }
 

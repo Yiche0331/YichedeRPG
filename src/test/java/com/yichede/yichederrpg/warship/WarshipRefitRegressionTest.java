@@ -14,6 +14,29 @@ import static com.yichede.yichederrpg.warship.MaintenanceRegressionTest.require;
 final class WarshipRefitRegressionTest {
     static void run() throws Exception {
         BlockPos core = BlockPos.ZERO;
+        var hullRandom = new Random(195);
+        Set<BlockPos> occupied = new HashSet<>(Set.of(core, core.above(2)));
+        var bottom = new WarshipBottomIndex();
+        bottom.rebuild(occupied);
+        require(bottom.exposed().size() == 2, "both decks over a gap");
+        for (int step = 0; step < 750; step++) {
+            BlockPos p = new BlockPos(hullRandom.nextInt(7)-3, hullRandom.nextInt(5)-2, hullRandom.nextInt(7)-3);
+            if (p.equals(core)) continue;
+            boolean add = !occupied.contains(p);
+            bottom.changed(occupied, p, add);
+            if (add) occupied.add(p); else occupied.remove(p);
+            Set<BlockPos> reference = new HashSet<>(occupied);
+            reference.removeIf(q -> occupied.contains(q.below()));
+            require(reference.equals(bottom.exposed()), "indexed descent candidate mismatch");
+            Set<BlockPos> cut = new HashSet<>(occupied.stream().skip(1).limit(step % 5 + 1).toList());
+            var reduced = new HashSet<>(occupied);
+            reduced.removeAll(cut);
+            String slow = WarshipRefitRules.removalError(reduced, core, 1, false, 500, true);
+            String fast = WarshipRefitRules.removalError(occupied, cut, core, 1, false, 500, true, false);
+            require(Objects.equals(slow, fast), "exclusion proof matches full rebuild");
+        }
+        require(WarshipRefitRules.removalError(Set.of(core), Set.of(), core, 1, true, 0, false, true)
+                .endsWith("capacity_denied"), "proof never bypasses fuel recheck");
         for (Direction direction : Direction.values()) {
             int limit = direction.getAxis().isVertical() ? 80 : 192;
             var bounds = WarshipHullBounds.of(List.of(core, core.relative(direction, limit - 1)));

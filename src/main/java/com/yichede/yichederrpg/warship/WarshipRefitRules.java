@@ -11,10 +11,18 @@ public final class WarshipRefitRules {
     private WarshipRefitRules() {}
     public static String removalError(Set<BlockPos> remaining, BlockPos core, int helms,
                                       boolean parked, int thrust, boolean capacityFits) {
-        if (core == null || !remaining.contains(core)) return "message.yichederrpg.warship.break_core_denied";
+        return removalError(remaining, Set.of(), core, helms, parked, thrust, capacityFits, false);
+    }
+
+    // Reuse only the graph proof for this exact removal. Capacity, thrust and pilot state are live.
+    static String removalError(Set<BlockPos> hull, Set<BlockPos> excluded, BlockPos core, int helms,
+                               boolean parked, int thrust, boolean capacityFits, boolean connectedProof) {
+        if (core == null || !hull.contains(core) || excluded.contains(core))
+            return "message.yichederrpg.warship.break_core_denied";
         if (helms == 0 && !parked) return "message.yichederrpg.warship.break_helm_denied";
-        if (!connected(remaining, core)) return "message.yichederrpg.warship.break_split_denied";
-        if (!parked && thrust < Math.ceil(remaining.size() * WarshipConstants.MIN_THRUST_RATIO))
+        if (!hull.containsAll(excluded) || (!connectedProof && !connectedWithout(hull, excluded, core, HullConnectivity.DEFAULT)))
+            return "message.yichederrpg.warship.break_split_denied";
+        if (!parked && thrust < Math.ceil((hull.size() - excluded.size()) * WarshipConstants.MIN_THRUST_RATIO))
             return "message.yichederrpg.warship.break_thrust_denied";
         return capacityFits ? null : "message.yichederrpg.warship.break_capacity_denied";
     }
@@ -24,13 +32,21 @@ public final class WarshipRefitRules {
 
     public static boolean connected(Set<BlockPos> occupied, BlockPos core, HullConnectivity backend) {
         if (core == null || !occupied.contains(core)) return false;
-        if (occupied.size() == 1) return true;
-        int[] xyz = new int[occupied.size() * 3];
+        return connectedWithout(occupied, Set.of(), core, backend);
+    }
+
+    // The index already provides unique coordinates. Do not allocate another full hull HashSet.
+    private static boolean connectedWithout(Set<BlockPos> occupied, Set<BlockPos> excluded, BlockPos core,
+                                            HullConnectivity backend) {
+        int size = occupied.size() - excluded.size();
+        if (size == 1) return true;
+        int[] xyz = new int[size * 3];
         int next = 1;
         for (BlockPos pos : occupied) {
+            if (!excluded.isEmpty() && excluded.contains(pos)) continue;
             put(xyz, pos.equals(core) ? 0 : next++, pos);
         }
-        return backend.allReachSeeds(xyz, 1);
+        return next == size && backend.allReachSeeds(xyz, 1);
     }
 
     /** Existing hull must already be verified connected. Visit only new blocks, including multi-place islands. */

@@ -13,6 +13,7 @@ import com.yichede.yichederrpg.attribute.AttributeAPIImpl;
 import com.yichede.yichederrpg.attribute.AttributeContainer;
 import com.yichede.yichederrpg.attribute.AttributeTypes;
 import com.yichede.yichederrpg.config.RPGConfig;
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.dimension.HubIslandGenerator;
 import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.dungeon.DungeonAPI;
@@ -82,6 +83,11 @@ public class RPGCommands {
     );
     private static final List<String> STARTER_FLOW_SUGGESTIONS = ClassStarterEquipment.StarterFlow.ids();
 
+    private static int showPerformance(CommandContext<CommandSourceStack> ctx) {
+        for (String line : RpgPerformance.report()) ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+        return 1;
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
@@ -89,6 +95,23 @@ public class RPGCommands {
         dispatcher.register(Commands.literal("rpg")
                 .then(Commands.literal("stats").executes(RPGCommands::showStats))
                 .then(Commands.literal("debug").executes(RPGCommands::showDebug))
+                .then(Commands.literal("perf")
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .executes(RPGCommands::showPerformance)
+                        .then(Commands.literal("start").executes(ctx -> {
+                            RpgPerformance.start();
+                            ctx.getSource().sendSuccess(() -> Component.literal("[RPG] 已開始採樣，保留最近 1,200 刻。"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("stop").executes(ctx -> {
+                            RpgPerformance.stop();
+                            return showPerformance(ctx);
+                        }))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            RpgPerformance.clear();
+                            ctx.getSource().sendSuccess(() -> Component.literal("[RPG] 已清空耗時統計。"), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("heal").executes(RPGCommands::healPlayer))
                 .then(Commands.literal("syncpoints").executes(RPGCommands::syncAttributePoints))
                 .then(Commands.literal("refresh").executes(RPGCommands::refreshHealth))
@@ -100,6 +123,14 @@ public class RPGCommands {
                 .then(Commands.literal("hubraid")
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("start").executes(RPGCommands::startHubRaid))
+                        .then(Commands.literal("cancelpending").executes(context -> {
+                            if (!HubRaidManager.cancelPendingWarning(context.getSource().getServer())) {
+                                context.getSource().sendFailure(Component.literal("目前沒有等待確認設備的突襲。"));
+                                return 0;
+                            }
+                            context.getSource().sendSuccess(() -> Component.literal("已取消尚未發布的空島突襲警戒。"), true);
+                            return 1;
+                        }))
                         .then(Commands.literal("skipwarning").executes(RPGCommands::skipHubRaidWarning))
                         .then(Commands.literal("spawnboss").executes(RPGCommands::spawnHubRaidBoss))
                         .then(Commands.literal("success").executes(context -> finishHubRaid(context, true)))
@@ -873,12 +904,18 @@ public class RPGCommands {
     }
 
     private static int startHubRaid(CommandContext<CommandSourceStack> context) {
+        if (HubRaidManager.isWarningPending(context.getSource().getServer())) {
+            context.getSource().sendFailure(Component.literal("正在確認空島防禦設備，請勿重複啟動突襲。"));
+            return 0;
+        }
         if (!HubRaidManager.startManualRaid(context.getSource().getServer(), context.getSource().getLevel())) {
             context.getSource().sendFailure(Component.literal("目前無法開始空島突襲，可能已經有突襲進行中或空島尚未載入。"));
             return 0;
         }
         context.getSource().sendSuccess(
-                () -> Component.literal("已發布空島突襲警戒；玩家有 12 小時可自行進入倒影戰場開始挑戰。")
+                () -> Component.literal(HubRaidManager.isWarningPending(context.getSource().getServer())
+                        ? "正在確認空島防禦設備。警戒發布後才開始計算 12 小時挑戰時間。"
+                        : "已發布空島突襲警戒；玩家有 12 小時可自行進入倒影戰場開始挑戰。")
                         .withStyle(ChatFormatting.GREEN),
                 true
         );

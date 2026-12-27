@@ -19,6 +19,8 @@ public class AttributeAPIImpl implements IAttributeAPI {
     
     private final Map<String, AttributeDefinition> definitions = new ConcurrentHashMap<>();
     
+    private final Map<String, AttributeFormula> formulas = new ConcurrentHashMap<>();
+
     // ==================== 屬性值操作 ====================
     
     @Override
@@ -112,6 +114,8 @@ public class AttributeAPIImpl implements IAttributeAPI {
     
     @Override
     public void registerAttribute(AttributeDefinition definition) {
+        if (definition.isDerived()) formulas.put(definition.id(), AttributeFormula.compile(definition));
+        else formulas.remove(definition.id());
         definitions.put(definition.id(), definition);
     }
     
@@ -132,23 +136,6 @@ public class AttributeAPIImpl implements IAttributeAPI {
     
     // ==================== 內部方法 ====================
 
-    private double getDynamicValue(AttributeContainer container, String attributeId, AttributeDefinition definition, double base) {
-        double additive = 0;
-        double multiplyBase = 0;
-        double multiplyTotal = 1;
-        double multiplyFinal = 1;
-        for (AttributeModifier mod : container.getModifiers(attributeId)) {
-            switch (mod.operation()) {
-                case ADDITIVE -> additive += mod.value();
-                case MULTIPLY_BASE -> multiplyBase += mod.value();
-                case MULTIPLY_TOTAL -> multiplyTotal *= mod.value();
-                case MULTIPLY_FINAL -> multiplyFinal *= mod.value();
-            }
-        }
-        double result = (base + additive) * (1 + multiplyBase) * multiplyTotal * multiplyFinal;
-        return definition != null ? definition.clamp(result) : result;
-    }
-    
     private AttributeContainer getContainer(Player player) {
         return RpgPlayerBridge.attributes(player);
     }
@@ -159,13 +146,13 @@ public class AttributeAPIImpl implements IAttributeAPI {
         // Both the panel and mitigation use the same defense value, including vitality and modifiers once.
         if (AttributeTypes.PHYSICAL_REDUCTION.equals(def.id())) {
             double defense = getAttribute(player, AttributeTypes.DEFENSE);
-            double potionBonus = getDefensePotionBonus(player);
+            double potionBonus = resistanceLevel(player) * 8.0;
             double baseReduction = calcDiminishingReduction(defense + potionBonus);
             return container.getValueWithBase(def.id(), baseReduction, def);
         }
         if (AttributeTypes.MAGIC_REDUCTION.equals(def.id())) {
             double magicDefense = getAttribute(player, AttributeTypes.MAGIC_DEFENSE);
-            double potionBonus = getMagicPotionBonus(player);
+            double potionBonus = resistanceLevel(player) * 6.0;
             double baseReduction = calcDiminishingReduction(magicDefense + potionBonus);
             return container.getValueWithBase(def.id(), baseReduction, def);
         }
@@ -173,12 +160,12 @@ public class AttributeAPIImpl implements IAttributeAPI {
             double armor = player.getArmorValue(); // 原版盔甲 1:1 納入防禦
             double vitality = container.getValue(AttributeTypes.VITALITY, definitions.get(AttributeTypes.VITALITY));
             double base = armor + vitality + container.getBaseValue(def.id());
-            return getDynamicValue(container, def.id(), def, base);
+            return container.getValueWithBase(def.id(), base, def);
         }
         if (AttributeTypes.MAGIC_DEFENSE.equals(def.id())) {
             double intelligence = container.getValue(AttributeTypes.INTELLIGENCE, definitions.get(AttributeTypes.INTELLIGENCE));
             double base = intelligence + container.getBaseValue(def.id());
-            return getDynamicValue(container, def.id(), def, base);
+            return container.getValueWithBase(def.id(), base, def);
         }
         if (AttributeTypes.EVASION_RATE.equals(def.id())) {
             double agility = container.getValue(AttributeTypes.AGILITY, definitions.get(AttributeTypes.AGILITY));
@@ -206,41 +193,8 @@ public class AttributeAPIImpl implements IAttributeAPI {
             return container.getValueWithBase(def.id(), base, def);
         }
         
-        String formula = def.formula();
-        if (formula == null) {
-            return def.defaultValue();
-        }
-        
-        // 簡單的公式解析
-        // 支援格式：數字 + (屬性 * 係數)
-        double result = 0;
-        
-        try {
-            // 解析公式，例如：20 + (vitality * 4)
-            String[] parts = formula.split("\\+");
-            for (String part : parts) {
-                part = part.trim();
-                if (part.contains("*")) {
-                    // 乘法表達式
-                    String[] mulParts = part.replace("(", "").replace(")", "").split("\\*");
-                    String attrName = mulParts[0].trim();
-                    double multiplier = Double.parseDouble(mulParts[1].trim());
-                    AttributeDefinition baseDef = definitions.get(attrName);
-                    double attrValue = baseDef != null
-                            ? getContainer(player).getValue(attrName, baseDef) // 使用總值（含裝備/詞綴修飾）
-                            : getBaseAttribute(player, attrName);
-                    result += attrValue * multiplier;
-                } else {
-                    // 常數
-                    result += Double.parseDouble(part);
-                }
-            }
-        } catch (Exception e) {
-            result = def.defaultValue();
-        }
-        
-        // 應用修改器（基礎值為公式結果）
-        return container.getValueWithBase(def.id(), result, def);
+        double base = formulas.get(def.id()).evaluate(container, definitions);
+        return container.getValueWithBase(def.id(), base, def);
     }
     
     private double calcDiminishingReduction(double rating) {
@@ -248,24 +202,13 @@ public class AttributeAPIImpl implements IAttributeAPI {
         return DefenseUtils.calcDiminishingReduction(rating, 90.0);
     }
     
-    private double getDefensePotionBonus(Player player) {
-        // 使用 Resistance 作為泛用防禦藥水來源，每級提供少量防禦值
-        int level = player.getEffect(MobEffects.RESISTANCE) != null
-                ? player.getEffect(MobEffects.RESISTANCE).getAmplifier() + 1
-                : 0;
-        return level * 8.0;
+    static int resistanceLevel(Player player) {
+        var resistance = player.getEffect(MobEffects.RESISTANCE);
+        return resistance == null ? 0 : resistance.getAmplifier() + 1;
     }
-    
-    private double getMagicPotionBonus(Player player) {
-        // 若未有專用魔法藥水，暫時共用 Resistance，後續可換成自訂效果
-        int level = player.getEffect(MobEffects.RESISTANCE) != null
-                ? player.getEffect(MobEffects.RESISTANCE).getAmplifier() + 1
-                : 0;
-        return level * 6.0;
-    }
-    
+
     public Map<String, AttributeDefinition> getDefinitions() {
-        return definitions;
+        return java.util.Collections.unmodifiableMap(definitions);
     }
 }
 

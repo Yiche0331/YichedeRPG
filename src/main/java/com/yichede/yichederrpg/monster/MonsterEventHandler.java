@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.monster;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
 import com.yichede.yichederrpg.api.Rarity;
@@ -198,50 +199,52 @@ public class MonsterEventHandler {
         if (mob.level().isClientSide()) {
             return;
         }
-        if (isPassiveCreature(mob)) {
-            if (isManagedNpc(mob)) {
-                enforceManagedNpcMonsterData(mob);
-                if (mob.tickCount % 40 == 0) {
-                    syncMonsterDataToNearbyPlayers(mob, Rarity.LEGENDARY, MANAGED_NPC_LEVEL);
+        try (var timing = RpgPerformance.MONSTERS.sample()) {
+            if (isPassiveCreature(mob)) {
+                if (isManagedNpc(mob)) {
+                    enforceManagedNpcMonsterData(mob);
+                    if (mob.tickCount % 40 == 0) {
+                        syncMonsterDataToNearbyPlayers(mob, Rarity.LEGENDARY, MANAGED_NPC_LEVEL);
+                    }
+                } else if (api.isRPGMonster(mob)) {
+                    api.clearMonsterData(mob);
                 }
-            } else if (api.isRPGMonster(mob)) {
-                api.clearMonsterData(mob);
+                return;
             }
-            return;
-        }
 
-        if (mob.tickCount % 40 == 0) {
-            ensureRangedWeaponGoal(mob);
-        }
+            if (mob.tickCount % 40 == 0) {
+                ensureRangedWeaponGoal(mob);
+            }
 
-        if (!api.isRPGMonster(mob)) {
-            return;
-        }
-        api.showGeneratedMonsterNameplate(mob);
-        if (isExcludedFromDespawn(mob)) {
-            return;
-        }
+            if (!api.isRPGMonster(mob)) {
+                return;
+            }
+            api.showGeneratedMonsterNameplate(mob);
+            if (isExcludedFromDespawn(mob)) {
+                return;
+            }
 
-        if (mob.tickCount % 40 == 0) {
-            api.ensureSafeMonsterScale(mob);
-        }
+            if (mob.tickCount % 40 == 0) {
+                api.ensureSafeMonsterScale(mob);
+            }
 
-        Rarity rarity = api.getRarity(mob);
-        if (mob.tickCount % 20 == 0) {
-            updateRareGlow(mob, rarity);
-        }
-        if (mob.tickCount % 10 == 0 && rarity.ordinal() >= Rarity.UNCOMMON.ordinal()) {
-            spawnRarityParticles(mob, rarity);
-        }
+            Rarity rarity = api.getRarity(mob);
+            if (mob.tickCount % 20 == 0) {
+                updateRareGlow(mob, rarity);
+            }
+            if (mob.tickCount % 10 == 0 && rarity.ordinal() >= Rarity.UNCOMMON.ordinal()) {
+                spawnRarityParticles(mob, rarity);
+            }
 
-        if ((mob.tickCount + mob.getId()) % 5 == 0) {
-            updateSpecialAbilities(mob);
-        }
+            if ((mob.tickCount + mob.getId()) % 5 == 0) {
+                updateSpecialAbilities(mob);
+            }
 
-        if (mob.tickCount % 20 == 0) {
-            long lastHit = mob.getPersistentData().getLongOr(LAST_PLAYER_HIT_TAG, 0L);
-            if (mob.level().getGameTime() - lastHit > DESPAWN_TICKS) {
-                mob.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            if (mob.tickCount % 20 == 0) {
+                long lastHit = mob.getPersistentData().getLongOr(LAST_PLAYER_HIT_TAG, 0L);
+                if (mob.level().getGameTime() - lastHit > DESPAWN_TICKS) {
+                    mob.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                }
             }
         }
     }

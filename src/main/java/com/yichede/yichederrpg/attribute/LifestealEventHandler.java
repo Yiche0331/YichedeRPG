@@ -1,7 +1,6 @@
 package com.yichede.yichederrpg.attribute;
 
 import com.yichede.yichederrpg.platform.RpgDamageBridge;
-import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.damagesource.DamageSource;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -46,9 +45,6 @@ public class LifestealEventHandler {
 
         double healAmount = dealt * (lifestealPct / 100.0);
         RpgDamageBridge.heal(player, healAmount);
-
-        // 標記屬性容器為乾淨，避免額外同步
-        RpgPlayerBridge.attributes(player).markClean();
     }
 }
 

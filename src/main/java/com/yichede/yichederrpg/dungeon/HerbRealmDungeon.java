@@ -82,7 +82,7 @@ public final class HerbRealmDungeon {
     }
 
     /** Keep the original overlapping edits in order, without copying the whole arena for every run. */
-    private static final class Preparation extends AbstractList<Edit> implements RandomAccess {
+    private static final class Preparation extends AbstractList<Edit> implements RandomAccess, DungeonTemplate.Parts {
         private final List<List<Edit>> parts;
         private final int size;
 
@@ -91,6 +91,7 @@ public final class HerbRealmDungeon {
             this.size = parts.stream().mapToInt(List::size).sum();
         }
 
+        @Override public List<List<Edit>> parts() { return parts; }
         @Override public int size() { return size; }
         @Override public Edit get(int index) {
             for (List<Edit> part : parts) {

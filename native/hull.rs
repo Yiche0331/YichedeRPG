@@ -1,6 +1,13 @@
 //! Bounded six-neighbour flood fill. No Minecraft state, external crates or retained inputs.
 use std::{cell::RefCell, panic::catch_unwind, slice};
 
+#[cfg(experiments)]
+mod collision;
+#[cfg(experiments)]
+mod ballistics;
+#[cfg(experiments)]
+mod dungeon;
+
 const MAX_CELLS: usize = 32_768;
 const MAX_VOLUME: usize = 1 << 22;
 const FALLBACK: i32 = -1;

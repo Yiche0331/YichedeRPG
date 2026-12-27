@@ -99,12 +99,32 @@ public final class DungeonOptimizationRegressionTest {
         require(event.contribution(player) == 2500 && event.participationSeconds(other) == 65, "late combat cannot change frozen settlement");
         event.clearEvent(30_000); require(event.participants().isEmpty(), "new event cannot inherit old participants");
 
+        TerrainLeaseTest.run();
+        com.yichede.yichederrpg.hubraid.DefenseScanTest.run(provider);
         for (int tick = 0; tick < 500; tick++) {
             var budget = new TerrainTickBudget(); int slices = 0;
             while (budget.hasSlice()) { budget.consumeSlice(); slices++; }
             require(slices * BudgetedTerrainWork.SLICE == BudgetedTerrainWork.EDITS_PER_TICK, "global tick has fixed write budget");
             try { budget.consumeSlice(); throw new AssertionError("overflow accepted"); } catch (IllegalStateException expected) { checks++; }
             require(budget.requestChunk() && budget.requestChunk() && !budget.requestChunk(), "global preload request cap");
+        }
+        for (long ms : new long[]{0,35,36,45,46,85}) {
+            int total = ms > 45 ? 384 : ms > 35 ? 640 : 768;
+            int requests = ms > 45 ? 2 : ms > 35 ? 3 : 4;
+            for (int foreground : new int[]{0,1,180,512,640,700}) {
+                var shared = new TerrainTickBudget(ms * 1_000_000, true, true);
+                int claimed = shared.claimPreparation(foreground);
+                require(claimed == Math.min(total - 128, foreground), "player work and reserved slice");
+                require(shared.hasSlice(), "background progress on a saturated tick");
+                int started = 0;
+                while (shared.requestPreparationChunk(started, 4)) started++;
+                require(started == requests - 1 && shared.requestChunk() && !shared.requestChunk(), "bounded request split");
+                while (shared.hasSlice()) shared.consumeSlice();
+                require(shared.editsUsed() <= total && shared.editsUsed() > total - 128, "combined cap");
+                var alone = new TerrainTickBudget(ms * 1_000_000, false, false);
+                require(alone.claimPreparation(foreground) == Math.min(total, foreground), "no fake reservation");
+                require(!alone.requestPreparationChunk(4, 4), "actual shared in-flight cap");
+            }
         }
         for (int offset : new int[]{-8191, -16, -1, 0, 15, 8191}) {
             BlockPos center = new BlockPos(offset, 80, offset);
@@ -148,8 +168,29 @@ public final class DungeonOptimizationRegressionTest {
         require(encounter.split(java.util.regex.Pattern.quote("if (!canInteract(player, info)) return true;"), -1).length == 3, "both mutation entrypoints own authorization");
         require(!encounter.contains("level.getChunk(") && !encounter.contains("placeImmediately("), "encounter mutation has no blocking chunk or full-layout fallback");
         String queue = Files.readString(Path.of(root + "dungeon/BudgetedTerrainWork.java"));
-        require(queue.contains("new TerrainTickBudget()") && queue.contains("budget.consumeSlice()") && queue.contains("budget.requestChunk()"), "real dispatcher uses tested shared counters");
-        require(queue.contains("job.level.hasChunk") && !queue.contains(".join()") && queue.contains("job.release()"), "nonblocking loaded-chunk checks and ticket release");
+        String dispatcher = Files.readString(Path.of(root + "dungeon/DungeonEventHandler.java"));
+        String manager = Files.readString(Path.of(root + "dungeon/DungeonManager.java"));
+        require(dispatcher.contains("DungeonManager.tick(server, budget)") && dispatcher.contains("BudgetedTerrainWork.tick(server, budget)")
+                && manager.contains("work.claimPreparation(") && queue.contains("budget.consumeSlice()")
+                && queue.contains("budget.requestChunk()"), "entries, pool and encounter share counters");
+        String bridge = Files.readString(Path.of(root + "platform/TerrainChunkBridge.java"));
+        String hub = Files.readString(Path.of(root + "hubraid/HubRaidManager.java"));
+        String probe = Files.readString(Path.of(root + "hubraid/DefenseChunkProbe.java"));
+        for (String source : List.of(manager, queue, hub, probe, bridge))
+            require(!source.contains(".getChunkFuture("), "26.4.1 getChunkFuture blocks on the server thread");
+        require(bridge.contains(".addTicketAndLoadWithRadius(") && queue.contains(".addTicketAndLoadWithRadius(")
+                && manager.contains("TerrainChunkBridge.preload("), "FULL loading tickets without managedBlock");
+        var waiting = new java.util.concurrent.CompletableFuture<Object>();
+        require(!com.yichede.yichederrpg.platform.TerrainChunkBridge.failed(waiting), "unfinished load must not block");
+        waiting.cancel(false);
+        require(com.yichede.yichederrpg.platform.TerrainChunkBridge.failed(waiting), "cancelled load");
+        require(com.yichede.yichederrpg.platform.TerrainChunkBridge.failed(java.util.concurrent.CompletableFuture.completedFuture(
+                net.minecraft.server.level.ChunkResult.error("unloaded"))), "chunk error recognized");
+        require(!com.yichede.yichederrpg.platform.TerrainChunkBridge.failed(java.util.concurrent.CompletableFuture.completedFuture(
+                net.minecraft.server.level.ChunkResult.of(List.of()))), "loaded chunk");
+        require(!manager.contains("level.getChunk(") && !manager.contains("future.join()")
+                && manager.contains("sample.ready(level,"), "outer samples wait asynchronously");
+        require(queue.contains("job.level.getChunkSource().getChunkNow(") && !queue.contains("job.level.hasChunk(") && !queue.contains(".join()") && queue.contains("job.release()"), "nonblocking loaded-chunk checks and ticket release");
         require(boss.contains("BudgetedTerrainWork.submit") && boss.contains("scope.equals(preparedArena)"), "world arena budgeted and readiness gates combat");
         System.out.println("Dungeon optimization regression assertions: " + checks);
     }

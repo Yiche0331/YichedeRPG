@@ -12,5 +12,8 @@ public final class ModTerrainTickets {
     /** Loading only, never simulation or persistence. Expires promptly if a job stops renewing. */
     public static final Supplier<TicketType> ENCOUNTER_TERRAIN =
             TICKET_TYPES.register("encounter_terrain", () -> new TicketType(40L, TicketType.FLAG_LOADING));
+    /** Short-lived shared read-ahead; never remove another job's renewable encounter ticket. */
+    public static final Supplier<TicketType> PRELOAD =
+            TICKET_TYPES.register("terrain_preload", () -> new TicketType(60L, TicketType.FLAG_LOADING));
     private ModTerrainTickets() {}
 }

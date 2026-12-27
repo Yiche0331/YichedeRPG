@@ -26,6 +26,9 @@ public class HubRaidSavedData extends SavedData {
     boolean active;
     boolean warning;
     boolean manualChallengeWindow;
+    // An accepted request is saved before asynchronous defense discovery. No timer runs yet.
+    String pendingRaidReason = "";
+    boolean pendingRaidForced;
     boolean paused;
     boolean forced;
     boolean bossSpawned;
@@ -77,6 +80,10 @@ public class HubRaidSavedData extends SavedData {
         data.enabled = tag.getBooleanOr("Enabled", false);
         data.active = tag.getBooleanOr("Active", false);
         data.warning = tag.getBooleanOr("Warning", false);
+        if (!data.active) {
+            data.pendingRaidReason = tag.getStringOr("PendingRaidReason", "");
+            data.pendingRaidForced = !data.pendingRaidReason.isEmpty() && tag.getBooleanOr("PendingRaidForced", false);
+        }
         data.manualChallengeWindow = tag.getBooleanOr("ManualChallengeWindow", false);
         data.paused = tag.getBooleanOr("Paused", false);
         data.forced = tag.getBooleanOr("Forced", false);
@@ -139,6 +146,10 @@ public class HubRaidSavedData extends SavedData {
         tag.putBoolean("Enabled", enabled);
         tag.putBoolean("Active", active);
         tag.putBoolean("Warning", warning);
+        if (!active && !pendingRaidReason.isEmpty()) {
+            tag.putString("PendingRaidReason", pendingRaidReason);
+            tag.putBoolean("PendingRaidForced", pendingRaidForced);
+        }
         tag.putBoolean("ManualChallengeWindow", manualChallengeWindow);
         tag.putBoolean("Paused", paused);
         tag.putBoolean("Forced", forced);
@@ -201,6 +212,8 @@ public class HubRaidSavedData extends SavedData {
     }
 
     public void resetRaidState() {
+        pendingRaidReason = "";
+        pendingRaidForced = false;
         active = false;
         warning = false;
         manualChallengeWindow = false;

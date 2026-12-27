@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.warship;
 
+import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.platform.RpgNetworkBridge;
 import com.yichede.yichederrpg.party.PartyAPI;
 import com.yichede.yichederrpg.registry.ModParticles;
@@ -95,6 +96,9 @@ public final class SpiritWarshipEntity extends Entity {
     private final Map<BlockPos, ShipBlockData> equipmentIndex = new HashMap<>();
     private final Map<Block, Integer> blockCounts = new HashMap<>();
     private Boolean hullConnected;
+    private final WarshipBottomIndex bottom = new WarshipBottomIndex();
+    private long topologyVersion;
+    private List<BlockPos> orderedTanks;
     private static boolean equipment(BlockState state) {
         return state.getBlock() instanceof WarshipEngineBlock || state.getBlock() instanceof WarshipWeaponBlock
                 || state.is(WarshipContent.CORE.get()) || state.is(WarshipContent.HELM.get())
@@ -402,6 +406,8 @@ public final class SpiritWarshipEntity extends Entity {
 
     public void setShadowAnchor(BlockPos shadowAnchor) {
         unregisterShadowOwner();
+        orderedTanks = null;
+        topologyVersion++;
         this.shadowAnchor = shadowAnchor == null ? BlockPos.ZERO : shadowAnchor.immutable();
         registerShadowOwner();
     }
@@ -611,7 +617,7 @@ public final class SpiritWarshipEntity extends Entity {
 
     @Override
     public void tick() {
-        try { tickShip(); }
+        try (var timing = level().isClientSide() ? null : RpgPerformance.SHIPS.sample()) { tickShip(); }
         finally { WarshipCrewIndex.update(this); }
     }
 
@@ -789,11 +795,9 @@ public final class SpiritWarshipEntity extends Entity {
         if (getY() - distance <= level().getMinY() + 1.0D) {
             return false;
         }
-        Set<BlockPos> occupied = blockIndex.keySet();
-        for (ShipBlockData block : blocks) {
-            BlockPos local = block.localPos();
-            if (occupied.contains(local.below())
-                    || block.state().getCollisionShape(level(), BlockPos.ZERO).isEmpty()) {
+        for (BlockPos local : bottom.exposed()) {
+            ShipBlockData block = blockIndex.get(local);
+            if (block.state().getCollisionShape(level(), BlockPos.ZERO).isEmpty()) {
                 continue;
             }
             Vec3 center = localToWorld(Vec3.atCenterOf(local));
@@ -1016,10 +1020,11 @@ public final class SpiritWarshipEntity extends Entity {
     public void relinkFuelNetwork() {
         diagnosticsDirty = true;
         mass = blocks.size();
-        thrust = calculateStructureThrust(blockIndex.keySet());
+        thrust = calculateStructureThrust(blockIndex.keySet(), Set.of());
         ShipBlockData primary = blockIndex.get(helmLocal);
         if (primary == null || !primary.state().is(WarshipContent.HELM.get())) {
-            blocks.stream().filter(b -> b.state().is(WarshipContent.HELM.get())).findFirst().ifPresent(b -> {
+            equipmentIndex.values().stream().filter(b -> b.state().is(WarshipContent.HELM.get()))
+                    .min(java.util.Comparator.comparingInt(b -> blockListIndexes.get(b.localPos()))).ifPresent(b -> {
                 helmLocal = b.localPos();
                 entityData.set(BOW, b.state().getValue(WarshipHelmBlock.FACING).getOpposite().get2DDataValue());
             });
@@ -1033,24 +1038,22 @@ public final class SpiritWarshipEntity extends Entity {
         if (shadow == null || shadowAnchor.equals(BlockPos.ZERO)) {
             return;
         }
-        BlockPos coreLocal = null;
-        List<BlockPos> tankPositions = new ArrayList<>();
-        int racks = 0;
-        for (ShipBlockData block : equipmentIndex.values().stream()
-                .sorted(java.util.Comparator.comparingInt(b -> blockListIndexes.get(b.localPos()))).toList()) {
-            if (block.state().is(WarshipContent.CORE.get())) {
-                coreLocal = block.localPos();
-            } else if (block.state().is(WarshipContent.FUEL_TANK.get())) {
-                tankPositions.add(shadowAnchor.offset(block.localPos()));
-            } else if (block.state().is(WarshipContent.FUEL_RACK.get())) {
-                racks++;
-            }
+        if (orderedTanks == null) {
+            // Preserve installation order (including swap-removal) for the eight active tank slots.
+            orderedTanks = equipmentIndex.values().stream().filter(b -> b.state().is(WarshipContent.FUEL_TANK.get()))
+                    .sorted(java.util.Comparator.comparingInt(b -> blockListIndexes.get(b.localPos())))
+                    .limit(WarshipCoreBlockEntity.MAX_TANKS).map(b -> shadowAnchor.offset(b.localPos())).toList();
+        }
+        if (coreLocal == null || !blockIndex.containsKey(coreLocal)
+                || !blockIndex.get(coreLocal).state().is(WarshipContent.CORE.get())) {
+            coreLocal = equipmentIndex.values().stream().filter(b -> b.state().is(WarshipContent.CORE.get()))
+                    .map(ShipBlockData::localPos).findFirst().orElse(null);
         }
         if (coreLocal != null && shadow.getBlockEntity(shadowAnchor.offset(coreLocal))
                 instanceof WarshipCoreBlockEntity core) {
-            this.coreLocal = coreLocal;
+            pendingNetworkMask &= ~NETWORK_FUEL;
             core.setAttachedShipId(getUUID());
-            core.configureModules(tankPositions, racks);
+            core.configureModules(orderedTanks, countBlocks(WarshipContent.FUEL_RACK.get()));
         }
     }
 
@@ -1095,7 +1098,7 @@ public final class SpiritWarshipEntity extends Entity {
         int restored = Math.max(1, generators * SHIELD_RECHARGE_PER_GENERATOR);
         entityData.set(SHIELD, Math.min(maxShield(), shield() + restored));
         if (level() instanceof ServerLevel serverLevel && tickCount % 20 == 0) {
-            for (ShipBlockData block : blocks) {
+            for (ShipBlockData block : equipmentIndex.values()) {
                 if (!block.state().is(WarshipContent.SHIELD_GENERATOR.get())) {
                     continue;
                 }
@@ -1482,9 +1485,17 @@ public final class SpiritWarshipEntity extends Entity {
     }
 
     public boolean safeBreakBlock(ServerPlayer player, BlockPos localPos) {
+        try (var timing = RpgPerformance.REFIT.sample()) {
+            return breakFromHull(player, localPos);
+        }
+    }
+
+    private boolean breakFromHull(ServerPlayer player, BlockPos localPos) {
         if (!canModify(player) || !systemsReady() || !(level() instanceof ServerLevel sourceLevel)) {
             return false;
         }
+        // During a nested placement event the shadow may still be rolled back. Never validate a stale hull.
+        if (!pendingShadowRefresh.isEmpty()) return false;
         ShipBlockData target = findBlock(localPos);
         if (target == null) {
             return false;
@@ -1501,20 +1512,20 @@ public final class SpiritWarshipEntity extends Entity {
                 || target.state().getBlock() instanceof net.minecraft.world.level.block.DoorBlock) {
             return safeBreakEquipment(player, localPos, sourceLevel);
         }
-        // Module links may be waiting for the batched refresh from a preceding edit.
-        relinkFuelNetwork();
-        Validation validation = validateRemoval(Set.of(localPos));
-        if (!validation.valid()) {
-            player.sendSystemMessage(Component.translatable(validation.messageKey()));
-            return false;
-        }
         ServerLevel shadow = sourceLevel.getServer().getLevel(WarshipDimensions.MACHINE_SPACE);
         if (shadow == null || shadowAnchor.equals(BlockPos.ZERO)) {
             return false;
         }
         BlockPos shadowPos = shadowAnchor.offset(localPos);
         BlockState state = shadow.getBlockState(shadowPos);
-        if (state.isAir()) {
+        if (state.isAir() || !state.is(target.state().getBlock())) return false;
+        // A working furnace, redstone component or rotating engine can change state between syncs.
+        // Refresh the same block before proving connectivity; a replacement must be targeted again.
+        if (!state.equals(target.state())) refreshLocalBlock(shadow, localPos);
+        relinkFuelNetwork();
+        Validation validation = validateRemoval(Set.of(localPos));
+        if (!validation.valid()) {
+            player.sendSystemMessage(Component.translatable(validation.messageKey()));
             return false;
         }
         var breakEvent = net.neoforged.neoforge.common.CommonHooks.fireBlockBreak(
@@ -1522,9 +1533,10 @@ public final class SpiritWarshipEntity extends Entity {
         if (breakEvent.isCanceled()) {
             return false;
         }
-        relinkFuelNetwork();
-        validation = validateRemoval(Set.of(localPos));
-        if (!validation.valid() || !shadow.getBlockState(shadowPos).equals(state)) return false;
+        if (!canModify(player) || !systemsReady() || !shadowAnchor.offset(localPos).equals(shadowPos)) return false;
+        if (!shadow.getBlockState(shadowPos).equals(state)) return false;
+        validation = revalidateRemoval(Set.of(localPos), validation);
+        if (!validation.valid()) return false;
         WarshipCoreBlockEntity core = coreBlockEntity();
         if (state.is(WarshipContent.FUEL_TANK.get())
                 && core != null && !core.evacuateTank(shadowPos)) {
@@ -1616,7 +1628,8 @@ public final class SpiritWarshipEntity extends Entity {
             BlockState state = shadow.getBlockState(pos);
             // Refuse damaged/foreign footprints rather than deleting unrelated blocks.
             if (!offset.equals(BlockPos.ZERO) && !state.is(partBlock)) return false;
-            if (!blockIndex.containsKey(pos.subtract(shadowAnchor))) return false;
+            ShipBlockData indexed = blockIndex.get(pos.subtract(shadowAnchor));
+            if (indexed == null || !state.is(indexed.state().getBlock())) return false;
             BlockEntity be = shadow.getBlockEntity(pos);
             removal.add(pos.subtract(shadowAnchor));
             snapshots.add(new ShipBlockData(pos, state, be == null ? null : be.saveWithFullMetadata(shadow.registryAccess())));
@@ -1638,7 +1651,8 @@ public final class SpiritWarshipEntity extends Entity {
             if (!java.util.Objects.equals(block.blockEntityTag(), current == null ? null
                     : current.saveWithFullMetadata(shadow.registryAccess()))) return false;
         }
-        validation = validateRemoval(removal);
+        if (!canModify(player) || !systemsReady() || !shadowAnchor.offset(hit).equals(clicked)) return false;
+        validation = revalidateRemoval(removal, validation);
         if (!validation.valid()) return false;
         BlockState anchorState = shadow.getBlockState(anchor);
         BlockEntity anchorEntity = shadow.getBlockEntity(anchor);
@@ -1682,41 +1696,59 @@ public final class SpiritWarshipEntity extends Entity {
         return true;
     }
 
-    private Validation validateRemoval(Set<BlockPos> removedPositions) {
-        Set<BlockPos> occupied = new HashSet<>();
-        BlockPos corePos = null;
-        int helms = 0;
-        int tanks = 0;
-        int racks = 0;
-        for (ShipBlockData block : blocks) {
-            if (removedPositions.contains(block.localPos())) {
-                continue;
-            }
-            occupied.add(block.localPos());
-            if (block.state().is(WarshipContent.CORE.get())) corePos = block.localPos();
-            if (block.state().is(WarshipContent.HELM.get())) helms++;
-            if (block.state().is(WarshipContent.FUEL_TANK.get())) tanks++;
-            if (block.state().is(WarshipContent.FUEL_RACK.get())) racks++;
-        }
-        int remainingThrust = calculateStructureThrust(occupied);
-        WarshipCoreBlockEntity core = coreBlockEntity();
-        String error = WarshipRefitRules.removalError(occupied, corePos, helms, isParked(), remainingThrust,
-                core != null && core.canReduceTo(tanks, racks));
-        if (error != null) return Validation.failure(error);
-        return new Validation(true, "", remainingThrust);
+    private Validation validateRemoval(Set<BlockPos> removal) {
+        return checkRemoval(removal, false);
     }
 
-    private int calculateStructureThrust(Set<BlockPos> occupied) {
+    private Validation revalidateRemoval(Set<BlockPos> removal, Validation proof) {
+        // Our own NeoForge break hooks enqueue the original positions before anything is removed.
+        // They are refreshed explicitly on success. An unrelated pending edit must settle first.
+        for (BlockPos pos : removal) pendingShadowRefresh.remove(shadowAnchor.offset(pos));
+        if (!pendingShadowRefresh.isEmpty()) return Validation.failure("message.yichederrpg.warship.break_split_denied");
+        if (!proof.valid() || proof.version() != topologyVersion || !proof.removal().equals(removal)
+                || (pendingNetworkMask & NETWORK_FUEL) != 0) {
+            relinkFuelNetwork();
+            return validateRemoval(removal);
+        }
+        return checkRemoval(removal, true);
+    }
+
+    private Validation checkRemoval(Set<BlockPos> removal, boolean connectedProof) {
+        WarshipCoreBlockEntity core = coreBlockEntity();
+        if (core == null || countBlocks(WarshipContent.CORE.get()) != 1
+                || coreLocal == null || !equipmentIndex.containsKey(coreLocal)
+                || !equipmentIndex.get(coreLocal).state().is(WarshipContent.CORE.get())) {
+            return Validation.failure("message.yichederrpg.warship.break_core_denied");
+        }
+        int helms = countBlocks(WarshipContent.HELM.get());
+        int tanks = countBlocks(WarshipContent.FUEL_TANK.get());
+        int racks = countBlocks(WarshipContent.FUEL_RACK.get());
+        for (BlockPos pos : removal) {
+            ShipBlockData block = blockIndex.get(pos);
+            if (block == null) return Validation.failure("message.yichederrpg.warship.break_split_denied");
+            if (block.state().is(WarshipContent.HELM.get())) helms--;
+            if (block.state().is(WarshipContent.FUEL_TANK.get())) tanks--;
+            if (block.state().is(WarshipContent.FUEL_RACK.get())) racks--;
+        }
+        int remainingThrust = calculateStructureThrust(blockIndex.keySet(), removal);
+        String error = WarshipRefitRules.removalError(blockIndex.keySet(), removal, coreLocal, helms,
+                isParked(), remainingThrust, core.canReduceTo(tanks, racks), connectedProof);
+        if (error != null) return Validation.failure(error);
+        return new Validation(true, "", remainingThrust, topologyVersion, Set.copyOf(removal));
+    }
+
+    private int calculateStructureThrust(Set<BlockPos> occupied, Set<BlockPos> removed) {
         int total = 0;
         for (ShipBlockData block : equipmentIndex.values()) {
-            if (!occupied.contains(block.localPos())
+            if (removed.contains(block.localPos()) || !occupied.contains(block.localPos())
                     || !(block.state().getBlock() instanceof WarshipEngineBlock engine)) {
                 continue;
             }
             Direction outlet = engine.outletDirection(block.state());
             boolean clear = true;
             for (int distance = 1; distance <= 3; distance++) {
-                if (occupied.contains(block.localPos().relative(outlet, distance))) {
+                BlockPos exhaust = block.localPos().relative(outlet, distance);
+                if (!removed.contains(exhaust) && occupied.contains(exhaust)) {
                     clear = false;
                     break;
                 }
@@ -1901,6 +1933,8 @@ public final class SpiritWarshipEntity extends Entity {
         hullBoundsDirty = true;
         blockIndex.clear();
         equipmentIndex.clear(); blockCounts.clear(); hullConnected = null;
+        orderedTanks = null;
+        topologyVersion++;
         blockListIndexes.clear();
         visibleBlocks.clear();
         for (int index = 0; index < blocks.size(); index++) {
@@ -1910,6 +1944,7 @@ public final class SpiritWarshipEntity extends Entity {
             blockCounts.merge(block.state().getBlock(), 1, Integer::sum);
             blockListIndexes.put(block.localPos(), index);
         }
+        bottom.rebuild(blockIndex.keySet());
         for (ShipBlockData block : blocks) {
             if (isVisible(block.localPos())) {
                 visibleBlocks.add(block.localPos());
@@ -1919,7 +1954,16 @@ public final class SpiritWarshipEntity extends Entity {
 
     private void replaceIndexedBlock(BlockPos localPos, ShipBlockData replacement) {
         ShipBlockData old = blockIndex.get(localPos);
+        if (old == null && replacement == null) return;
+        if (old == null || replacement == null || !old.state().equals(replacement.state())) {
+            topologyVersion++;
+            if ((old != null && old.state().is(WarshipContent.FUEL_TANK.get()))
+                    || (replacement != null && replacement.state().is(WarshipContent.FUEL_TANK.get()))) {
+                orderedTanks = null;
+            }
+        }
         if ((old == null) != (replacement == null)) {
+            bottom.changed(blockIndex.keySet(), localPos, replacement != null);
             // For pure additions, preserve the connectivity proof using the six local neighbours.
             if (replacement != null && Boolean.TRUE.equals(hullConnected))
                 hullConnected = WarshipRefitRules.additionsConnected(blockIndex.keySet(), Set.of(localPos));
@@ -1956,6 +2000,7 @@ public final class SpiritWarshipEntity extends Entity {
         blockIndex.remove(localPos);
         blockListIndexes.remove(localPos);
         if (index < lastIndex) {
+            if (last.state().is(WarshipContent.FUEL_TANK.get())) orderedTanks = null;
             blocks.set(index, last);
             blockListIndexes.put(last.localPos(), index);
         }
@@ -2175,9 +2220,9 @@ public final class SpiritWarshipEntity extends Entity {
     private record LocalHit(ShipBlockData block, Direction face, Vec3 fractional) {
     }
 
-    private record Validation(boolean valid, String messageKey, int remainingThrust) {
+    private record Validation(boolean valid, String messageKey, int remainingThrust, long version, Set<BlockPos> removal) {
         private static Validation failure(String messageKey) {
-            return new Validation(false, messageKey, 0);
+            return new Validation(false, messageKey, 0, -1L, Set.of());
         }
     }
 

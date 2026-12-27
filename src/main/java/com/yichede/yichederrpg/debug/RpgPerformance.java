@@ -1,0 +1,103 @@
+package com.yichede.yichederrpg.debug;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/** Server-thread-only rolling totals. No player identities, worlds or per-event history. */
+public enum RpgPerformance {
+    ATTRIBUTES("屬性更新"), SKILLS("被動技能"), MONSTERS("怪物更新"),
+    SHIPS("戰艦運作"), REFIT("戰艦拆除"), BULLETS("槍械彈道"), VISUALS("特效送出"),
+    DUNGEON("副本入場與維護"), TERRAIN("遭遇場地施工"), RAID("空島防衛"), PIPES("靈液管網");
+
+    private static final int WINDOW = 1200;
+    private static final RpgPerformance[] SYSTEMS = values();
+    private static int cursor, ticks;
+    private static boolean running;
+    private static Thread owner;
+
+    private final String label;
+    private final long[] times = new long[WINDOW];
+    private final long[] counts = new long[WINDOW];
+    private long pendingTime, pendingCount;
+
+    RpgPerformance(String label) { this.label = label; }
+
+    /** With profiling off, try-with-resources receives null: no clock read, closure or allocation. */
+    public Scope sample() {
+        if (!running || Thread.currentThread() != owner) return null;
+        return new Scope();
+    }
+
+    public final class Scope implements AutoCloseable {
+        private final long start = System.nanoTime();
+        private Scope() {}
+        @Override public void close() {
+            record(System.nanoTime() - start);
+        }
+    }
+
+    void record(long nanos) {
+        pendingTime += nanos;
+        pendingCount++;
+    }
+
+    public static void start() {
+        clear();
+        running = true;
+        owner = Thread.currentThread();
+    }
+
+    public static void stop() {
+        running = false;
+        owner = null;
+    }
+
+    public static void clear() {
+        cursor = ticks = 0;
+        for (var metric : SYSTEMS) {
+            metric.pendingTime = metric.pendingCount = 0;
+            Arrays.fill(metric.times, 0);
+            Arrays.fill(metric.counts, 0);
+        }
+    }
+
+    public static void finishTick() {
+        if (!running || Thread.currentThread() != owner) return;
+        for (var metric : SYSTEMS) {
+            metric.times[cursor] = metric.pendingTime;
+            metric.counts[cursor] = metric.pendingCount;
+            metric.pendingTime = metric.pendingCount = 0;
+        }
+        cursor = (cursor + 1) % WINDOW;
+        ticks = Math.min(ticks + 1, WINDOW);
+    }
+
+    record Stats(long calls, double mean, long p95, long peak) {}
+
+    Stats stats() {
+        if (ticks == 0) return new Stats(0, 0, 0, 0);
+        long[] copy = Arrays.copyOf(times, ticks);
+        Arrays.sort(copy);
+        long calls = 0, total = 0;
+        for (int i = 0; i < ticks; i++) {
+            calls += counts[i];
+            total += times[i];
+        }
+        return new Stats(calls, (double) total / ticks, copy[(ticks * 95 - 1) / 100], copy[ticks - 1]);
+    }
+
+    public static List<String> report() {
+        List<String> lines = new ArrayList<>();
+        lines.add("[RPG] " + (running ? "採樣中" : "已停止") + "｜近 " + ticks + " 刻｜平均 / P95 / 最高 ms/刻｜呼叫數");
+        for (var metric : SYSTEMS) {
+            Stats s = metric.stats();
+            if (s.calls == 0) continue;
+            lines.add(String.format(Locale.ROOT, "%s：%.4f / %.4f / %.4f｜%d",
+                    metric.label, s.mean / 1e6, s.p95 / 1e6, s.peak / 1e6, s.calls));
+        }
+        if (ticks == 0) lines.add("使用 /rpg perf start 開始，稍後輸入 /rpg perf 查看。");
+        return lines;
+    }
+}
