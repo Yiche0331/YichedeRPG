@@ -1022,7 +1022,7 @@ public class DungeonManager {
         return future;
     }
 
-    record BlockEdit(BlockPos pos, BlockState state, int flags) {
+    record BlockEdit(BlockPos pos, BlockState state, int flags) implements DungeonTemplate.Edit {
     }
 
     private record PreparedDungeonSlot(DungeonType type, ResourceKey<Level> levelKey, BlockPos spawnCenter) {
@@ -1153,11 +1153,17 @@ public class DungeonManager {
         }
     }
 
+    private static int applyPreparationEdits(ServerLevel level, List<? extends DungeonTemplate.Edit> edits,
+                                             int index, int budget) {
+        return DungeonTemplate.applySlice(edits, index, budget, level::getBlockState,
+                edit -> level.setBlock(edit.pos(), edit.state(), edit.flags()));
+    }
+
     private static final class PoolBlockEditTask implements PoolPrepTask {
-        private final List<BlockEdit> edits;
+        private final List<? extends DungeonTemplate.Edit> edits;
         private int index;
 
-        private PoolBlockEditTask(List<BlockEdit> edits) {
+        private PoolBlockEditTask(List<? extends DungeonTemplate.Edit> edits) {
             this.edits = edits;
         }
 
@@ -1168,12 +1174,7 @@ public class DungeonManager {
                 return true;
             }
 
-            int applied = 0;
-            while (index < edits.size() && applied < POOL_PREP_BLOCKS_PER_TICK) {
-                BlockEdit edit = edits.get(index++);
-                level.setBlock(edit.pos(), edit.state(), edit.flags());
-                applied++;
-            }
+            index = applyPreparationEdits(level, edits, index, POOL_PREP_BLOCKS_PER_TICK);
             return index >= edits.size();
         }
     }
@@ -1425,10 +1426,10 @@ public class DungeonManager {
     }
 
     private static final class BlockEditTask implements DungeonPrepTask {
-        private final List<BlockEdit> edits;
+        private final List<? extends DungeonTemplate.Edit> edits;
         private int index;
 
-        private BlockEditTask(List<BlockEdit> edits) {
+        private BlockEditTask(List<? extends DungeonTemplate.Edit> edits) {
             this.edits = edits;
         }
 
@@ -1440,12 +1441,7 @@ public class DungeonManager {
                 return true;
             }
 
-            int applied = 0;
-            while (index < edits.size() && applied < PREP_BLOCKS_PER_TICK) {
-                BlockEdit edit = edits.get(index++);
-                level.setBlock(edit.pos(), edit.state(), edit.flags());
-                applied++;
-            }
+            index = applyPreparationEdits(level, edits, index, PREP_BLOCKS_PER_TICK);
             return index >= edits.size();
         }
     }
@@ -2014,19 +2010,13 @@ public class DungeonManager {
         return DungeonSpawnPlatformLayout.create(type, center);
     }
 
-    private static List<BlockEdit> createAncientCaveArenaEdits(BlockPos spawnCenter) {
+    private static List<AncientCaveArenaLayout.Placement> createAncientCaveArenaEdits(BlockPos spawnCenter) {
         BlockPos eventCenter = AncientCaveArenaLayout.centerForSpawn(spawnCenter);
-        return AncientCaveArenaLayout.createPlacements(eventCenter).stream()
-                .map(placement -> new BlockEdit(placement.pos(), placement.state(), placement.flags()))
-                .toList();
+        return AncientCaveArenaLayout.createPlacements(eventCenter);
     }
 
-    private static List<BlockEdit> createHerbRealmEdits(BlockPos center) {
-        List<BlockEdit> edits = new ArrayList<>();
-        for (HerbRealmDungeon.Edit edit : HerbRealmDungeon.createPreparationEdits(center, RANDOM)) {
-            edits.add(new BlockEdit(edit.pos(), edit.state(), edit.flags()));
-        }
-        return edits;
+    private static List<HerbRealmDungeon.Edit> createHerbRealmEdits(BlockPos center) {
+        return HerbRealmDungeon.createPreparationEdits(center, RANDOM);
     }
 
     private static List<BlockEdit> createSpikeCageEdits(EndSpikeFeature.EndSpike spike) {

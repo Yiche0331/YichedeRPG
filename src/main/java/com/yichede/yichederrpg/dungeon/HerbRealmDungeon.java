@@ -29,10 +29,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.RandomAccess;
 
 public final class HerbRealmDungeon {
     public static final String TYPE_ID = "herb_realm";
@@ -50,17 +52,53 @@ public final class HerbRealmDungeon {
     private HerbRealmDungeon() {
     }
 
-    public record Edit(BlockPos pos, BlockState state, int flags) {
+    public record Edit(BlockPos pos, BlockState state, int flags) implements DungeonTemplate.Edit {
     }
 
     public static List<Edit> createPreparationEdits(BlockPos spawnCenter, Random random) {
-        List<Edit> edits = new ArrayList<>();
-        addEntryPath(edits, spawnCenter);
-        edits.addAll(HerbRealmArenaLayout.createEdits(arenaFloorCenter(spawnCenter)));
-        addSpawnRouteAirWalls(edits, spawnCenter);
-        addHerbField(edits, fieldFloorCenter(spawnCenter), selectHerbs(random));
-        addPortalFrame(edits, fieldPortalFloor(spawnCenter), true);
-        return edits;
+        return new Preparation(List.of(
+                Fixed.ENTRY.at(spawnCenter),
+                HerbRealmArenaLayout.createEdits(arenaFloorCenter(spawnCenter)),
+                Fixed.ROUTE_AND_FIELD.at(spawnCenter),
+                createPlots(fieldFloorCenter(spawnCenter), selectHerbs(random)),
+                Fixed.PORTAL.at(spawnCenter)));
+    }
+
+    private static final class Fixed {
+        static final DungeonTemplate<Edit> ENTRY;
+        static final DungeonTemplate<Edit> ROUTE_AND_FIELD;
+        static final DungeonTemplate<Edit> PORTAL;
+
+        static {
+            List<Edit> edits = new ArrayList<>();
+            addEntryPath(edits, BlockPos.ZERO);
+            ENTRY = new DungeonTemplate<>(edits, Edit::new);
+            edits.clear();
+            addSpawnRouteAirWalls(edits, BlockPos.ZERO);
+            addFieldBase(edits, fieldFloorCenter(BlockPos.ZERO));
+            ROUTE_AND_FIELD = new DungeonTemplate<>(edits, Edit::new);
+            PORTAL = new DungeonTemplate<>(createPortalEdits(fieldPortalFloor(BlockPos.ZERO)), Edit::new);
+        }
+    }
+
+    /** Keep the original overlapping edits in order, without copying the whole arena for every run. */
+    private static final class Preparation extends AbstractList<Edit> implements RandomAccess {
+        private final List<List<Edit>> parts;
+        private final int size;
+
+        Preparation(List<List<Edit>> parts) {
+            this.parts = parts;
+            this.size = parts.stream().mapToInt(List::size).sum();
+        }
+
+        @Override public int size() { return size; }
+        @Override public Edit get(int index) {
+            for (List<Edit> part : parts) {
+                if (index < part.size()) return part.get(index);
+                index -= part.size();
+            }
+            throw new IndexOutOfBoundsException();
+        }
     }
 
     public static boolean spawnGatekeeper(ServerLevel level, BlockPos spawnCenter, int targetLevel) {
@@ -179,7 +217,7 @@ public final class HerbRealmDungeon {
         return new BlockPos(Mth.floor(info.centerX()), SPAWN_CENTER_Y, Mth.floor(info.centerZ()));
     }
 
-    private static void addEntryPath(List<Edit> edits, BlockPos spawnCenter) {
+    static void addEntryPath(List<Edit> edits, BlockPos spawnCenter) {
         BlockState floor = Blocks.BEDROCK.defaultBlockState();
         BlockState rail = Blocks.BEDROCK.defaultBlockState();
         int floorY = spawnCenter.getY() + FLOOR_OFFSET_Y;
@@ -200,7 +238,7 @@ public final class HerbRealmDungeon {
         }
     }
 
-    private static void addSpawnRouteAirWalls(List<Edit> edits, BlockPos spawnCenter) {
+    static void addSpawnRouteAirWalls(List<Edit> edits, BlockPos spawnCenter) {
         BlockState barrier = Blocks.BARRIER.defaultBlockState();
         int platformRadius = 5;
         int stairLength = 10;
@@ -249,11 +287,10 @@ public final class HerbRealmDungeon {
         }
     }
 
-    private static void addHerbField(List<Edit> edits, BlockPos center, List<BlockState> herbs) {
+    static void addFieldBase(List<Edit> edits, BlockPos center) {
         BlockState platform = Blocks.BEDROCK.defaultBlockState();
         BlockState path = Blocks.BEDROCK.defaultBlockState();
         BlockState border = Blocks.OAK_FENCE.defaultBlockState();
-        BlockState farmland = ModBlocks.SPIRIT_FARMLAND.get().defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7);
 
         int minX = center.getX() - 18;
         int maxX = center.getX() + 18;
@@ -273,9 +310,15 @@ public final class HerbRealmDungeon {
             }
         }
 
+    }
+
+    static List<Edit> createPlots(BlockPos center, List<BlockState> herbs) {
+        List<Edit> edits = new ArrayList<>(810);
+        BlockState farmland = ModBlocks.SPIRIT_FARMLAND.get().defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7);
         addHerbPlot(edits, center.offset(-10, 0, 4), 8, 14, herbs.get(0), farmland);
         addHerbPlot(edits, center.offset(0, 0, 4), 8, 14, herbs.get(1), farmland);
         addHerbPlot(edits, center.offset(10, 0, 4), 8, 14, herbs.get(2), farmland);
+        return edits;
     }
 
     private static void addHerbPlot(List<Edit> edits, BlockPos center, int halfWidth, int halfLength, BlockState herb, BlockState farmland) {
@@ -317,7 +360,7 @@ public final class HerbRealmDungeon {
         return centers;
     }
 
-    private static List<BlockState> selectHerbs(Random random) {
+    static List<BlockState> selectHerbs(Random random) {
         List<HerbCropBlock> crops = new ArrayList<>(List.of(
                 ModBlocks.BLOODBUD_HERB.get(),
                 ModBlocks.MANADEW_FLOWER.get(),
@@ -368,7 +411,7 @@ public final class HerbRealmDungeon {
                 80, 0.7D, 1.1D, 0.12D, 0.05D);
     }
 
-    private static List<Edit> createPortalEdits(BlockPos floor) {
+    static List<Edit> createPortalEdits(BlockPos floor) {
         List<Edit> edits = new ArrayList<>();
         addPortalFrame(edits, floor, true);
         return edits;

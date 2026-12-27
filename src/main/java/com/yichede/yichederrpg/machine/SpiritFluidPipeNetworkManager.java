@@ -60,10 +60,8 @@ public final class SpiritFluidPipeNetworkManager implements PipeNetworkAPI {
             if (handler != null) ports.add(new FluidTransferCycle.Port(endpoint.machinePos, endpoint.pipePos, handler,
                     mode.allowsInsert(), mode.allowsExtract()));
         }
-        Map<BlockPos, Set<BlockPos>> reachable = new HashMap<>();
         var result = FluidTransferCycle.transfer(ports, TRANSFER_PER_CYCLE, network.sourceCursor++, network.targetCursor++,
-                (from, to) -> !network.directional || reachable.computeIfAbsent((BlockPos) from,
-                        start -> FluidPipeRouting.reachable(network.edges, start)).contains(to));
+                network::canReach);
         if (!result.fluid().isEmpty()) {
             for (BlockPos position : network.pipes) {
                 if (loaded(level, position) && level.getBlockEntity(position) instanceof SpiritFluidPipeBlockEntity pipe)
@@ -119,11 +117,11 @@ public final class SpiritFluidPipeNetworkManager implements PipeNetworkAPI {
         PipeNetwork finish() {
             var orderedEndpoints = endpoints.stream().sorted(Comparator.comparingLong((Endpoint e) -> e.machinePos.asLong())
                     .thenComparingInt(e -> e.machineSide.ordinal())).toList();
-            return new PipeNetwork(Set.copyOf(pipes), orderedEndpoints, Map.copyOf(edges), Set.copyOf(watchedChunks), directional);
+            return new PipeNetwork(Set.copyOf(pipes), orderedEndpoints, edges, Set.copyOf(watchedChunks), directional);
         }
     }
 
-    private static final class LevelCache {
+    static final class LevelCache {
         private static final int REBUILD_PIPES_PER_TICK = 4096;
         private final Map<BlockPos, PipeNetwork> byPipe = new HashMap<>();
         private final Map<Long, Set<PipeNetwork>> byChunk = new HashMap<>();
@@ -147,24 +145,28 @@ public final class SpiritFluidPipeNetworkManager implements PipeNetworkAPI {
                 if (!building.queue.isEmpty()) return null;
                 PipeNetwork built = building.finish();
                 building = null;
-                for (BlockPos pipe : built.pipes) invalidateAt(pipe);
-                for (BlockPos pipe : built.pipes) byPipe.put(pipe, built);
-                for (long chunk : built.watchedChunks) byChunk.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(built);
+                index(built);
                 existing = byPipe.get(pos);
                 if (existing != null) return existing;
             }
             return null;
         }
-        private void invalidateAt(BlockPos pos) {
+        void index(PipeNetwork built) {
+            for (BlockPos pipe : built.pipes) invalidateAt(pipe);
+            for (BlockPos pipe : built.pipes) byPipe.put(pipe, built);
+            for (long chunk : built.watchedChunks) byChunk.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(built);
+        }
+        void invalidateAt(BlockPos pos) {
             if (building != null && building.pipes.contains(pos)) building = null;
             PipeNetwork network = byPipe.get(pos);
             if (network != null) remove(network);
         }
-        private void invalidateChunk(long chunk) {
+        void invalidateChunk(long chunk) {
             if (building != null && building.watchedChunks.contains(chunk)) building = null;
             for (PipeNetwork network : Set.copyOf(byChunk.getOrDefault(chunk, Set.of()))) remove(network);
         }
         private void remove(PipeNetwork network) {
+            if (network.routes != null) network.routes.clear();
             for (BlockPos pipe : network.pipes) byPipe.remove(pipe, network);
             for (long chunk : network.watchedChunks) {
                 Set<PipeNetwork> networks = byChunk.get(chunk);
@@ -172,18 +174,21 @@ public final class SpiritFluidPipeNetworkManager implements PipeNetworkAPI {
             }
         }
     }
-    private static final class PipeNetwork {
+    static final class PipeNetwork {
         final Set<BlockPos> pipes;
         final List<Endpoint> endpoints;
-        final Map<BlockPos, List<BlockPos>> edges;
         final Set<Long> watchedChunks;
-        final boolean directional;
+        final PipeReachability<BlockPos> routes;
         long lastTransferTick = Long.MIN_VALUE;
         int sourceCursor, targetCursor;
         PipeNetwork(Set<BlockPos> pipes, List<Endpoint> endpoints, Map<BlockPos, List<BlockPos>> edges, Set<Long> watchedChunks, boolean directional) {
-            this.pipes = pipes; this.endpoints = endpoints; this.edges = edges; this.watchedChunks = watchedChunks;
-            this.directional = directional;
+            this.pipes = pipes; this.endpoints = endpoints; this.watchedChunks = watchedChunks;
+            // All endpoints in an undirected connected component can exchange fluid.
+            routes = directional ? new PipeReachability<>(edges) : null;
+        }
+        boolean canReach(Object from, Object to) {
+            return routes == null || routes.canReach((BlockPos) from, (BlockPos) to);
         }
     }
-    private record Endpoint(BlockPos pipePos, Direction pipeSide, BlockPos machinePos, Direction machineSide) {}
+    record Endpoint(BlockPos pipePos, Direction pipeSide, BlockPos machinePos, Direction machineSide) {}
 }

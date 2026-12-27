@@ -5,6 +5,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import static com.yichede.yichederrpg.dungeon.DungeonManager.SPAWN_PLATFORM_RADIUS;
 import static com.yichede.yichederrpg.dungeon.DungeonManager.SPAWN_STAIR_LENGTH;
 import com.yichede.yichederrpg.dungeon.DungeonManager.BlockEdit;
@@ -12,9 +14,16 @@ import com.yichede.yichederrpg.dungeon.DungeonManager.DungeonType;
 
 /** Pure placement planning; world writes remain in DungeonManager's budgeted queue. */
 final class DungeonSpawnPlatformLayout {
+    private static final Map<DungeonType, DungeonTemplate<BlockEdit>> PLATFORMS = new ConcurrentHashMap<>();
+
     private DungeonSpawnPlatformLayout() {}
 
     static List<BlockEdit> create(DungeonType type, BlockPos center) {
+        return PLATFORMS.computeIfAbsent(type, key -> new DungeonTemplate<>(
+                build(key, BlockPos.ZERO), BlockEdit::new)).at(center);
+    }
+
+    private static List<BlockEdit> build(DungeonType type, BlockPos center) {
         BlockState floor = switch (type) {
             case DESERT -> Blocks.SMOOTH_SANDSTONE.defaultBlockState();
             case ICE -> Blocks.PACKED_ICE.defaultBlockState();

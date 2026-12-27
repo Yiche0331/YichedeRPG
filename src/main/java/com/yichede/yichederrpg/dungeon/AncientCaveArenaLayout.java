@@ -39,7 +39,16 @@ public final class AncientCaveArenaLayout {
         );
     }
 
+    private static final class Arena {
+        static final DungeonTemplate<Placement> TEMPLATE = new DungeonTemplate<>(
+                buildPlacements(BlockPos.ZERO), Placement::new);
+    }
+
     public static List<Placement> createPlacements(BlockPos center) {
+        return Arena.TEMPLATE.at(center);
+    }
+
+    static List<Placement> buildPlacements(BlockPos center) {
         List<Placement> placements = new ArrayList<>(DungeonEncounterLayouts.caveShell(center));
         clearLegacyDescendingApproach(placements, center);
         addEntranceApproach(placements, center);
@@ -128,6 +137,6 @@ public final class AncientCaveArenaLayout {
         }
     }
 
-    public record Placement(BlockPos pos, BlockState state, int flags) {
+    public record Placement(BlockPos pos, BlockState state, int flags) implements DungeonTemplate.Edit {
     }
 }

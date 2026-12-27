@@ -49,12 +49,18 @@
 ## 運算邊界
 
 `warship/WarshipRefitRules` 從世界物件擷取整數座標。單格加裝仍只查鄰格；
-多格與拆除後的完整連通檢查透過 `compute/HullConnectivity`，現在唯一實作為
-`JavaHullConnectivity`。輸入是唯讀 XYZ 三元組陣列與種子數，回傳是否可由六面相鄰到達。
+多格與拆除後的完整連通檢查透過 `compute/HullConnectivity`。
+輸入是唯讀 XYZ 三元組陣列與種子數，回傳是否可由六面相鄰到達。
 此介面不收玩家、世界或方塊實體，不保留輸入，也不寫入世界。
 
-若日後量測證實需要原生運算，才在此處加入替代實作，保留 Java 路徑並用相同測例比對。
-目前沒有 Rust 工具鏈、JNI、FFM 或原生程式庫。伺服器仍負責權限、燃料及改裝交易。
+`AdaptiveHullConnectivity` 使用 JAR 內的 Windows x64 函式庫，經 Java 25 FFM 傳送整批座標。
+8,192～32,768 格才使用 Rust；其餘走 `GridHullConnectivity`。超大跨度回到
+`JavaHullConnectivity` 稀疏索引。伺服器仍負責權限、燃料及改裝交易。
+修改 `native/hull.rs` 的簽章時，須同步修改帶版本的符號名稱與 Java 呼叫描述。
+`checkHullJar` 與 `checkHullJarJava` 分別驗證建置選擇與強制 Java 路徑。
+
+工坊 `PipeReachability` 只記住同一拓撲的單向可達性，不快取設備或交易結果。
+副本 `DungeonTemplate` 保存不可變相對座標與方塊狀態；逐場選擇的隨機內容留在工作佇列。
 
 診斷方法與本機結果見 [Java 基準與 Rust 評估](compute-assessment.md)。
 `checkGameplayModules` 在獨立 JVM 以實際事件匯流排驗證兩輪載入、重複載入、卸載與最後階段失敗回滾。

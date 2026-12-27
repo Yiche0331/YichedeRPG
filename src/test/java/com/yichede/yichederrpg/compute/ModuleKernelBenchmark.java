@@ -1,7 +1,10 @@
 package com.yichede.yichederrpg.compute;
 
 import com.yichede.yichederrpg.dungeon.HerbRealmArenaLayout;
+import com.yichede.yichederrpg.dungeon.HerbRealmDungeon;
+import com.yichede.yichederrpg.dungeon.DungeonTemplateTest;
 import com.yichede.yichederrpg.machine.FluidPipeRouting;
+import com.yichede.yichederrpg.machine.PipeReachability;
 import com.yichede.yichederrpg.warship.MaintenanceRegressionTest;
 import com.yichede.yichederrpg.warship.WarshipRefitRules;
 import net.minecraft.core.BlockPos;
@@ -23,11 +26,22 @@ public final class ModuleKernelBenchmark {
             hull(height, true);
         }
         pipes();
-        measure("herb arena plan (no writes)", 43_355, () -> {
-            var plan = HerbRealmArenaLayout.createEdits(BlockPos.ZERO);
-            sink = plan;
-            return plan.size();
-        });
+        BlockPos origin = new BlockPos(4096, 80, -12345);
+        var original = DungeonTemplateTest.uncachedGarden(origin);
+        if (original.size() != 43_355 || !original.equals(HerbRealmArenaLayout.createEdits(origin)))
+            throw new AssertionError("Translated arena plan mismatch");
+        int checksum = walk(original);
+        measure("herb arena original incl. full traversal", checksum,
+                () -> walk(DungeonTemplateTest.uncachedGarden(origin)));
+        measure("herb arena cached incl. full traversal", checksum,
+                () -> walk(HerbRealmArenaLayout.createEdits(origin)));
+    }
+
+    private static int walk(List<HerbRealmDungeon.Edit> plan) {
+        int sum = 1;
+        for (var edit : plan)
+            sum = sum * 31 + Long.hashCode(edit.pos().asLong()) + edit.state().hashCode() + edit.flags();
+        return sum;
     }
 
     private static void hull(int height, boolean split) {
@@ -65,6 +79,26 @@ public final class ModuleKernelBenchmark {
             sink = result;
             return result.size();
         });
+        var target = new BlockPos(63, 0, 63);
+        var starts = new BlockPos[16];
+        for (int i = 0; i < starts.length; i++) starts[i] = new BlockPos(i, 0, 0);
+        measure("directed pipes build index + first query", 1, () ->
+                new PipeReachability<>(edges).canReach(BlockPos.ZERO, target) ? 1 : 0);
+        var indexed = new PipeReachability<>(edges);
+        measure("directed pipes cold index search", 1, () -> {
+            indexed.clear();
+            return indexed.canReach(BlockPos.ZERO, target) ? 1 : 0;
+        });
+        measure("directed pipes old 16 sources", starts.length, () -> {
+            int hits = 0;
+            for (var from : starts) if (FluidPipeRouting.reachable(edges, from).contains(target)) hits++;
+            return hits;
+        });
+        measure("directed pipes cached 16 sources", starts.length, () -> {
+            int hits = 0;
+            for (var from : starts) if (indexed.canReach(from, target)) hits++;
+            return hits;
+        });
     }
 
     private static void measure(String name, int expected, IntSupplier action) {
@@ -77,7 +111,7 @@ public final class ModuleKernelBenchmark {
             if (i >= 0) ns[i] = elapsed;
         }
         Arrays.sort(ns);
-        System.out.printf(Locale.ROOT, "%-44s p50 %.3f ms   p95 %.3f ms%n", name,
+        System.out.printf(Locale.ROOT, "%-44s p50 %.6f ms   p95 %.6f ms%n", name,
                 ns[SAMPLES / 2 - 1] / 1e6, ns[SAMPLES * 95 / 100 - 1] / 1e6);
     }
 }

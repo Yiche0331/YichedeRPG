@@ -30,6 +30,7 @@ final class JavaHullConnectivity {
             int i = queue[head];
             for (int axis = 0; axis < 3; axis++) {
                 for (int step = -1; step <= 1; step += 2) {
+                    if (step < 0 ? xyz[i + axis] == Integer.MIN_VALUE : xyz[i + axis] == Integer.MAX_VALUE) continue;
                     int x = xyz[i] + (axis == 0 ? step : 0);
                     int y = xyz[i + 1] + (axis == 1 ? step : 0);
                     int z = xyz[i + 2] + (axis == 2 ? step : 0);

@@ -12,9 +12,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Final block plans: geometry is separate from encounter objectives, rewards and entity ownership. */
 public final class DungeonEncounterLayouts {
+    private static final Map<Theme, DungeonTemplate<AncientCaveArenaLayout.Placement>> THEMES = new ConcurrentHashMap<>();
+
     private DungeonEncounterLayouts() {}
 
     public enum Theme {
@@ -38,6 +41,11 @@ public final class DungeonEncounterLayouts {
     }
 
     public static List<AncientCaveArenaLayout.Placement> create(Theme theme, BlockPos center) {
+        return THEMES.computeIfAbsent(theme, key -> new DungeonTemplate<>(
+                build(key, BlockPos.ZERO), AncientCaveArenaLayout.Placement::new)).at(center);
+    }
+
+    static List<AncientCaveArenaLayout.Placement> build(Theme theme, BlockPos center) {
         Plan p = new Plan(center);
         // Keep the existing 27x27 clearing envelope. No additional chunks or fluid simulation.
         p.box(-13, 0, -13, 13, 9, 13, Blocks.AIR);
@@ -296,7 +304,16 @@ public final class DungeonEncounterLayouts {
     }
 
     /** Cave shell shared only by the dedicated cave and the same cave encounter in natural terrain. */
+    private static final class CaveShell {
+        static final DungeonTemplate<AncientCaveArenaLayout.Placement> TEMPLATE = new DungeonTemplate<>(
+                buildShell(BlockPos.ZERO), AncientCaveArenaLayout.Placement::new);
+    }
+
     public static List<AncientCaveArenaLayout.Placement> caveShell(BlockPos center) {
+        return CaveShell.TEMPLATE.at(center);
+    }
+
+    static List<AncientCaveArenaLayout.Placement> buildShell(BlockPos center) {
         Plan p=new Plan(center);
         p.box(-16,0,-16,16,12,16,Blocks.AIR);
         for(int x=-15;x<=15;x++)for(int z=-13;z<=15;z++) {

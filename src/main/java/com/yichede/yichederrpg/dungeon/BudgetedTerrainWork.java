@@ -67,7 +67,7 @@ public final class BudgetedTerrainWork {
             if (job.edits == null) {
                 job.edits = job.plan.get();
                 // Fail closed if a plan unexpectedly exceeds its preloaded footprint.
-                if (job.edits.stream().anyMatch(edit -> !job.chunkKeys.contains(ChunkPos.pack(edit.pos())))) {
+                if (!DungeonTemplate.coveredBy(job.edits, job.chunkKeys)) {
                     job.release(); job.failed.run(); continue;
                 }
             }

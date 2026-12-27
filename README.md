@@ -11,12 +11,12 @@ The code is MIT-licensed. Original artwork and media are reserved separately.
 
 ## 遊玩與安裝
 
-目前開發版 **1.1.192**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
+目前開發版 **1.1.193**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
 尚待遊戲內及多人驗收。建議用新測試世界；舊世界先完整備份，勿直接覆蓋唯一存檔。
 
 1. 安裝對應的 [NeoForge](https://neoforged.net/)（建置版本 `26.4.1.7-beta`）。
-2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.192.jar`。
-3. [JEI](https://github.com/mezz/JustEnoughItems) 是選用的用戶端整合。沒有另外的 Rust、動態函式庫或子模組需要安裝。
+2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.193.jar`。
+3. [JEI](https://github.com/mezz/JustEnoughItems) 是選用的用戶端整合。加速版已內嵌 Windows x64 戰艦運算程式庫，玩家不需安裝 Rust。其他平台或無法載入時自動使用 Java；可用 JVM 參數 `-Dyichederrpg.hull.javaOnly=true` 強制使用 Java。
 
 ## 從原始碼建置
 
@@ -34,6 +34,14 @@ macOS / Linux：
 
 僅建置成品可使用 `jar` 任務。產物位於 `build/libs/`。檢查使用獨立 JVM、
 原版資料編解碼器與資源驗證，不會開啟 Minecraft 視窗。這些測試不能替代多人實測。
+
+以上預設產生純 Java 版。若要建置與本次交付相同的加速版，在 Windows x64 使用支援
+2024 edition 的 64 位元 Rust 編譯器執行下列命令；無外部 crate。若 `rustc` 不在 PATH，
+可另加 `"-Prustc=完整路徑\rustc.exe"`。
+
+```powershell
+.\gradlew.bat check checkUpgradeGuardsStrict jar -PrustHull
+```
 
 ## 參與維護
 

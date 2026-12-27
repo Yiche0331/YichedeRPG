@@ -9,8 +9,39 @@ import java.util.Random;
 /** Backend contract test; deliberately has no Minecraft or loader dependencies. */
 public final class HullConnectivityTest {
     public static void main(String[] args) {
+        HullConnectivity.prepare();
+        verify(JavaHullConnectivity::allReachSeeds);
+        verify(GridHullConnectivity.INSTANCE);
         verify(HullConnectivity.DEFAULT);
+        if (System.getProperty("test.hull.native") != null) {
+            boolean active = HullConnectivity.DEFAULT instanceof AdaptiveHullConnectivity;
+            if (active != Boolean.getBoolean("test.hull.native")) throw new AssertionError("wrong packaged backend");
+            if (!HullConnectivity.class.getResource("HullConnectivity.class").getProtocol().equals("jar"))
+                throw new AssertionError("smoke test must use the built jar");
+            System.out.println("PASS: packaged backend " + (active ? "Rust + Java" : "Java"));
+        }
+        checkFallback();
+        if (args.length != 0) {
+            verify(new RustHullConnectivity(java.nio.file.Path.of(args[0])));
+            System.out.println("PASS: Rust via FFM vs independent oracle");
+        }
         System.out.println("PASS: hull connectivity batches, 32768 cells and 1500 reference comparisons (offline).");
+    }
+
+    private static void checkFallback() {
+        int[] calls = {0};
+        var broken = new AdaptiveHullConnectivity((xyz, seeds) -> {
+            calls[0]++;
+            throw new UnsatisfiedLinkError("intentional offline failure");
+        });
+        check(broken, new int[]{0,0,0, 0,0,1}, 1, true);
+        if (calls[0] != 0) throw new AssertionError("tiny batch called native code");
+        int[] line = new int[8192 * 3];
+        for (int i = 0; i < line.length; i += 3) line[i] = i / 3;
+        check(broken, line, 1, true);
+        line[0] = -1;
+        check(broken, line, 1, false);
+        if (calls[0] != 1) throw new AssertionError("failed backend was not retired");
     }
 
     static void verify(HullConnectivity backend) {
@@ -23,6 +54,10 @@ public final class HullConnectivityTest {
         check(backend, islands, 1, false);
         check(backend, islands, 2, true);
         check(backend, new int[]{0, 0, 0, 0, 4096, 0}, 1, false);
+        check(backend, new int[]{Integer.MAX_VALUE,0,0,Integer.MIN_VALUE,0,0}, 1, false);
+        check(backend, new int[]{0,0,Integer.MIN_VALUE,0,0,Integer.MIN_VALUE + 1}, 1, true);
+        check(backend, new int[]{0,0,0,192,80,192}, 1, false);
+        check(backend, new int[]{0,0,0,1000000,1000000,1000000}, 1, false);
         invalid(backend, new int[]{1, 2}, 0);
         invalid(backend, new int[3], -1);
         invalid(backend, new int[3], 2);
@@ -68,8 +103,8 @@ public final class HullConnectivityTest {
             int a = queue.remove();
             for (int b = 0; b < xyz.length; b += 3) {
                 if (seen[b / 3]) continue;
-                int distance = Math.abs(xyz[a] - xyz[b]) + Math.abs(xyz[a + 1] - xyz[b + 1])
-                        + Math.abs(xyz[a + 2] - xyz[b + 2]);
+                long distance = Math.abs((long) xyz[a] - xyz[b]) + Math.abs((long) xyz[a + 1] - xyz[b + 1])
+                        + Math.abs((long) xyz[a + 2] - xyz[b + 2]);
                 if (distance == 1) {
                     seen[b / 3] = true;
                     queue.add(b);

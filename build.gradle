@@ -8,7 +8,7 @@ plugins {
 
 apply from: 'gradle/dimensional_storage_textures.gradle'
 
-version = '1.1.192'
+version = '1.1.193'
 group = 'com.yichede.yichederrpg'
 
 repositories {
@@ -619,7 +619,7 @@ tasks.withType(JavaCompile).configureEach {
 
 // Only our isolated check/export programs use this convention; game launch tasks are untouched.
 tasks.withType(JavaExec).configureEach {
-    if (name.startsWith('check') || name.startsWith('export') || name == 'benchmarkModuleKernels') {
+    if (name.startsWith('check') || name.startsWith('export') || name == 'benchmarkModuleKernels' || name.startsWith('benchmarkHull')) {
         dependsOn tasks.named('testClasses')
         classpath = sourceSets.test.runtimeClasspath
         // Standalone Java checks also write reports before any of the Node generators run.
@@ -631,8 +631,34 @@ tasks.withType(JavaExec).configureEach {
     }
 }
 
+// Default source builds require only Java. The release build opts in explicitly:
+// -PrustHull [-Prustc=path/to/rustc.exe]. Never package a stale library from another build.
+def rustHull = providers.gradleProperty('rustHull').isPresent()
+def nativeHullFile = layout.buildDirectory.file('native/win64/yiche_hull.dll')
+def compileHull = tasks.register('compileRustHull', Exec) {
+    group = 'build'
+    def compiler = providers.gradleProperty('rustc').getOrElse('rustc')
+    inputs.file('native/hull.rs')
+    inputs.property('compiler', compiler)
+    outputs.file(nativeHullFile)
+    outputs.upToDateWhen { false }
+    doFirst {
+        if (!System.getProperty('os.name').startsWith('Windows') || !(System.getProperty('os.arch') in ['amd64', 'x86_64']))
+            throw new GradleException('The accelerated JAR currently targets Windows x64. Omit -PrustHull for portable Java.')
+        mkdir nativeHullFile.get().asFile.parentFile
+    }
+    commandLine compiler, '--edition=2024', '--crate-type=cdylib', '--remap-path-prefix', projectDir.absolutePath + '=.',
+            '-C', 'opt-level=3',
+            '-C', 'strip=symbols', '-C', 'codegen-units=1', '-C', 'target-feature=+crt-static',
+            'native/hull.rs', '-o', nativeHullFile.get().asFile.absolutePath
+}
+
 // Keep editable source layouts and processed test fixtures, but ship only runtime aliases.
 tasks.named('jar', Jar) {
+    if (rustHull) {
+        dependsOn compileHull
+        from(nativeHullFile) { into 'com/yichede/yichederrpg/compute/win64' }
+    }
     includeEmptyDirs = false
     from(['LICENSE', 'ASSETS.md']) { into 'META-INF' }
     exclude 'assets/yichederrpg/geo/**'
@@ -877,6 +903,36 @@ tasks.register('checkMaintenanceRegression', JavaExec) {
 tasks.named('check') { dependsOn tasks.named('checkMaintenanceRegression') }
 
 // Opt-in diagnostic only: absolute timings depend on the host and must never gate a release.
+['benchmarkHull', 'benchmarkHullSecond', 'benchmarkHullThird'].each { benchName ->
+    tasks.register(benchName, JavaExec) {
+        group = 'verification'
+        dependsOn compileHull
+        mainClass = 'com.yichede.yichederrpg.compute.HullBenchmark'
+        minHeapSize = '512m'
+        maxHeapSize = '1g'
+        jvmArgs '--enable-native-access=ALL-UNNAMED'
+        args nativeHullFile.get().asFile.absolutePath
+    }
+}
+
+// Run the exact shipped classes and embedded resource, not the exploded Gradle output.
+['checkHullJar', 'checkHullJarJava'].each { checkName ->
+    def smoke = tasks.register(checkName, JavaExec) {
+        group = 'verification'
+        dependsOn tasks.named('jar')
+        classpath = files(sourceSets.test.output.classesDirs, tasks.named('jar').flatMap { it.archiveFile })
+        mainClass = 'com.yichede.yichederrpg.compute.HullConnectivityTest'
+        boolean onlyJava = checkName.endsWith('Java')
+        systemProperty 'yichederrpg.hull.javaOnly', onlyJava
+        systemProperty 'test.hull.native', rustHull && !onlyJava
+        if (rustHull && !onlyJava) {
+            jvmArgs '--enable-native-access=ALL-UNNAMED'
+            args nativeHullFile.get().asFile.absolutePath
+        }
+    }
+    tasks.named('check') { dependsOn smoke }
+}
+
 tasks.register('benchmarkModuleKernels', JavaExec) {
     group = 'verification'
     description = 'Measures Java-only hull, pipe routing and arena planning without a game or save.'

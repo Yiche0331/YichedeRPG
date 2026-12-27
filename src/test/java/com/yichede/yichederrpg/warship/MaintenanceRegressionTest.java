@@ -123,6 +123,7 @@ public final class MaintenanceRegressionTest {
         checkDockDiagnostics();
         SpiritWorkshopRegressionTest.run();
         com.yichede.yichederrpg.machine.WorkshopServiceTest.run();
+        com.yichede.yichederrpg.machine.PipeReachabilityTest.run();
         LifeProgressionRegressionTest.run();
         CombatBalanceRegressionTest.run();
         BossBalanceRegressionTest.run();
@@ -132,6 +133,7 @@ public final class MaintenanceRegressionTest {
         DungeonRegressionTest.run();
         HerbRealmArenaRegressionTest.run();
         DungeonTerrainRemakeRegressionTest.run();
+        com.yichede.yichederrpg.dungeon.DungeonTemplateTest.run();
         DungeonOptimizationRegressionTest.run();
         SkillLearningRegressionTest.run();
         WarshipRefitRegressionTest.run();

@@ -27,6 +27,7 @@ public final class WarshipEvents {
 
     @SubscribeEvent
     public void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+        com.yichede.yichederrpg.compute.HullConnectivity.prepare();
         WarshipShadowTickets.releaseSession(event.getServer());
     }
 

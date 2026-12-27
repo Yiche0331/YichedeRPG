@@ -19,6 +19,10 @@ public final class WarshipRefitRules {
         return capacityFits ? null : "message.yichederrpg.warship.break_capacity_denied";
     }
     public static boolean connected(Set<BlockPos> occupied, BlockPos core) {
+        return connected(occupied, core, HullConnectivity.DEFAULT);
+    }
+
+    public static boolean connected(Set<BlockPos> occupied, BlockPos core, HullConnectivity backend) {
         if (core == null || !occupied.contains(core)) return false;
         if (occupied.size() == 1) return true;
         int[] xyz = new int[occupied.size() * 3];
@@ -26,7 +30,7 @@ public final class WarshipRefitRules {
         for (BlockPos pos : occupied) {
             put(xyz, pos.equals(core) ? 0 : next++, pos);
         }
-        return HullConnectivity.DEFAULT.allReachSeeds(xyz, 1);
+        return backend.allReachSeeds(xyz, 1);
     }
 
     /** Existing hull must already be verified connected. Visit only new blocks, including multi-place islands. */

@@ -24,7 +24,16 @@ public final class HerbRealmArenaLayout {
                 && Math.abs(x) + Math.abs(z - 3) <= 39;
     }
 
+    private static final class Arena {
+        static final DungeonTemplate<HerbRealmDungeon.Edit> TEMPLATE = new DungeonTemplate<>(
+                buildEdits(BlockPos.ZERO), HerbRealmDungeon.Edit::new);
+    }
+
     public static List<HerbRealmDungeon.Edit> createEdits(BlockPos floorCenter) {
+        return Arena.TEMPLATE.at(floorCenter);
+    }
+
+    static List<HerbRealmDungeon.Edit> buildEdits(BlockPos floorCenter) {
         Map<BlockPos, BlockState> plan = new LinkedHashMap<>();
         for (int x = -HALF_WIDTH; x <= HALF_WIDTH; x++) for (int z = FRONT; z <= BACK; z++) {
             if (!inside(x, z)) continue;

@@ -3,7 +3,13 @@ package com.yichede.yichederrpg.compute;
 /** Synchronous six-face connectivity over a batch of unique grid cells. */
 @FunctionalInterface
 public interface HullConnectivity {
-    HullConnectivity DEFAULT = JavaHullConnectivity::allReachSeeds;
+    HullConnectivity DEFAULT = AdaptiveHullConnectivity.load();
+
+    /** Resolve the optional native library during server startup, not on the first player's refit. */
+    static void prepare() {
+        if (!DEFAULT.allReachSeeds(new int[]{0, 0, 0, 1, 0, 0}, 1))
+            throw new IllegalStateException("Hull connectivity warmup failed");
+    }
 
     /**
      * The first seedCount cells are already connected through the hull. Every other cell
