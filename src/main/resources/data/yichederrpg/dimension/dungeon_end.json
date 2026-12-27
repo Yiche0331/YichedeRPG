@@ -1,7 +1,8 @@
 {
   "type": "yichederrpg:dungeon_end",
   "generator": {
-    "type": "minecraft:noise",
+    "type": "yichederrpg:bounded_dungeon",
+    "theme": "end",
     "settings": "minecraft:end",
     "biome_source": {
       "type": "minecraft:the_end"

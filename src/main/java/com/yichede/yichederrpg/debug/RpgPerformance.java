@@ -14,6 +14,18 @@ public enum RpgPerformance {
     private static final int WINDOW = 1200;
     private static final RpgPerformance[] SYSTEMS = values();
     private static int cursor, ticks;
+    private static final long[][] terrain = new long[3][WINDOW];
+    private static long preloads, misses, renewals;
+
+    public static void terrainRequest(boolean onDemand) {
+        if (!running || Thread.currentThread() != owner) return;
+        if (onDemand) misses++; else preloads++;
+    }
+
+    public static void terrainRenewed() {
+        if (running && Thread.currentThread() == owner) renewals++;
+    }
+
     private static boolean running;
     private static Thread owner;
 
@@ -56,6 +68,8 @@ public enum RpgPerformance {
 
     public static void clear() {
         cursor = ticks = 0;
+        preloads = misses = renewals = 0;
+        for (var counters : terrain) Arrays.fill(counters, 0);
         for (var metric : SYSTEMS) {
             metric.pendingTime = metric.pendingCount = 0;
             Arrays.fill(metric.times, 0);
@@ -70,6 +84,10 @@ public enum RpgPerformance {
             metric.counts[cursor] = metric.pendingCount;
             metric.pendingTime = metric.pendingCount = 0;
         }
+        terrain[0][cursor] = preloads;
+        terrain[1][cursor] = misses;
+        terrain[2][cursor] = renewals;
+        preloads = misses = renewals = 0;
         cursor = (cursor + 1) % WINDOW;
         ticks = Math.min(ticks + 1, WINDOW);
     }
@@ -97,6 +115,9 @@ public enum RpgPerformance {
             lines.add(String.format(Locale.ROOT, "%s：%.4f / %.4f / %.4f｜%d",
                     metric.label, s.mean / 1e6, s.p95 / 1e6, s.peak / 1e6, s.calls));
         }
+        long reads = Arrays.stream(terrain[0]).sum(), cold = Arrays.stream(terrain[1]).sum(), kept = Arrays.stream(terrain[2]).sum();
+        if (reads + cold + kept > 0)
+            lines.add("副本準備｜預載請求 " + reads + "｜按需補載 " + cold + "｜續期 " + kept);
         if (ticks == 0) lines.add("使用 /rpg perf start 開始，稍後輸入 /rpg perf 查看。");
         return lines;
     }

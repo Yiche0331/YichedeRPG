@@ -4,12 +4,18 @@ import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.platform.RpgDamageBridge;
 import com.yichede.yichederrpg.registry.ModParticles;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -24,9 +30,13 @@ public final class DungeonSessionEvents {
         if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level) || !ModDimensions.isDungeon(level)) return;
         Entity entity = event.getEntity();
         if (entity instanceof ServerPlayer) return;
+        if (!DragonBattle.admit(level, entity)) { event.setCanceled(true); return; }
         Entity summoner = entity instanceof Projectile projectile ? projectile.getOwner()
                 : entity instanceof net.minecraft.world.entity.OwnableEntity owned ? owned.getOwner() : null;
         UUID inherited = summoner == null ? null : DungeonSessions.owner(summoner);
+        if (entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
+                || entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal)
+            inherited = DungeonSessions.owner(entity);
         var info = inherited == null ? DungeonManager.findInstanceAt(level, entity.blockPosition()).orElse(null)
                 : DungeonSavedData.get(level).getInstances().get(inherited);
         if (info != null) {
@@ -43,11 +53,10 @@ public final class DungeonSessionEvents {
         var data = DungeonSessionData.get(level); var s = data.session(info.uuid()); if (s == null) return;
         entity.getPersistentData().putBoolean("dungeon_scaled", true);
         entity.getPersistentData().putInt("yichederrpg:boss_combatant_count", s.getIntOr("size", 1));
-        if (com.yichede.yichederrpg.boss.BossEncounterRules.managed(mob)
+        if (!"end".equals(info.typeId()) && (com.yichede.yichederrpg.boss.BossEncounterRules.managed(mob)
                 || mob.getPersistentData().getBooleanOr(DungeonSessions.MAIN_BOSS, false)
                 || mob.getPersistentData().getBooleanOr(DungeonEventHandler.RIFT_GUARDIAN_TAG, false)
-                || mob.getPersistentData().getBooleanOr(HerbRealmDungeon.GATEKEEPER_TAG, false)
-                || mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+                || mob.getPersistentData().getBooleanOr(HerbRealmDungeon.GATEKEEPER_TAG, false))) {
             s.putString("boss", mob.getUUID().toString()); data.setDirty();
         }
         var attr = mob.getAttribute(Attributes.MAX_HEALTH);
@@ -87,26 +96,56 @@ public final class DungeonSessionEvents {
         if (attacker != null)
             event.setAmount((float) (event.getAmount() * DungeonRules.damageScale(DungeonSessionData.get(level).difficulty(attacker).ordinal())));
     }
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void teleport(net.neoforged.neoforge.event.entity.EntityTeleportEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && !DungeonBoundary.allow(player, event.getTargetLevel(), event.getTargetX(), event.getTargetY(), event.getTargetZ())) {
+            event.setCanceled(true);
+            com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player,
+                    net.minecraft.network.chat.Component.translatable("message.yichederrpg.dungeon_boundary"), true);
+        }
+    }
+
+    static boolean nestCrystal(ResourceKey<Level> dimension, ItemStack held) {
+        return dimension.equals(ModDimensions.DUNGEON_END_LEVEL) && held.is(Items.END_CRYSTAL);
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void interact(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer player && ModDimensions.isDungeon(player.level())) {
-            var info = DungeonManager.findInstanceAt((ServerLevel) player.level(), event.getPos()).orElse(null);
-            if (info == null || !DungeonSessions.member(player, info.uuid()) || DungeonSessions.waiting(player)) event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer player && event.getLevel() == player.level()
+                && !DungeonBoundary.edit(player, event.getPos())) {
+            event.setCanceled(true);
+            return;
         }
+        // EndCrystalItem shrinks the stack even if the unowned entity is rejected at join.
+        // Stop prediction and server use on valid supports only, preserving other block interactions.
+        if (!nestCrystal(event.getLevel().dimension(), event.getItemStack())) return;
+        var support = event.getLevel().getBlockState(event.getPos());
+        if (!support.is(Blocks.OBSIDIAN) && !support.is(Blocks.BEDROCK)) return;
+        event.setCancellationResult(InteractionResult.FAIL);
+        event.setCanceled(true);
+        if (event.getLevel().isClientSide())
+            com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(event.getEntity(),
+                    net.minecraft.network.chat.Component.translatable("message.yichederrpg.dungeon_crystal_placement"), true);
     }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void breakBlock(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
-        if (event.getPlayer() instanceof ServerPlayer player && ModDimensions.isDungeon(player.level())) {
-            var info = DungeonManager.findInstanceAt((ServerLevel) player.level(), event.getPos()).orElse(null);
-            if (info == null || !DungeonSessions.member(player, info.uuid()) || DungeonSessions.waiting(player)) event.setCanceled(true);
-        }
+        if (event.getPlayer() instanceof ServerPlayer player && event.getLevel() == player.level()
+                && (!DungeonBoundary.edit(player, event.getPos())
+                    || event.getState().is(net.minecraft.world.level.block.Blocks.BARRIER)
+                        && !DungeonBoundary.mayBreakBarrier(player)))
+            event.setCanceled(true);
     }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void placeBlock(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && ModDimensions.isDungeon(player.level())) {
-            var info = DungeonManager.findInstanceAt((ServerLevel) player.level(), event.getPos()).orElse(null);
-            if (info == null || !DungeonSessions.member(player, info.uuid()) || DungeonSessions.waiting(player)) event.setCanceled(true);
-        }
+        // Warship refits place blocks in their own shadow level. The ship checks their projected
+        // world bounds; a shadow block's integer coordinates are not a dungeon destination.
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getLevel() != player.level()
+                || !ModDimensions.isDungeon(player.level())) return;
+        if (!DungeonBoundary.edit(player, event.getPos())
+                || event instanceof net.neoforged.neoforge.event.level.BlockEvent.EntityMultiPlaceEvent multi
+                && multi.getReplacedBlockSnapshots().stream().anyMatch(s -> !DungeonBoundary.edit(player, s.getPos())))
+            event.setCanceled(true);
     }
     @SubscribeEvent
     public static void target(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {

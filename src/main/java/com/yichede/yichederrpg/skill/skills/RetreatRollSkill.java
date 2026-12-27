@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.skill.skills;
 
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.platform.RpgDamageBridge;
 import com.yichede.yichederrpg.api.Rarity;
@@ -112,6 +113,7 @@ public class RetreatRollSkill extends ActiveSkill {
         Vec3 start = player.position();
         for (double distance = TARGET_ROLL_DISTANCE; distance >= ROLL_CHECK_STEP; distance -= ROLL_CHECK_STEP) {
             Vec3 candidate = start.add(direction.scale(distance));
+            if (!DungeonAPI.allowsStep(player, candidate.x, candidate.y, candidate.z)) continue;
             Vec3 offset = candidate.subtract(start);
             if (player.level().noCollision(player, player.getBoundingBox().move(offset))) {
                 return candidate;

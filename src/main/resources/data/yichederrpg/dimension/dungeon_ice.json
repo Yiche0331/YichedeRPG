@@ -1,7 +1,8 @@
 {
   "type": "yichederrpg:dungeon_ice",
   "generator": {
-    "type": "minecraft:noise",
+    "type": "yichederrpg:bounded_dungeon",
+    "theme": "ice",
     "settings": "minecraft:overworld",
     "biome_source": {
       "type": "minecraft:fixed",

@@ -1,7 +1,8 @@
 {
   "type": "yichederrpg:dungeon_nether",
   "generator": {
-    "type": "minecraft:noise",
+    "type": "yichederrpg:bounded_dungeon",
+    "theme": "nether",
     "settings": "minecraft:nether",
     "biome_source": {
       "type": "minecraft:multi_noise",

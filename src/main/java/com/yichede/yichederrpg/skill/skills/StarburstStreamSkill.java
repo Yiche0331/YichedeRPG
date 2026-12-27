@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.skill.skills;
 
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.Rarity;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
@@ -254,6 +255,7 @@ public class StarburstStreamSkill extends ActiveSkill {
                         target.getY() + heightOffset,
                         target.getZ() + Math.sin(angle) * radius
                 );
+                if (!DungeonAPI.allowsStep(player, candidate.x, candidate.y, candidate.z)) continue;
                 Vec3 movement = candidate.subtract(from);
                 if (!level.noCollision(player, player.getBoundingBox().move(movement))) {
                     continue;

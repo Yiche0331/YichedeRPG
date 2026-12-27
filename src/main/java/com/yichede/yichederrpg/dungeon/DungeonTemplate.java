@@ -82,6 +82,9 @@ final class DungeonTemplate<E extends DungeonTemplate.Edit> {
         return new View(origin.immutable());
     }
 
+    @FunctionalInterface
+    interface ChunkRun { void accept(int cx, int cz, int end); }
+
     private final class View extends AbstractList<E> implements RandomAccess {
         private final BlockPos origin;
 
@@ -106,6 +109,17 @@ final class DungeonTemplate<E extends DungeonTemplate.Edit> {
             return end;
         }
 
+        private void visit(int offset, ChunkRun visit) {
+            int lastX = 0, lastZ = 0;
+            for (int i = 0; i < states.length; i++) {
+                int cx = (origin.getX() + x[i]) >> 4, cz = (origin.getZ() + z[i]) >> 4;
+                if (i > 0 && (cx != lastX || cz != lastZ)) visit.accept(lastX, lastZ, offset + i);
+                lastX = cx;
+                lastZ = cz;
+            }
+            if (!isEmpty()) visit.accept(lastX, lastZ, offset + size());
+        }
+
         private boolean boundsCoveredBy(Set<Long> chunks) {
             if (isEmpty()) return true;
             for (int cx = (origin.getX() + minX) >> 4; cx <= (origin.getX() + maxX) >> 4; cx++) {
@@ -115,6 +129,28 @@ final class DungeonTemplate<E extends DungeonTemplate.Edit> {
             }
             return true;
         }
+    }
+
+    /** Report only the end of each X/Z chunk run, so the cache knows the final use of
+     * each chunk without allocating a position, edit or callback per block. */
+    static int visitChunks(List<? extends Edit> edits, int offset, ChunkRun visit) {
+        if (edits instanceof DungeonTemplate<?>.View view) {
+            view.visit(offset, visit);
+        } else if (edits instanceof Parts joined) {
+            for (var part : joined.parts()) offset = visitChunks(part, offset, visit);
+            return offset;
+        } else {
+            int x = 0, z = 0;
+            for (int i = 0; i < edits.size(); i++) {
+                var pos = edits.get(i).pos();
+                int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
+                if (i > 0 && (x != cx || z != cz)) visit.accept(x, z, offset + i);
+                x = cx;
+                z = cz;
+            }
+            if (!edits.isEmpty()) visit.accept(x, z, offset + edits.size());
+        }
+        return offset + edits.size();
     }
 
     static boolean coveredBy(List<? extends Edit> edits, Set<Long> chunks) {

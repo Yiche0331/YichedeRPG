@@ -8,7 +8,7 @@ plugins {
 
 apply from: 'gradle/dimensional_storage_textures.gradle'
 
-version = '1.1.195'
+version = '1.1.198'
 group = 'com.yichede.yichederrpg'
 
 repositories {
@@ -921,6 +921,8 @@ tasks.register('checkMaintenanceRegression', JavaExec) {
     checkModuleLifecycle: 'core.ModuleLifecycleTest',
     checkGameplayModules: 'core.GameplayModulesTest',
     checkHullConnectivity: 'compute.HullConnectivityTest',
+    checkDragonHooks: 'dungeon.DragonHookTest',
+    checkDungeonWorld: 'dungeon.DungeonWorldTest',
     checkWorldgenSchema: 'worldgen.WorldgenSchemaTest'
 ].each { taskName, entryPoint ->
     def verification = tasks.register(taskName, JavaExec) {
@@ -969,6 +971,30 @@ tasks.register('benchmarkRefitPlans', JavaExec) {
     systemProperty 'yichederrpg.hull.javaOnly', true
     minHeapSize = '512m'
     maxHeapSize = '1g'
+}
+
+tasks.register('benchmarkDungeonWorld', JavaExec) {
+    group = 'verification'
+    description = 'Compares actual dungeon noise, biome and terrain work against a local reference JAR (no server or save).'
+    mainClass = 'com.yichede.yichederrpg.dungeon.DungeonWorldBenchmark'
+    minHeapSize = '1g'
+    maxHeapSize = '2g'
+    systemProperty 'test.baselineJar', file(project.findProperty('baselineJar') ?: 'build/libs/yichederrpg-1.1.196.jar').absolutePath
+    systemProperty 'test.dungeonLiveHeap', project.hasProperty('dungeonLiveHeap')
+    systemProperty 'test.vaultOnly', project.hasProperty('compareVaultOnly')
+    systemProperty 'test.dungeonRounds', project.findProperty('dungeonRounds') ?: '3'
+    systemProperty 'test.dungeonDistance', project.findProperty('dungeonDistance') ?: '10'
+}
+
+tasks.register('benchmarkDungeonPreload', JavaExec) {
+    group = 'verification'
+    description = 'Replays cold/warm dungeon preparation without launching Minecraft or touching a save.'
+    mainClass = 'com.yichede.yichederrpg.dungeon.DungeonPreloadBenchmark'
+    minHeapSize = '512m'
+    maxHeapSize = '1g'
+    if (project.hasProperty('baselineJar')) {
+        systemProperty 'test.baselineJar', file(project.property('baselineJar')).absolutePath
+    }
 }
 
 tasks.register('benchmarkModuleKernels', JavaExec) {

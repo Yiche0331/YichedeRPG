@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.skill.skills;
 
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.Rarity;
 import com.yichede.yichederrpg.api.skill.SkillCastResult;
@@ -80,6 +81,8 @@ public class ShadowStepSkill extends ActiveSkill {
 
         Vec3 before = player.position();
         Vec3 behind = target.position().subtract(target.getLookAngle().normalize().scale(target.getBbWidth() + 0.95D));
+        if (!DungeonAPI.allowsStep(player, behind.x, target.getY(), behind.z))
+            return SkillCastResult.fail(SkillCastResult.FailReason.NO_TARGET);
         player.teleportTo(behind.x, target.getY(), behind.z);
         player.setYRot(target.getYRot());
         player.setXRot(0.0F);

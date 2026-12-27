@@ -21,6 +21,15 @@ public final class AncientCaveArenaLayout {
     private AncientCaveArenaLayout() {
     }
 
+    static boolean inEnvelope(double x, double y, double z) {
+        if (y < ARENA_Y - 3 || y > ARENA_Y + 12) return false;
+        x = Math.abs(x - .5);
+        z -= .5;
+        if (x <= 5.5 && z >= -5.5 && z <= 5.5 || x <= 2.5 && z >= 5 && z <= EVENT_OFFSET_Z - 12) return true;
+        double dz = Math.abs(z - EVENT_OFFSET_Z - 1);
+        return x <= 15.5 && dz <= 14.5 && x + dz <= 25;
+    }
+
     public static BlockPos centerForInstance(double instanceCenterX, double instanceCenterZ) {
         return new BlockPos((int) Math.round(instanceCenterX), ARENA_Y,
                 (int) Math.round(instanceCenterZ) + EVENT_OFFSET_Z);

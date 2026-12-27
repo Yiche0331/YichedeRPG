@@ -327,6 +327,19 @@ public final class DungeonEncounterLayouts {
                 if(Math.floorMod(x+z,4)==0)p.put(x,height,z,Blocks.AMETHYST_BLOCK);
             }
         }
+        // Complete the upper wall and seal the vault in the existing 33x33x13 edit envelope.
+        // The entrance stays open. Nothing protrudes into the seals or the six-block boss clearance.
+        for (int x=-15; x<=15; x++) for (int z=-13; z<=15; z++) {
+            int edge = Math.min(Math.min(15-Math.abs(x),14-Math.abs(z-1)),24-Math.abs(x)-Math.abs(z-1));
+            if (edge < 0) continue;
+            int ceiling = 12 - Math.max(0, 3 - edge);
+            p.put(x,ceiling,z,Math.floorMod(x*11+z*5,13)==0 ? Blocks.TUFF : Blocks.DEEPSLATE);
+            if (edge == 0 && !(z <= -10 && Math.abs(x)<=2)) {
+                int start = 7 + Math.floorMod(x*7+z*3,4);
+                for (int y=start; y<ceiling; y++)
+                    p.put(x,y,z,Math.floorMod(x+z+y,5)==0 ? Blocks.CALCITE : Blocks.DEEPSLATE);
+            }
+        }
         // High ribbed vault; the entire inner combat court retains at least six blocks of headroom.
         for(int z:new int[]{-6,3,10})for(int x=-12;x<=12;x++) {
             int y=11-Math.abs(x)/4;

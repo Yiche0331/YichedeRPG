@@ -3,6 +3,20 @@ package com.yichede.yichederrpg.dungeon;
 /** Pure policy shared by server validation, presentation and offline regression tests. */
 public final class DungeonRules {
     private DungeonRules() {}
+    static final int CHALLENGE_SECONDS = 30 * 60;
+
+    static int extractionSeconds(String type) {
+        return switch (type) {
+            case "end", "herb_realm" -> 5 * 60;
+            default -> 2 * 60;
+        };
+    }
+
+    /** The dragon's five minutes start on victory, even if the challenge clock was nearly empty. */
+    static long extractionDeadline(String type, long created, long victory) {
+        long until = victory + extractionSeconds(type) * 1000L;
+        return "end".equals(type) ? until : Math.min(until, created + CHALLENGE_SECONDS * 1000L);
+    }
     public static int challenge(int requested, int recommended, int minimum) {
         return Math.max(minimum, Math.min(500, requested == 0 ? recommended : requested));
     }

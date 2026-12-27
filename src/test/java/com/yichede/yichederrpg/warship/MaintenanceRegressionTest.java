@@ -134,6 +134,7 @@ public final class MaintenanceRegressionTest {
         HerbRealmArenaRegressionTest.run();
         DungeonTerrainRemakeRegressionTest.run();
         com.yichede.yichederrpg.dungeon.DungeonTemplateTest.run();
+        com.yichede.yichederrpg.dungeon.DungeonFootprintTest.run();
         DungeonOptimizationRegressionTest.run();
         SkillLearningRegressionTest.run();
         WarshipRefitRegressionTest.run();

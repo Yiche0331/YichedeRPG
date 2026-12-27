@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ModDimensions {
-    public static final int DUNGEON_END_POOL_SIZE = 20;
+    private static final int LEGACY_END_POOL_SIZE = 20;
     public static final int NEST_INSTANCE_POOL_SIZE = 32;
     
     // ==================== RPG 大廳 ====================
@@ -100,14 +100,11 @@ public class ModDimensions {
                 && dimension.identifier().getPath().startsWith("instance_"));
     }
 
-    public static ResourceKey<Level> dungeonEndPoolLevel(int index) {
-        return RpgPlatform.levelKey(String.format("dungeon_end_%02d", index));
-    }
-
-    public static List<ResourceKey<Level>> dungeonEndPoolLevels() {
+    /** Exact old save keys only, for the existing cleanup policy. Never allocate them for new sessions. */
+    public static List<ResourceKey<Level>> legacyEndPoolLevels() {
         List<ResourceKey<Level>> levels = new ArrayList<>();
-        for (int i = 1; i <= DUNGEON_END_POOL_SIZE; i++) {
-            levels.add(dungeonEndPoolLevel(i));
+        for (int i = 1; i <= LEGACY_END_POOL_SIZE; i++) {
+            levels.add(RpgPlatform.levelKey(String.format(java.util.Locale.ROOT, "dungeon_end_%02d", i)));
         }
         return levels;
     }
@@ -153,7 +150,7 @@ public class ModDimensions {
         }
         try {
             int index = Integer.parseInt(path.substring("dungeon_end_".length()));
-            return index >= 1 && index <= DUNGEON_END_POOL_SIZE;
+            return index >= 1 && index <= LEGACY_END_POOL_SIZE;
         } catch (NumberFormatException e) {
             return false;
         }

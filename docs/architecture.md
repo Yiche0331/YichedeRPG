@@ -64,7 +64,10 @@
 固定模板直接把座標、狀態、旗標傳給寫入端。組合清單依序切片，空氣略寫仍占用當刻預算。
 `TerrainChunkBridge` 和遭遇工作使用只載入、不模擬的短期票。26.4.1 的 `getChunkFuture`
 在主執行緒會進入 `managedBlock`，這些路徑改為 `addTicketAndLoadWithRadius`（半徑 0）。
-同刻共用 `TerrainTickBudget`；沒有取得區塊就不能推進施工游標。詳見[效能紀錄](performance-1.1.195.md)。
+同刻共用 `TerrainTickBudget`；沒有取得區塊就不能推進施工游標。見[負載控制](performance-1.1.195.md)。
+`DungeonFootprints` 快取相對區塊範圍與最後使用步數；`TerrainWindow` 只在工作輪到時為仍需使用且已就緒的區塊續期。
+前景和背景共用施工流程，僅前景處理隊伍、生成首領、登錄及傳送。遭遇用 `TerrainLeases` 共用同一世界同一區塊的請求。
+見[副本回放與量測](performance-1.1.196.md)。
 戰艦 `WarshipCollisionCursor` 的區段資料只活在一次掃描內，區段判定仍由 Java 世界提供。
 實驗用的原生函式庫只由 `benchmarkRpg` 系列使用，與正式版分開編譯。
 

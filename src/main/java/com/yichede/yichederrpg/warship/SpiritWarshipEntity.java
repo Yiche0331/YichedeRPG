@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.warship;
 
+import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.debug.RpgPerformance;
 import com.yichede.yichederrpg.platform.RpgNetworkBridge;
 import com.yichede.yichederrpg.party.PartyAPI;
@@ -471,7 +472,7 @@ public final class SpiritWarshipEntity extends Entity {
         }
         int count = blockIndex.size() - removals.size();
         for (BlockPos pos : additions) if (!blockIndex.containsKey(pos)) count++;
-        if (!proposed.fits() || count > WarshipConstants.MAX_BLOCKS) return false;
+        if (!fitsHere(proposed) || count > WarshipConstants.MAX_BLOCKS) return false;
         java.util.function.Predicate<BlockPos> occupied = pos -> !removals.contains(pos)
                 && (blockIndex.containsKey(pos) || additions.contains(pos));
         if (hullConnected == null) hullConnected = WarshipRefitRules.connected(blockIndex.keySet(), coreLocal);
@@ -701,7 +702,13 @@ public final class SpiritWarshipEntity extends Entity {
         if (firstPassenger instanceof ServerPlayer pilot && isPilot(pilot) && energyTicks > 0) {
             Input input = pilot.getLastClientInput();
             float turn = (input.left() ? 1.0F : 0.0F) - (input.right() ? 1.0F : 0.0F);
-            setYRot(getYRot() + turn * 1.8F);
+            float previousYaw = getYRot();
+            setYRot(previousYaw + turn * 1.8F);
+            if (turn != 0 && com.yichede.yichederrpg.dimension.ModDimensions.isDungeon(level())) {
+                AABB rotated = makeBoundingBox(position());
+                if (DungeonAPI.allowsTurn(this, getBoundingBox(), rotated)) setBoundingBox(rotated);
+                else setYRot(previousYaw);
+            }
             boosting = input.forward() && input.sprint()
                     && WarshipOperationalRules.optionalPower(availableEnergy(), WarshipOperationalRules.cruisePerTick(mass) * 3, mass);
             double radians = Math.toRadians(heading());
@@ -743,6 +750,7 @@ public final class SpiritWarshipEntity extends Entity {
         }
         velocity = new Vec3(velocity.x, Math.max(-0.35D, Math.min(0.35D, velocity.y)), velocity.z);
         Vec3 beforeMove = position();
+        velocity = DungeonAPI.constrainMotion(this, velocity);
         setDeltaMovement(velocity);
         move(MoverType.SELF, velocity);
         lastShipMovement = position().subtract(beforeMove);
@@ -785,6 +793,7 @@ public final class SpiritWarshipEntity extends Entity {
             entityData.set(OPERATION_STATE, STATE_DISABLED_GROUNDED);
         }
         Vec3 beforeMove = position();
+        velocity = DungeonAPI.constrainMotion(this, velocity);
         setDeltaMovement(velocity);
         setPos(getX() + velocity.x, getY() + velocity.y, getZ() + velocity.z);
         lastShipMovement = position().subtract(beforeMove);
@@ -950,6 +959,15 @@ public final class SpiritWarshipEntity extends Entity {
                     : item.getBlock() == WarshipContent.SHIELD_GENERATOR.get()
                     ? WarshipShieldStructure.offsets() : List.of(BlockPos.ZERO);
             List<BlockPos> additions = offsets.stream().map(placementPos::offset).toList();
+            // Test the complete projected hull, including corners formed by different parts.
+            if (com.yichede.yichederrpg.dimension.ModDimensions.isDungeon(level())) {
+                WarshipHullBounds proposed = hullBounds();
+                for (BlockPos part : additions) proposed = proposed.include(part);
+                if (!fitsHere(proposed)) {
+                    player.sendSystemMessage(Component.translatable("message.yichederrpg.warship.refit_bounds"));
+                    return InteractionResult.FAIL;
+                }
+            }
             // Own/load every equipment chunk before BlockItem writes its anchor or any parts.
             if (additions.stream().anyMatch(pos -> !shadow.getBlockState(shadowAnchor.offset(pos)).isAir())
                     || !WarshipShadowTickets.extend(this, additions)) {
@@ -1837,7 +1855,14 @@ public final class SpiritWarshipEntity extends Entity {
     }
 
     private boolean canPlaceAt(BlockPos pos) {
-        return hullBounds().include(pos).fits();
+        return fitsHere(hullBounds().include(pos));
+    }
+
+    private boolean fitsHere(WarshipHullBounds proposed) {
+        if (!proposed.fits()) return false;
+        if (!(level() instanceof ServerLevel) || !com.yichede.yichederrpg.dimension.ModDimensions.isDungeon(level())
+                || proposed.equals(hullBounds())) return true;
+        return DungeonAPI.allowsHull(this, projectedBounds(position(), proposed));
     }
 
     public WarshipHullBounds hullBounds() {
@@ -1856,7 +1881,10 @@ public final class SpiritWarshipEntity extends Entity {
     protected AABB makeBoundingBox(Vec3 origin) {
         // Entity's constructor runs before subclass fields exist.
         if (blockIndex == null || clientRenderBlocks == null) return super.makeBoundingBox(origin);
-        WarshipHullBounds bounds = hullBounds();
+        return projectedBounds(origin, hullBounds());
+    }
+
+    private AABB projectedBounds(Vec3 origin, WarshipHullBounds bounds) {
         double minX = Double.POSITIVE_INFINITY, minZ = minX, maxX = -minX, maxZ = -minX;
         for (int x : new int[]{bounds.minX(), bounds.maxX() + 1})
             for (int z : new int[]{bounds.minZ(), bounds.maxZ() + 1}) {
@@ -1886,7 +1914,7 @@ public final class SpiritWarshipEntity extends Entity {
         if ((long) blocks.size() + additions > WarshipConstants.MAX_BLOCKS) {
             return "message.yichederrpg.warship.too_large_in_flight";
         }
-        return fits && proposed.fits() ? null : boundsMessage;
+        return fits && fitsHere(proposed) ? null : boundsMessage;
     }
 
     private Direction localWeaponFacing(Player player) {

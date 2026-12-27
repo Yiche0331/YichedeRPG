@@ -26,7 +26,7 @@ import javax.imageio.ImageIO;
 import static com.yichede.yichederrpg.warship.MaintenanceRegressionTest.require;
 
 /** Real block states and final production plans. Does not launch a game or touch a save. */
-final class DungeonTerrainRemakeRegressionTest {
+public final class DungeonTerrainRemakeRegressionTest {
     private static final List<Direction> SIDES=List.of(Direction.NORTH,Direction.SOUTH,Direction.WEST,Direction.EAST);
     private static final Map<String,Map<BlockPos,BlockState>> previews=new LinkedHashMap<>();
     private static final Map<String,List<BlockPos>> markers=new HashMap<>();
@@ -100,7 +100,7 @@ final class DungeonTerrainRemakeRegressionTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static void registerEventCore() throws Exception {
+    public static void registerEventCore() throws Exception {
         var field=DeferredRegister.class.getDeclaredField("entries");field.setAccessible(true);
         var entries=(Map<DeferredHolder<Block,? extends Block>,Supplier<? extends Block>>)field.get(ModBlocks.BLOCKS);
         var supplier=entries.get(ModBlocks.DUNGEON_EVENT_CORE);

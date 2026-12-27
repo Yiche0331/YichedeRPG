@@ -30,6 +30,7 @@ public final class ContentBootstrap {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
         WarshipContent.register(modEventBus);
+        ModDungeonGenerators.GENERATORS.register(modEventBus);
         ModTerrainTickets.TICKET_TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(ModBlockEntities::registerCapabilities);

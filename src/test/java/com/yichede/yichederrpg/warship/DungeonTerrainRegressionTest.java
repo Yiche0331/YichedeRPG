@@ -83,21 +83,28 @@ public final class DungeonTerrainRegressionTest {
         require(Files.readString(namespace.resolve("dungeon_ice")).equals("not a directory"), "failure preserves obstruction");
         // Junction/symlink creation may require Windows developer mode. Report explicitly if unavailable.
         Path redirected = namespace.resolve("dungeon_desert");
-        boolean linked = false;
-        try { Files.createSymbolicLink(redirected, other); linked = true; }
+        boolean junction = false;
+        try { Files.createSymbolicLink(redirected, other); }
         catch (IOException | UnsupportedOperationException | SecurityException unavailable) {
             System.out.println("Dungeon terrain symlink fixture unavailable on this host: " + unavailable.getClass().getSimpleName());
+            if (java.io.File.separatorChar == '\\') {
+                createTestJunction(world, redirected, other);
+                junction = true;
+            }
         }
-        if (linked) {
+        if (Files.exists(redirected, LinkOption.NOFOLLOW_LINKS)) {
             fails(() -> DungeonTerrainStorage.clean(world, "yichederrpg", "dungeon_desert"), "redirected dimension refused");
             require(Files.exists(other.resolve("keep.mca")), "redirect target preserved");
             Files.delete(redirected); // remove only the fixture link, never its target
             Files.createDirectories(owned);
             Files.writeString(owned.resolve("keep-before-validation.mca"), "preflight must preserve this");
-            Path nested = owned.resolve("redirect"); Files.createSymbolicLink(nested, other);
+            Path nested = owned.resolve("redirect");
+            if (junction) createTestJunction(world, nested, other);
+            else Files.createSymbolicLink(nested, other);
             fails(() -> DungeonTerrainStorage.clean(world, "yichederrpg", "dungeon_plains"), "nested redirects refused before deletion");
             require(Files.exists(owned.resolve("keep-before-validation.mca")) && Files.exists(other.resolve("keep.mca")), "failed preflight preserves both trees");
             Files.delete(nested);
+            if (junction) System.out.println("PASS: Windows junctions refused at dimension root and below region; target and siblings intact");
             DungeonTerrainStorage.clean(world, "yichederrpg", "dungeon_plains");
         }
         String root = "src/main/java/com/yichede/yichederrpg/dungeon/";
@@ -109,7 +116,11 @@ public final class DungeonTerrainRegressionTest {
         String destroy = manager.substring(manager.indexOf("private static void executeDestroy"));
         require(!destroy.contains("delete") && !destroy.contains("setBlock") && !destroy.contains("level.close"), "no runtime terrain deletion or dimension close");
         require(manager.contains("if (dungeonLevel == null || !terrainAvailable(levelKey))"), "admission fails closed after cleanup failure");
-        require(manager.contains("server.getLevel(levelKey) == null || !terrainAvailable(levelKey)"), "pool fails closed after cleanup failure");
+        String pool = manager.substring(manager.indexOf("private static PoolPreparationTarget findPoolTargetNeedingSlot"),
+                manager.indexOf("private interface DungeonPrepTask"));
+        require(pool.contains("ServerLevel level = server.getLevel(levelKey)")
+                && pool.contains("if (level == null || !terrainAvailable(levelKey)) continue;")
+                && pool.contains("!capacity(level).prefetch()"), "pool requires loaded, clean, available terrain");
         require(manager.contains("rotatePreparationWindow(job)") && manager.contains("ENTRY_PREPARATION_WINDOW = 4")
                 && manager.contains("pending.expired(server)"), "fair bounded preparation and cancelled queue cleanup");
         require(manager.contains("server.getPlayerList().getPlayerCount() == 0") && manager.contains("tasks.clear()"), "no-player preparation releases task references");
@@ -118,15 +129,37 @@ public final class DungeonTerrainRegressionTest {
         System.out.println("Dungeon terrain regression assertions: " + assertions);
     }
 
+    // A directory junction, unlike a Windows symbolic link, does not need developer mode.
+    // Only create links inside the fresh synthetic test world. Never run a shell deletion.
+    private static void createTestJunction(Path world, Path link, Path target) throws Exception {
+        var root = world.toRealPath();
+        require(link.getParent().toRealPath().startsWith(root) && target.toRealPath().startsWith(root)
+                && !Files.exists(link, LinkOption.NOFOLLOW_LINKS), "junction scoped to fresh fixture");
+        var command = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                "New-Item -ItemType Junction -Path $env:RPG_TEST_LINK -Target $env:RPG_TEST_TARGET -ErrorAction Stop | Out-Null");
+        command.environment().put("RPG_TEST_LINK", link.toString());
+        command.environment().put("RPG_TEST_TARGET", target.toString());
+        var p = command.inheritIO().start();
+        if (!p.waitFor(15, java.util.concurrent.TimeUnit.SECONDS)) {
+            p.destroyForcibly();
+            throw new AssertionError("junction fixture timed out");
+        }
+        require(p.exitValue() == 0 && Files.isSameFile(link, target), "create temporary junction");
+    }
+
     @SuppressWarnings("unchecked")
     private static void checkPreparationWindow() throws Exception {
         Class<?> manager = com.yichede.yichederrpg.dungeon.DungeonManager.class;
         Class<?> jobClass = Class.forName(manager.getName() + "$DungeonPreparationJob");
-        var constructor = jobClass.getDeclaredConstructors()[0]; constructor.setAccessible(true);
+        var constructor = jobClass.getDeclaredConstructor(UUID.class,
+                com.yichede.yichederrpg.dungeon.DungeonManager.DungeonType.class, net.minecraft.resources.ResourceKey.class,
+                UUID.class, List.class, int.class, net.minecraft.world.item.Item.class,
+                Class.forName(manager.getName() + "$PreparedDungeonSlot"));
+        constructor.setAccessible(true);
         List<Object> jobs = new ArrayList<>();
         for (int i = 0; i < 10; i++) jobs.add(constructor.newInstance(UUID.randomUUID(),
                 com.yichede.yichederrpg.dungeon.DungeonManager.DungeonType.PLAINS, null, UUID.randomUUID(), List.of(),
-                20, net.minecraft.world.item.Items.AIR, 0, null));
+                20, net.minecraft.world.item.Items.AIR, null));
         var field = manager.getDeclaredField("PENDING_ENTRIES"); field.setAccessible(true);
         Deque<Object> queue = (Deque<Object>) field.get(null);
         List<Object> saved = new ArrayList<>(queue);

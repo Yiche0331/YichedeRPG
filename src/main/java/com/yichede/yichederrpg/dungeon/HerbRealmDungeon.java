@@ -49,6 +49,16 @@ public final class HerbRealmDungeon {
     private static final int FIELD_CENTER_Z = 150;
     private static final int PORTAL_COOLDOWN_TICKS = 40;
 
+    // Outer containment only. The portal, stairs and original physical walls remain authoritative.
+    static boolean inEnvelope(double x, double y, double z, boolean open) {
+        if (y < SPAWN_CENTER_Y + FLOOR_OFFSET_Y - 2 || y > SPAWN_CENTER_Y + 6) return false;
+        x -= .5; z -= .5;
+        if (Math.abs(x) <= 5.5 && z >= -5.5 && z <= 5.5) return true;
+        if (Math.abs(x) <= 4.5 && z >= 5 && z <= 21) return true;
+        if (open && Math.abs(x) <= 18.5 && z >= FIELD_CENTER_Z - 16.5 && z <= FIELD_CENTER_Z + 18.5) return true;
+        return HerbRealmArenaLayout.inside((int) Math.round(x), (int) Math.round(z) - ARENA_Z);
+    }
+
     private HerbRealmDungeon() {
     }
 
@@ -180,8 +190,11 @@ public final class HerbRealmDungeon {
         if (player.tickCount % 20 == 0) {
             retargetGatekeeper(level, player, info);
         }
-        if (player.tickCount % 5 == 0) {
-            if (isPortalOpen(level, gatePortal)) {
+        boolean insideGate = isInsidePortal(player, gatePortal);
+        boolean render = player.tickCount % 5 == 0;
+        boolean gateOpen = (insideGate || render) && isPortalOpen(level, gatePortal);
+        if (render) {
+            if (gateOpen) {
                 renderPortal(level, gatePortal);
             }
             renderPortal(level, fieldPortal);
@@ -191,7 +204,7 @@ public final class HerbRealmDungeon {
         if (player.getPersistentData().getLongOr(PORTAL_COOLDOWN_TAG, 0L) > gameTime) {
             return;
         }
-        if (isPortalOpen(level, gatePortal) && isInsidePortal(player, gatePortal)) {
+        if (insideGate && gateOpen) {
             teleportThroughPortal(player, level, fieldPortal, true);
         } else if (isInsidePortal(player, fieldPortal)) {
             teleportThroughPortal(player, level, gatePortal, false);
@@ -419,7 +432,9 @@ public final class HerbRealmDungeon {
     }
 
     private static boolean isPortalOpen(ServerLevel level, BlockPos floor) {
-        return level.getBlockState(floor.above()).is(purpleCarpet());
+        // Players harvesting at the other end of the realm must not reload the entrance for particles.
+        var chunk = level.getChunkSource().getChunkNow(floor.getX() >> 4, floor.getZ() >> 4);
+        return chunk != null && chunk.getBlockState(floor.above()).is(purpleCarpet());
     }
 
     private static net.minecraft.world.level.block.Block purpleCarpet() {

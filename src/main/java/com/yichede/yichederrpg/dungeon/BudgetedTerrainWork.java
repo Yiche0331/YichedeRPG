@@ -80,19 +80,31 @@ public final class BudgetedTerrainWork {
                 if (!budget.hasSlice()) { JOBS.addFirst(job); retained = true; break; }
                 if (++job.activeTicks > 20 * 120) { job.failed.run(); continue; }
                 boolean loaded = true, broken = false;
-                for (ChunkPos chunk : job.chunks) {
-                    if (job.level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null) continue;
+                for (Lease key : job.footprint) {
+                    ChunkPos chunk = key.chunk();
+                    if (job.level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null) {
+                        if (!job.held.contains(chunk) && LEASES.retainIfOwned(key)) job.held.add(chunk);
+                        continue;
+                    }
                     loaded = false;
                     CompletableFuture<?> prior = job.loading.get(chunk.pack());
                     if (prior != null && TerrainChunkBridge.failed(prior)) {
                         broken = true;
                         break;
                     }
-                    if ((prior == null || prior.isDone()) && IN_FLIGHT.size() < MAX_CHUNK_REQUESTS
+                    if (prior != null && !prior.isDone()) continue;
+                    var pending = LEASES.pending(key);
+                    if (pending != null) {
+                        if (job.held.add(chunk)) LEASES.acquire(key);
+                        job.loading.put(chunk.pack(), pending);
+                        continue;
+                    }
+                    if (IN_FLIGHT.size() < MAX_CHUNK_REQUESTS
                             && DungeonManager.hasPreloadCapacity(IN_FLIGHT.size()) && budget.requestChunk()) {
                         var future = job.level.getChunkSource().addTicketAndLoadWithRadius(
                                 ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
-                        if (job.held.add(chunk)) LEASES.acquire(new Lease(job.level, chunk));
+                        if (job.held.add(chunk)) LEASES.acquire(key);
+                        LEASES.track(key, future);
                         job.loading.put(chunk.pack(), future); IN_FLIGHT.add(future);
                     }
                 }
@@ -121,7 +133,7 @@ public final class BudgetedTerrainWork {
         }
     }
     private static final class Job {
-        final UUID scope; final ServerLevel level; final List<ChunkPos> chunks; final Set<Long> chunkKeys;
+        final UUID scope; final ServerLevel level; final List<Lease> footprint; final Set<Long> chunkKeys;
         final Supplier<List<AncientCaveArenaLayout.Placement>> plan;
         final BooleanSupplier valid, active; final Runnable complete, failed;
         final Map<Long, CompletableFuture<?>> loading = new HashMap<>();
@@ -137,14 +149,17 @@ public final class BudgetedTerrainWork {
             waiting = false;
             loading.clear();
             // No queue traversal, even when cancelling a whole group of overlapping jobs.
-            for (ChunkPos chunk : held) if (LEASES.release(new Lease(level, chunk)))
+            for (ChunkPos chunk : held) {
+                var key = new Lease(level, chunk);
+                if (!LEASES.release(key)) continue;
                 level.getChunkSource().removeTicketWithRadius(
                         ModTerrainTickets.ENCOUNTER_TERRAIN.get(), chunk, 0);
+            }
             held.clear();
         }
         Job(UUID scope, ServerLevel level, List<ChunkPos> chunks, Supplier<List<AncientCaveArenaLayout.Placement>> plan,
                 BooleanSupplier valid, BooleanSupplier active, Runnable complete, Runnable failed) {
-            this.scope = scope; this.level = level; this.chunks = List.copyOf(chunks);
+            this.scope = scope; this.level = level; this.footprint = chunks.stream().map(chunk -> new Lease(level, chunk)).toList();
             this.chunkKeys = chunks.stream().map(ChunkPos::pack).collect(java.util.stream.Collectors.toSet());
             this.plan = plan; this.valid = valid; this.active = active; this.complete = complete; this.failed = failed;
         }

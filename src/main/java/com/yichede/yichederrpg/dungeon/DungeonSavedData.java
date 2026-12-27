@@ -122,6 +122,8 @@ public class DungeonSavedData extends SavedData {
         }
     }
 
+    InstanceInfo instance(UUID id) { return id == null ? null : instances.get(id); }
+
     public Map<UUID, InstanceInfo> getInstances() {
         return java.util.Collections.unmodifiableMap(instances);
     }

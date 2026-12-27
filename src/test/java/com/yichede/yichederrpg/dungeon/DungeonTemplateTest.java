@@ -168,7 +168,7 @@ public final class DungeonTemplateTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static void registerHerbs() throws Exception {
+    static void registerHerbs() throws Exception {
         var field = DeferredRegister.class.getDeclaredField("entries");
         field.setAccessible(true);
         var entries = (Map<DeferredHolder<Block, ? extends Block>, Supplier<? extends Block>>) field.get(ModBlocks.BLOCKS);

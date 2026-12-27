@@ -258,6 +258,17 @@ public class RPGCommands {
                         .then(Commands.literal("decline")
                                 .then(Commands.argument("partyId", UuidArgument.uuid()).executes(RPGCommands::declinePartyInvite))))
                 .then(Commands.literal("dungeon")
+                        .then(Commands.literal("status")
+                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                                .executes(ctx -> showDungeonStatus(ctx, 0))
+                                .then(Commands.literal("end")
+                                        .executes(ctx -> showDungeonStatus(ctx, 1))
+                                        .then(Commands.argument("page", IntegerArgumentType.integer(1))
+                                                .executes(ctx -> showDungeonStatus(ctx, IntegerArgumentType.getInteger(ctx, "page"))))))
+                        .then(Commands.literal("boundarydebug")
+                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                                .then(Commands.literal("on").executes(ctx -> DungeonAPI.get().boundaryDebug(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("off").executes(ctx -> DungeonAPI.get().boundaryDebug(ctx.getSource().getPlayerOrException(), false))))
                         .then(Commands.literal("loot").executes(ctx -> {
                             DungeonAPI.get().openLoot(ctx.getSource().getPlayerOrException());
                             return 1;
@@ -272,6 +283,13 @@ public class RPGCommands {
 
         dispatcher.register(Commands.literal("stats").executes(RPGCommands::showStats));
         YiCheDeRPG.LOGGER.info("RPG commands registered");
+    }
+
+    private static int showDungeonStatus(CommandContext<CommandSourceStack> ctx, int page) {
+        var source = ctx.getSource();
+        for (String line : DungeonAPI.get().capacityReport(source.getServer(), page))
+            source.sendSuccess(() -> Component.literal(line), false);
+        return 1;
     }
 
     private static int showStats(CommandContext<CommandSourceStack> context) {

@@ -33,7 +33,9 @@ public final class DungeonSessions {
     public static UUID owner(Entity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return null;
         if (entity instanceof ServerPlayer player) return DungeonSessionData.get(level).instance(player.getUUID());
-        try { return UUID.fromString(entity.getPersistentData().getStringOr(INSTANCE_TAG, "")); }
+        String id = entity.getPersistentData().getStringOr(INSTANCE_TAG, "");
+        if (id.isEmpty()) return null;
+        try { return UUID.fromString(id); }
         catch (IllegalArgumentException ignored) { return null; }
     }
     public static boolean member(ServerPlayer player, UUID id) {
@@ -59,15 +61,23 @@ public final class DungeonSessions {
             if (refundAll || !DungeonSessionData.has(s, "arrived", playerId.toString())) refund(server, id, playerId);
             ServerPlayer player = server.getPlayerList().getPlayer(playerId);
             if (player != null && ModDimensions.isDungeon(player.level()) && id.equals(owner(player))) {
+                DungeonManager.clearDungeonTimer(player);
                 evacuate(player, s.getStringOr("type", ""));
-                tell(player, "場次結束：" + reason + (refundAll ? "；門票已退至戰利品庫。" : "；已結算獎勵保留。"));
+                if ("EXTRACTION_COMPLETE".equals(reason)) {
+                    RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_extracted"), false);
+                } else if ("DRAGON_UNAVAILABLE".equals(reason)) {
+                    RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_dragon_unavailable"), false);
+                } else tell(player, "場次結束：" + reason + (refundAll ? "；門票已退至戰利品庫。" : "；已結算獎勵保留。"));
             }
         }
-        var info = DungeonSavedData.get(server.overworld()).getInstances().get(id);
+        var info = DungeonSavedData.get(server.overworld()).instance(id);
         if (info != null) {
             ServerLevel level = server.getLevel(DungeonManager.levelKey(info));
-            if (level != null) DungeonEventHandler.expireInstance(level, info);
-            else DungeonSavedData.get(server.overworld()).removeInstance(id);
+            if (level != null) {
+                DungeonEventHandler.expireInstance(level, info); // Also retires receipts and closes the session.
+                return;
+            }
+            DungeonSavedData.get(server.overworld()).removeInstance(id);
         }
         DungeonLootSavedData.get(server.overworld()).retireReceipts(id);
         data.close(id);
@@ -155,12 +165,19 @@ public final class DungeonSessions {
         data.setDirty();
         if ("ancient_cave".equals(info.typeId())) complete(level, info);
     }
-    public static void complete(ServerLevel level, DungeonSavedData.InstanceInfo info) {
-        var data = DungeonSessionData.get(level); var s = data.session(info.uuid()); if (s == null) return;
-        if (!Set.of("RUNNING", "BOSS").contains(s.getStringOr("state", ""))) return;
-        DungeonSessionData.transition(s, DungeonLifecycle.EXTRACTING); s.remove("dead");
-        s.putLong("extractUntil", System.currentTimeMillis() + ("herb_realm".equals(info.typeId()) ? 300_000L : 120_000L));
-        data.setDirty(); DungeonCompletionReward.grantToInstancePlayers(level, info, "main_complete");
+    static boolean beginExtraction(CompoundTag s, String type, long created, long victory) {
+        if (s == null || !Set.of("RUNNING", "BOSS").contains(s.getStringOr("state", ""))) return false;
+        DungeonSessionData.transition(s, DungeonLifecycle.EXTRACTING);
+        s.remove("dead");
+        s.putLong("extractUntil", DungeonRules.extractionDeadline(type, created, victory));
+        return true;
+    }
+    public static boolean complete(ServerLevel level, DungeonSavedData.InstanceInfo info) {
+        var data = DungeonSessionData.get(level);
+        if (!beginExtraction(data.session(info.uuid()), info.typeId(), info.createdTime(), System.currentTimeMillis())) return false;
+        data.setDirty();
+        DungeonCompletionReward.grantToInstancePlayers(level, info, "main_complete");
+        return true;
     }
     public static String objectiveText(ServerLevel level, UUID id) {
         var data = DungeonSessionData.get(level); var s = data.session(id); if (s == null) return "";
@@ -187,7 +204,12 @@ public final class DungeonSessions {
             if (info == null) { data.close(id); continue; }
             ServerLevel level = server.getLevel(DungeonManager.levelKey(info));
             if (level == null) { abort(server, id, "WORLD_UNAVAILABLE", true); continue; }
-            List<ServerPlayer> present = level.players().stream().filter(p -> member(p, id)).toList();
+            List<ServerPlayer> present = "end".equals(info.typeId()) ? DragonBattle.participants(level, id)
+                    : level.players().stream().filter(p -> member(p, id)).toList();
+            if (info.typeId().equals("end")) {
+                DragonBattle.update(level, id, present);
+                if (data.session(id) == null) continue; // a missing boss can close and refund the session
+            }
             if (state.equals("EXTRACTING") && now >= s.getLongOr("extractUntil", now)) { abort(server, id, "EXTRACTION_COMPLETE", false); continue; }
             if (present.isEmpty()) {
                 if (data.members(id).stream().allMatch(member -> DungeonSessionData.has(s, "left", member.toString()))) {
@@ -214,8 +236,15 @@ public final class DungeonSessions {
                     && now >= s.getLongOr("retryAt", 0L)) {
                 int retries = s.getIntOr("retries", 0) + 1; s.putInt("retries", retries);
                 if (retries > DungeonRules.retries(data.difficulty(id).ordinal())) { abort(server, id, "RETRIES_EXHAUSTED", false); continue; }
-                DungeonEncounterManager.resetActive(level, info);
-                for (Entity entity : level.getAllEntities()) if (entity instanceof Mob mob && id.equals(owner(entity))) { mob.setHealth(mob.getMaxHealth()); mob.setTarget(null); }
+                if (info.typeId().equals("end")) {
+                    DragonBattle.retry(level, id);
+                } else {
+                    DungeonEncounterManager.resetActive(level, info);
+                    for (Entity entity : level.getAllEntities()) if (entity instanceof Mob mob && id.equals(owner(entity))) {
+                        mob.setHealth(mob.getMaxHealth());
+                        mob.setTarget(null);
+                    }
+                }
                 s.remove("dead"); s.remove("pulseDue"); s.remove("tailDue"); s.putLong("retryAt", now + 5000); data.setDirty();
                 present.stream().filter(ServerPlayer::isAlive).forEach(p -> checkpoint(p, s));
             }

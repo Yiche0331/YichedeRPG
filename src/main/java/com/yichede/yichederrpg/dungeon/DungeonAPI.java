@@ -2,6 +2,11 @@ package com.yichede.yichederrpg.dungeon;
 
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.RPGSystemAPI;
+import com.yichede.yichederrpg.dimension.ModDimensions;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -55,6 +60,37 @@ public final class DungeonAPI {
 
     public void declineInvite(ServerPlayer player, UUID sessionId) {
         DungeonEntryInviteManager.decline(player.level().getServer(), player, sessionId);
+    }
+
+    public int boundaryDebug(ServerPlayer player, boolean enabled) {
+        return DungeonBoundary.setDebug(player, enabled);
+    }
+
+    public static boolean allowsStep(Player player, double x, double y, double z) {
+        return !(player instanceof ServerPlayer server) || !(player.level() instanceof ServerLevel level)
+                || DungeonBoundary.allow(server, level, x, y, z);
+    }
+
+    public static boolean allowsHull(Entity vessel, AABB proposed) {
+        if (!(vessel.level() instanceof ServerLevel level) || !ModDimensions.isDungeon(level)) return true;
+        var info = DungeonBoundary.vessel(vessel, level);
+        return info != null && DungeonLimits.contains(info, proposed);
+    }
+
+    public static boolean allowsTurn(Entity vessel, AABB before, AABB after) {
+        if (!(vessel.level() instanceof ServerLevel level) || !ModDimensions.isDungeon(level)) return true;
+        var info = DungeonBoundary.vessel(vessel, level);
+        return info != null && DungeonLimits.allowsMotion(info, before, after);
+    }
+
+    public static Vec3 constrainMotion(Entity vessel, Vec3 requested) {
+        if (!(vessel.level() instanceof ServerLevel level) || !ModDimensions.isDungeon(level)) return requested;
+        var info = DungeonBoundary.vessel(vessel, level);
+        return info == null ? Vec3.ZERO : DungeonLimits.clipShip(info, vessel.getBoundingBox(), requested);
+    }
+
+    public java.util.List<String> capacityReport(net.minecraft.server.MinecraftServer server, int dragonPage) {
+        return DungeonManager.capacityReport(server, dragonPage);
     }
 
     public int cancel(ServerPlayer player) {

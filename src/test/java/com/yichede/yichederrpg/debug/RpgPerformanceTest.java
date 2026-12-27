@@ -25,6 +25,14 @@ public final class RpgPerformanceTest {
         check(ships.sample() == null && ships.stats().calls() == 1);
         RpgPerformance.start();
         check(ships.stats().calls() == 0);
+        RpgPerformance.terrainRequest(false);
+        RpgPerformance.terrainRequest(true);
+        RpgPerformance.terrainRenewed();
+        RpgPerformance.terrainRenewed();
+        RpgPerformance.finishTick();
+        check(RpgPerformance.report().getLast().endsWith("預載請求 1｜按需補載 1｜續期 2"));
+        for (int i = 0; i < 1200; i++) RpgPerformance.finishTick();
+        check(RpgPerformance.report().size() == 1);
         RpgPerformance.stop();
         System.out.println("Sampling: 1200-tick window, P95, thread isolation, scope close, reset and stop passed");
     }

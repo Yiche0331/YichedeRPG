@@ -12,9 +12,20 @@ public final class TerrainLeaseTest {
         leases.acquire(shared);
         leases.acquire(shared);
         leases.acquire(mirror);
+        var loading = new java.util.concurrent.CompletableFuture<>();
+        leases.track(shared, loading);
+        if (leases.pending(shared) != loading || leases.pending(mirror) != null) throw new AssertionError("pending isolation");
         if (leases.release(shared) || !leases.release(mirror)) throw new AssertionError("scope isolation");
+        if (leases.pending(shared) != loading) throw new AssertionError("shared load lost");
+        loading.complete(null);
+        if (leases.pending(shared) != null) throw new AssertionError("completed load reused");
+        if (!leases.retainIfOwned(shared) || leases.retainIfOwned(mirror) || leases.release(shared))
+            throw new AssertionError("already loaded owner handoff");
+        var replacement = new java.util.concurrent.CompletableFuture<>();
+        leases.track(shared, replacement);
         leases.acquire(shared); // resume before another owner finishes
         if (leases.release(shared) || !leases.release(shared)) throw new AssertionError("last release");
+        if (leases.pending(shared) != null || replacement.isDone()) throw new AssertionError("orphan or cancelled future");
         try {
             leases.release(shared);
             throw new AssertionError("double release");

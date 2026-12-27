@@ -72,6 +72,7 @@ public class DungeonEventHandler {
     }
 
     static void clearTransientState() {
+        DungeonBoundary.clear();
         DungeonEntryInviteManager.clear();
         RIFT_BARS.clear();
         BOSS_SPAWN_COUNTDOWN.clear();
@@ -82,6 +83,7 @@ public class DungeonEventHandler {
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
+        DungeonCapacity.start(event.getServer());
         DungeonSessions.recover(event.getServer());
         AncientCaveWorldEventManager.onServerAboutToStart(event.getServer());
     }
@@ -229,7 +231,7 @@ public class DungeonEventHandler {
     }
 
     static void expireInstance(ServerLevel level, DungeonSavedData.InstanceInfo info) {
-        DungeonManager.onInstanceReleased(info);
+        if ("end".equals(info.typeId())) DragonBattle.close(level, info.uuid());
         DungeonLootSavedData.get(level).retireReceipts(info.uuid());
         DungeonSessionData.get(level).close(info.uuid());
         DungeonSavedData.get(level).removeInstance(info.uuid());
@@ -344,10 +346,8 @@ public class DungeonEventHandler {
             return;
         }
 
-        if (entity instanceof EnderDragon && entity.level() instanceof ServerLevel endLevel && ModDimensions.isEndPoolDimension(endLevel.dimension())) {
-            endLevel.getServer().execute(() -> {
-                DungeonManager.scheduleEndDungeonCompletionAfterDragonDeath(endLevel);
-            });
+        if (entity instanceof EnderDragon dragon && entity.level() instanceof ServerLevel endLevel && DragonBattle.nest(endLevel)) {
+            DragonBattle.defeated(endLevel, dragon);
             return;
         }
 
@@ -608,57 +608,21 @@ public class DungeonEventHandler {
         if (event.getEntity() instanceof ServerPlayer player) {
             Level level = player.level();
             if (level instanceof ServerLevel sl && ModDimensions.isDungeon(sl)) {
-                UUID owned = DungeonSessions.owner(player);
-                var ownedInfo = owned == null ? null : DungeonSavedData.get(sl).getInstances().get(owned);
-                if (ownedInfo == null) {
+                var info = DungeonBoundary.owned(player, sl);
+                if (info == null) {
                     if (player.tickCount % 20 == 0) DungeonSessions.evacuate(player, "");
                     return;
                 }
-                double ownedX = player.getX() - ownedInfo.centerX(), ownedZ = player.getZ() - ownedInfo.centerZ();
-                if (ownedX * ownedX + ownedZ * ownedZ > DungeonManager.INSTANCE_RADIUS * (double) DungeonManager.INSTANCE_RADIUS
-                        || player.getY() < sl.getMinY() + 2 || player.getY() >= sl.getMaxY() - 2) {
-                    DungeonSessions.checkpoint(player, DungeonSessionData.get(sl).session(owned)); return;
-                }
-                var location = DungeonManager.findInstanceAt(sl, player.blockPosition());
+                if (!DungeonBoundary.tick(player, sl, info)) return;
                 if ((player.tickCount + player.getId()) % 10 == 0) {
-                    DungeonSavedData.InstanceInfo playerInstance = location.orElse(null);
                     for (Mob guardian : RiftGuardianTelegraphManager.livingGuardians(sl)) {
-                        if (guardian.getTarget() != null || playerInstance == null) {
-                            continue;
-                        }
-                        DungeonManager.findInstanceAt(sl, guardian.blockPosition())
-                                .filter(info -> info.uuid().equals(playerInstance.uuid()))
-                                .ifPresent(info -> guardian.setTarget(player));
+                        if (guardian.getTarget() == null && info.uuid().equals(DungeonSessions.owner(guardian)))
+                            guardian.setTarget(player);
                     }
                 }
-                
-                if (player.getY() < -65 || player.getY() > 320) {
-                     TeleportManager.teleportPlayerToDimension(player, sl, player.getX(), Math.max(-60, Math.min(310, player.getY())), player.getZ());
-                }
-
-                if ((player.tickCount + player.getId()) % 100 == 0) {
-                    location.ifPresentOrElse(
-                                    info -> DungeonManager.syncDungeonTimer(player, info),
-                                    () -> DungeonManager.clearDungeonTimer(player));
-                }
-
-                location.ifPresent(info -> {
-                    DungeonEncounterManager.tickPlayer(player, sl, info);
-                    HerbRealmDungeon.tickPlayer(player, sl, info);
-
-                    double dx = player.getX() - info.centerX();
-                    double dz = player.getZ() - info.centerZ();
-                    double distanceSqr = dx * dx + dz * dz;
-                    double radius = DungeonManager.INSTANCE_RADIUS;
-                    if (distanceSqr > radius * radius) {
-                        double distance = Math.sqrt(distanceSqr);
-                        double scale = (radius - 4.0) / Math.max(1.0, distance);
-                        double x = info.centerX() + dx * scale;
-                        double z = info.centerZ() + dz * scale;
-                        TeleportManager.teleportPlayerToDimension(player, sl, x, player.getY(), z);
-                        com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_boundary"), true);
-                    }
-                });
+                if ((player.tickCount + player.getId()) % 100 == 0) DungeonManager.syncDungeonTimer(player, info);
+                DungeonEncounterManager.tickPlayer(player, sl, info);
+                HerbRealmDungeon.tickPlayer(player, sl, info);
             }
         }
     }
@@ -666,6 +630,7 @@ public class DungeonEventHandler {
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            DungeonBoundary.forget(player);
             DungeonSessions.disconnected(player);
             if (player.level() instanceof ServerLevel sl && ModDimensions.isDungeon(sl)) {
                 player.getPersistentData().putBoolean("InDungeonOnDisconnect", true);
@@ -718,6 +683,7 @@ public class DungeonEventHandler {
     @SubscribeEvent
     public static void onPlayerChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            DungeonBoundary.forget(player);
             DungeonManager.clearDungeonTimer(player);
             MinecraftServer server = player.level().getServer();
             if (server != null) {

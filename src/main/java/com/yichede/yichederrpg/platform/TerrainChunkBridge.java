@@ -20,6 +20,11 @@ public final class TerrainChunkBridge {
         return CompletableFuture.completedFuture(null);
     }
 
+    /** The caller must have checked FULL this turn; never use this to start a load. */
+    public static void renew(ServerLevel level, ChunkPos pos) {
+        level.getChunkSource().addTicketWithRadius(ModTerrainTickets.PRELOAD.get(), pos, 0);
+    }
+
     public static boolean failed(CompletableFuture<?> future) {
         if (!future.isDone()) return false;
         return future.isCompletedExceptionally()

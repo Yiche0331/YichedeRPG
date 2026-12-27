@@ -118,7 +118,7 @@ public final class DungeonEncounterManager {
             }
             if (distance <= TRIGGER_RADIUS * TRIGGER_RADIUS && point.terrainReady && !point.activating) {
                 point.activating = true;
-                BudgetedTerrainWork.submit(info.uuid(), level, eventChunks(point), List::of,
+                BudgetedTerrainWork.submit(info.uuid(), level, eventChunks(info, point), List::of,
                         () -> currentPoint(info, point), () -> activePlayer(level, info, point, TRIGGER_RADIUS) != null,
                         () -> {
                             ServerPlayer present = activePlayer(level, info, point, TRIGGER_RADIUS);
@@ -408,8 +408,12 @@ public final class DungeonEncounterManager {
         return EVENTS.getOrDefault(info.uuid(), List.of()).contains(point) && !point.generated && !point.completed;
     }
 
-    private static List<ChunkPos> eventChunks(EventPoint point) {
-        return BudgetedTerrainWork.chunks(point.x, point.z, point.type == EncounterType.ANCIENT_CULTIVATOR_CAVE ? 28 : 13);
+    private static List<ChunkPos> eventChunks(DungeonSavedData.InstanceInfo info, EventPoint point) {
+        if (point.footprint == null) {
+            boolean cave = point.type == EncounterType.ANCIENT_CULTIVATOR_CAVE;
+            point.footprint = DungeonFootprints.encounter(point.x, point.z, cave, cave && "ancient_cave".equals(info.typeId()));
+        }
+        return point.footprint;
     }
 
     private static ServerPlayer activePlayer(ServerLevel level, DungeonSavedData.InstanceInfo info, EventPoint point, int radius) {
@@ -425,7 +429,7 @@ public final class DungeonEncounterManager {
 
     private static void queueTerrain(ServerLevel level, DungeonSavedData.InstanceInfo info, EventPoint point) {
         point.generating = true;
-        BudgetedTerrainWork.submit(info.uuid(), level, eventChunks(point), () -> {
+        BudgetedTerrainWork.submit(info.uuid(), level, eventChunks(info, point), () -> {
             boolean dedicated = "ancient_cave".equals(info.typeId()) && point.type == EncounterType.ANCIENT_CULTIVATOR_CAVE;
             int y = dedicated ? AncientCaveArenaLayout.ARENA_Y : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, point.x, point.z);
             point.center = new BlockPos(point.x, y, point.z);
@@ -1677,6 +1681,7 @@ public final class DungeonEncounterManager {
         private final Map<BlockPos, Objective> objectives = new HashMap<>();
         private boolean generating;
         private boolean terrainReady;
+        private List<ChunkPos> footprint;
         private boolean activating;
         private boolean generated;
         private boolean completed;
