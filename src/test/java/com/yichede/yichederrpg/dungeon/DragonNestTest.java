@@ -7,11 +7,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.commands.CommandSource;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.boss.enderdragon.phases.DragonPhaseInstance;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.level.ChunkPos;
@@ -87,21 +82,6 @@ final class DragonNestTest {
                 "one close does not disturb another run");
     }
 
-    private static void commands() {
-        var dispatcher = new com.mojang.brigadier.CommandDispatcher<CommandSourceStack>();
-        com.yichede.yichederrpg.command.RPGCommands.onRegisterCommands(
-                new net.neoforged.neoforge.event.RegisterCommandsEvent(dispatcher, Commands.CommandSelection.DEDICATED, null));
-        var console = new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, net.minecraft.world.phys.Vec2.ZERO,
-                null, PermissionSet.ALL_PERMISSIONS, Component.literal("test"), null);
-        var normal = console.withPermission(PermissionSet.NO_PERMISSIONS);
-        for (String command : List.of("rpg dungeon status", "rpg dungeon status end", "rpg dungeon status end 2")) {
-            var parsed = dispatcher.parse(command,console);
-            check(!parsed.getReader().canRead() && parsed.getContext().getCommand() != null, "console parses " + command);
-            check(dispatcher.parse(command,normal).getReader().canRead(), "ordinary player denied " + command);
-        }
-        check(dispatcher.parse("rpg dungeon status end 0",console).getReader().canRead(), "page minimum");
-    }
-
     private static void flightWindow() {
         var storage = new net.minecraft.world.level.TicketStorage();
         var ticket = ModTerrainTickets.newFlightTicket();
@@ -130,7 +110,6 @@ final class DragonNestTest {
         allocation();
         thresholds();
         twoParties();
-        commands();
         flightWindow();
         // This headless world fixture has no item data pack. Bind just the two stacks used here.
         var defaults = net.minecraft.core.component.DataComponentMap.builder()
@@ -217,6 +196,21 @@ final class DragonNestTest {
             }
         }
         check(!nav.inside(nav.altar.add(137,0,0)) && !nav.inside(nav.altar.add(0,200,0)), "combat leash");
+        for (var dir : List.of(new Vec3(1,0,0), new Vec3(-1,0,0), new Vec3(0,0,-1), new Vec3(.6,0,.8))) {
+            Vec3 tangent = new Vec3(dir.z, .3, -dir.x);
+            Vec3 outward = dir.scale(1.5).add(tangent);
+            Vec3 bridge = nav.altar.add(dir.scale(DRAGON_LANDING_X));
+            Vec3 edge = nav.altar.add(dir.scale(DragonNavigation.COMBAT_RADIUS));
+            check(nav.brake(bridge, outward) == outward, "normal flight and bridge attacks unchanged");
+            Vec3 inward = tangent.subtract(dir);
+            check(nav.brake(edge, inward) == inward, "never slow return flight");
+            check(nav.brake(edge, outward).distanceTo(tangent) < 1e-7, "retain lateral and vertical velocity");
+            Vec3 near = nav.brake(nav.altar.add(dir.scale(132)), outward);
+            check(near.dot(dir) > 0 && near.dot(dir) < 1 && near.y == outward.y, "progressive braking");
+            check(nav.recoverable(nav.altar.add(dir.scale(150))) && !nav.recoverable(nav.altar.add(dir.scale(190))),
+                    "recover local displacement only");
+        }
+        check(!nav.recoverable(nav.altar.add(CENTER_SPACING,0,0)), "never request another nest");
         check(nav.approach(nav.altar.add(80,0,0)).x == nav.altar.x-40, "approach opposite player");
         check(nav.inside(nav.opposite(0,0)) && nav.inside(nav.inner(nav.altar))
                 && nav.inside(nav.returnPoint(nav.altar.add(900,0,0))), "fallback inside local arena");

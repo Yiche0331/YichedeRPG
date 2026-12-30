@@ -4,6 +4,7 @@ import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.api.quest.Quest;
 import com.yichede.yichederrpg.dimension.HubIslandGenerator;
 import com.yichede.yichederrpg.dimension.ModDimensions;
+import com.yichede.yichederrpg.dimension.NPCRespawnHandler;
 import com.yichede.yichederrpg.job.ClassQuestManager;
 import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import net.minecraft.ChatFormatting;
@@ -77,6 +78,7 @@ public final class QuestNpcMarkerManager {
     private static void syncArea(ServerLevel level, AABB area, boolean wardensOnly, Set<UUID> processed) {
         cleanupOrphanMarkers(level, area.inflate(0.0D, 4.0D, 0.0D));
         for (Villager villager : level.getEntitiesOfClass(Villager.class, area, entity -> isQuestNpc(entity, wardensOnly))) {
+            if (!wardensOnly && !NPCRespawnHandler.isServiceKeeper(level, villager)) continue;
             if (!processed.add(villager.getUUID())) {
                 continue;
             }

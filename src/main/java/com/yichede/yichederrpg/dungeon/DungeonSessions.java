@@ -99,7 +99,7 @@ public final class DungeonSessions {
         var data = DungeonSessionData.get((ServerLevel) player.level()); var s = data.session(id);
         if (s == null) return 0;
         String state = s.getStringOr("state", "");
-        if (state.equals("PREPARING") || state.equals("READY")) abort(player.level().getServer(), id, "CANCELED_BEFORE_ENTRY", true);
+        if (state.equals("PREPARING") || state.equals("READY")) cancelBeforeEntry(player.level().getServer(), id);
         else {
             boolean used = DungeonSessionData.has(s, "arrived", player.getUUID().toString());
             if (!used) refund(player.level().getServer(), id, player.getUUID());
@@ -110,11 +110,28 @@ public final class DungeonSessions {
         return 1;
     }
     public static void disconnected(ServerPlayer player) {
+        DungeonEntryInviteManager.cancelForMember(player.level().getServer(), player.getUUID());
         var data = DungeonSessionData.get((ServerLevel) player.level()); UUID id = data.instance(player.getUUID());
         var s = id == null ? null : data.session(id); if (s == null) return;
+        String state = s.getStringOr("state", "");
+        if ((state.equals("PREPARING") || state.equals("READY")) && s.getIntOr("size", 0) > 1
+                && !DungeonManager.DungeonType.ANCIENT_CAVE.id.equals(s.getStringOr("type", ""))) {
+            cancelBeforeEntry(player.level().getServer(), id);
+            return;
+        }
         CompoundTag offline = s.getCompoundOrEmpty("offline");
         offline.putLong(player.getUUID().toString(), System.currentTimeMillis() + DungeonConfig.RECONNECT_SECONDS.get() * 1000L);
         s.put("offline", offline); data.setDirty();
+    }
+    private static void cancelBeforeEntry(MinecraftServer server, UUID id) {
+        var members = DungeonSessionData.get(server.overworld()).members(id);
+        abort(server, id, "CANCELED_BEFORE_ENTRY", true);
+        for (UUID member : members) {
+            ServerPlayer online = server.getPlayerList().getPlayer(member);
+            if (online == null) continue;
+            RpgPlayerBridge.sendClientMessage(online, Component.empty(), true);
+            RpgPlayerBridge.sendClientMessage(online, Component.translatable("message.yichederrpg.dungeon_entry_cancelled"), false);
+        }
     }
     public static boolean reconnect(ServerPlayer player) {
         var data = DungeonSessionData.get((ServerLevel) player.level()); UUID id = data.instance(player.getUUID());

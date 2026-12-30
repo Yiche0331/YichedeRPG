@@ -8,7 +8,7 @@ plugins {
 
 apply from: 'gradle/dimensional_storage_textures.gradle'
 
-version = '1.1.201'
+version = '1.1.203'
 group = 'com.yichede.yichederrpg'
 
 repositories {
@@ -920,9 +920,12 @@ tasks.register('checkMaintenanceRegression', JavaExec) {
     checkMonsterCache: 'monster.client.MonsterCacheTest',
     checkModuleLifecycle: 'core.ModuleLifecycleTest',
     checkGameplayModules: 'core.GameplayModulesTest',
+    checkRpgCommands: 'command.RPGCommandsTest',
     checkHullConnectivity: 'compute.HullConnectivityTest',
     checkDragonHooks: 'dungeon.DragonHookTest',
     checkDungeonWorld: 'dungeon.DungeonWorldTest',
+    checkDungeonEntryCountdown: 'dungeon.DungeonEntryCountdownTest',
+    checkHubMaintenance: 'dimension.HubMaintenanceTest',
     checkWorldgenSchema: 'worldgen.WorldgenSchemaTest'
 ].each { taskName, entryPoint ->
     def verification = tasks.register(taskName, JavaExec) {

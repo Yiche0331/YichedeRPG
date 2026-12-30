@@ -9,7 +9,6 @@ import com.yichede.yichederrpg.block.DormantChaosFruitTreeCoreBlock;
 import com.yichede.yichederrpg.blockentity.DormantChaosFruitTreeCoreBlockEntity;
 import com.yichede.yichederrpg.hubraid.HubRaidManager;
 import com.yichede.yichederrpg.platform.RpgRegistryBridge;
-import com.yichede.yichederrpg.quest.QuestNpcMarkerManager;
 import com.yichede.yichederrpg.registry.ModBlocks;
 import com.yichede.yichederrpg.spiritpool.SpiritPoolVisuals;
 import net.minecraft.core.BlockPos;
@@ -20,9 +19,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.Container;
@@ -102,6 +98,8 @@ public class HubIslandGenerator {
     private static final Random RANDOM = new Random();
     public static final int CLASS_INSTRUCTOR_SPAWN_Y = TOP_Y + 16;
     private static HubGenerationJob activeGenerationJob;
+    private static final java.util.Set<ServerLevel> ROOTS_CHECKED =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     public static BlockPos getWorldBossArenaCenter() {
         return new BlockPos(CENTER_X, TOP_Y + 1, CENTER_Z + 55);
@@ -197,26 +195,19 @@ public class HubIslandGenerator {
                 PREVIOUS_DORMANT_CHAOS_TREE_OFFSET_Z);
     }
 
+    /** One short asynchronous request per distinct service chunk, only for setup or an explicit refresh. */
     public static void loadServiceNpcArea(ServerLevel level) {
-        loadAreaChunks(level, getServiceNpcArea());
-        loadAreaChunks(level, getClassInstructorMigrationArea());
+        NPCRespawnHandler.requestServiceChunks(level);
     }
 
-    private static void loadAreaChunks(ServerLevel level, AABB area) {
-        int minChunkX = ((int) Math.floor(area.minX)) >> 4;
-        int maxChunkX = ((int) Math.floor(area.maxX)) >> 4;
-        int minChunkZ = ((int) Math.floor(area.minZ)) >> 4;
-        int maxChunkZ = ((int) Math.floor(area.maxZ)) >> 4;
-
-        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                level.getChunk(chunkX, chunkZ);
-            }
-        }
+    public static boolean isIslandReady(ServerLevel level) {
+        var saved = HubIslandSavedData.get(level);
+        return !saved.isGenerationInProgress() && saved.isGeneratedAtLeast(GUILD_HALL_VERSION);
     }
 
     public static void onServerAboutToStart() {
         activeGenerationJob = null;
+        ROOTS_CHECKED.clear();
     }
 
     public static void tickPreload(MinecraftServer server) {
@@ -238,7 +229,14 @@ public class HubIslandGenerator {
         }
 
         HubIslandSavedData savedData = HubIslandSavedData.get(hubLevel);
-        if (savedData.isGeneratedAtLeast(GUILD_HALL_VERSION)) {
+        if (!savedData.isGenerationInProgress() && savedData.isGeneratedAtLeast(GUILD_HALL_VERSION)) {
+            if (!hubLevel.players().isEmpty() && !ROOTS_CHECKED.contains(hubLevel)) {
+                BlockPos tree = getDormantChaosFruitTreeCorePos();
+                if (hubLevel.hasChunksAt(tree.offset(-4, 0, -4), tree.offset(4, 0, 4))) {
+                    refreshExistingDormantChaosTreeRoots(hubLevel);
+                    ROOTS_CHECKED.add(hubLevel);
+                }
+            }
             return;
         }
 
@@ -270,7 +268,6 @@ public class HubIslandGenerator {
             return false;
         }
         refreshServiceNPCs(hubLevel);
-        NPCRespawnHandler.auditServiceNPCsNow(hubLevel);
         return true;
     }
 
@@ -297,6 +294,7 @@ public class HubIslandGenerator {
             }
             return false;
         }
+        if (savedData.isGeneratedAtLeast(GUILD_HALL_VERSION)) return true;
 
         if (savedData.hasGeneratedMark() || hasHubIslandFootprint(level, center)) {
             refreshExistingHubIfNeeded(level, savedData);
@@ -363,7 +361,6 @@ public class HubIslandGenerator {
             placeDefaultDefenseFacilities(level);
             savedData.markGenerated(GUILD_HALL_VERSION);
         }
-        NPCRespawnHandler.auditServiceNPCsNow(level);
     }
 
     private static long estimatePyramidBlockCount() {
@@ -1363,115 +1360,16 @@ public class HubIslandGenerator {
     }
 
     public static void refreshServiceNPCs(ServerLevel level) {
-        loadServiceNpcArea(level);
-        AABB area = getServiceNpcArea();
-        AABB classInstructorArea = getClassInstructorMigrationArea();
-        level.getEntitiesOfClass(Villager.class, area, villager -> true).forEach(Villager::discard);
-        level.getEntitiesOfClass(Villager.class, classInstructorArea, HubIslandGenerator::isLegacyClassInstructorVillager)
-                .forEach(Villager::discard);
-        level.getEntitiesOfClass(ArmorStand.class, area, HubIslandGenerator::isManagedDisplay).forEach(ArmorStand::discard);
-        level.getEntitiesOfClass(ArmorStand.class, classInstructorArea, HubIslandGenerator::isManagedDisplay).forEach(ArmorStand::discard);
-
-        spawnVillager(level, CENTER_X, TOP_Y + 1, CENTER_Z - 34, "quest_master", "npc.yichederrpg.quest_master", 0.0f);
-        spawnVillager(level, CENTER_X - 1, TOP_Y + 6, CENTER_Z - 34, "dismantle_master", "npc.yichederrpg.dismantle_master", 0.0f);
-        spawnVillager(level, CENTER_X + 1, TOP_Y + 6, CENTER_Z - 34, "forge_master", "npc.yichederrpg.forge_master", 0.0f);
-        Villager dungeonManager = spawnVillager(level, CENTER_X, TOP_Y + 11, CENTER_Z - 34, "nether_teleporter", "npc.yichederrpg.dungeon_manager", 0.0f);
-        if (dungeonManager != null) {
-            dungeonManager.getPersistentData().putInt("yichederrpg:required_level", 30);
-        }
-        spawnVillager(level, CENTER_X + 4, TOP_Y + 11, CENTER_Z - 28, "spirit_main_guide", "npc.yichederrpg.spirit_main_guide", 180.0f);
-        spawnVillager(level, CENTER_X - 4, TOP_Y + 11, CENTER_Z - 28, "supply_manager", "npc.yichederrpg.supply_manager", 180.0f);
-        spawnVillager(level, CENTER_X, TOP_Y + 16, CENTER_Z - 34, "party_manager", "npc.yichederrpg.party_manager", 0.0f);
-        spawnClassInstructor(level, "skill_instructor", "npc.yichederrpg.skill_instructor");
-    }
-
-    private static Villager spawnClassInstructor(ServerLevel level, String type, String name) {
-        return spawnVillager(level, classInstructorSpawnX(type), CLASS_INSTRUCTOR_SPAWN_Y, classInstructorSpawnZ(type), type, name, 180.0f);
-    }
-
-    private static net.minecraft.ChatFormatting npcNameColor(String type) {
-        return switch (type) {
-            case "nether_teleporter" -> net.minecraft.ChatFormatting.RED;
-            case "party_manager" -> net.minecraft.ChatFormatting.GREEN;
-            case "spirit_main_guide" -> net.minecraft.ChatFormatting.AQUA;
-            case "supply_manager" -> net.minecraft.ChatFormatting.YELLOW;
-            case "skill_instructor" -> net.minecraft.ChatFormatting.GOLD;
-            default -> net.minecraft.ChatFormatting.GOLD;
-        };
-    }
-
-    private static Villager spawnVillager(ServerLevel level, int x, int y, int z, String type, String name, float yaw) {
-        Villager villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
-        if (villager == null) {
-            return null;
-        }
-
-        int spawnY = resolveServiceNpcSpawnY(level, x, y, z);
-        villager.setPos(x + 0.5, spawnY, z + 0.5);
-        villager.setYRot(yaw);
-        villager.setYBodyRot(yaw);
-        villager.setYHeadRot(yaw);
-        villager.setCustomName(Component.translatable(name).withStyle(npcNameColor(type)));
-        villager.setCustomNameVisible(true);
-        villager.setPermanentlyInvulnerable(true);
-        villager.setSilent(true);
-        villager.setNoAi(true);
-        villager.setPersistenceRequired();
-        HubNpcAppearance.apply(villager, type);
-        villager.getPersistentData().putString("yichederrpg:npc_type", type);
-        villager.getPersistentData().putInt("yichederrpg:rarity", 4);
-        villager.getPersistentData().putInt("yichederrpg:level", 999);
-
-        var healthAttr = villager.getAttribute(Attributes.MAX_HEALTH);
-        if (healthAttr != null) {
-            healthAttr.setBaseValue(9999.0);
-            villager.setHealth(9999.0f);
-        }
-
-        level.addFreshEntity(villager);
-        return villager;
+        NPCRespawnHandler.auditServiceNPCsNow(level);
     }
 
     public static boolean isClassInstructor(ArmorStand stand) {
         return stand.getPersistentData().getBooleanOr(CLASS_INSTRUCTOR_TAG, false);
     }
 
-    private static boolean isGuardDisplay(ArmorStand stand) {
-        return stand.getPersistentData().getBooleanOr("yichederrpg:guard_display", false);
-    }
-
-    private static boolean isManagedDisplay(ArmorStand stand) {
-        return isGuardDisplay(stand) || isClassInstructor(stand) || QuestNpcMarkerManager.isQuestMarker(stand);
-    }
-
     public static boolean isLegacyClassInstructorVillager(Villager villager) {
-        String npcType = villager.getPersistentData().getStringOr("yichederrpg:npc_type", "");
-        if (isLegacyClassInstructorType(npcType)) {
-            return true;
-        }
-        if (villager.getCustomName() == null) {
-            return false;
-        }
-        String name = villager.getCustomName().getString();
-        return name.contains("warrior_instructor")
-                || name.contains("assassin_instructor")
-                || name.contains("hunter_instructor")
-                || name.contains("mage_instructor")
-                || name.contains("spirit_gunner_instructor")
-                || name.contains("\u6230\u58eb\u6559\u5b98")
-                || name.contains("\u523a\u5ba2\u6559\u5b98")
-                || name.contains("\u7375\u4eba\u6559\u5b98")
-                || name.contains("\u6cd5\u5e2b\u6559\u5b98")
-                || name.contains("\u9748\u69cd\u5e2b\u6559\u5b98")
-                || name.contains("\u6218\u58eb\u6559\u5b98")
-                || name.contains("\u730e\u4eba\u6559\u5b98")
-                || name.contains("\u6cd5\u5e08\u6559\u5b98")
-                || name.contains("\u7075\u67aa\u5e08\u6559\u5b98")
-                || name.contains("Warrior Instructor")
-                || name.contains("Assassin Instructor")
-                || name.contains("Hunter Instructor")
-                || name.contains("Mage Instructor")
-                || name.contains("Spirit Gunner Instructor");
+        // A player may give an ordinary villager the name of an old instructor.
+        return isLegacyClassInstructorType(villager.getPersistentData().getStringOr("yichederrpg:npc_type", ""));
     }
 
     private static boolean isLegacyClassInstructorType(String npcType) {
@@ -1607,7 +1505,7 @@ public class HubIslandGenerator {
                     advancePhase(GENERATION_PHASE_SERVICE_NPCS);
                 }
                 case GENERATION_PHASE_SERVICE_NPCS -> {
-                    refreshServiceNPCs(level);
+                    // Keep the saved phase number; schedule NPCs once the whole island is ready.
                     advancePhase(GENERATION_PHASE_LOOT_AND_TRASH);
                 }
                 case GENERATION_PHASE_LOOT_AND_TRASH -> {
@@ -1651,8 +1549,8 @@ public class HubIslandGenerator {
         }
 
         private void finish() {
-            NPCRespawnHandler.auditServiceNPCsNow(level);
             savedData.markGenerated(GUILD_HALL_VERSION);
+            refreshServiceNPCs(level);
             activeGenerationJob = null;
             YiCheDeRPG.LOGGER.info("[RPG Hub] Incremental hub island generation complete");
         }

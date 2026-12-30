@@ -1,42 +1,54 @@
 package com.yichede.yichederrpg.dimension;
 
 import com.yichede.yichederrpg.YiCheDeRPG;
-import com.yichede.yichederrpg.quest.QuestNpcMarkerManager;
+import com.yichede.yichederrpg.platform.TerrainChunkBridge;
+import com.yichede.yichederrpg.registry.ModTerrainTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
 @EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public class NPCRespawnHandler {
 
     private static final Map<String, NPCSpawnData> NPC_SPAWN_DATA = new HashMap<>();
-    private static final Map<String, Long> PENDING_RESPAWNS = new HashMap<>();
-    private static final int FIRST_LOGIN_REFRESH_DELAY_TICKS = 20 * 5;
-    private static boolean firstLoginRefreshScheduled = false;
-    private static boolean firstLoginRefreshDone = false;
-    private static long firstLoginRefreshTick = 0L;
+    private static final int CLEANUP_PER_TICK = 16;
+    private static final int AUDIT_INTERVAL = 600;
+    private static final int RETRY_INTERVAL = 10;
+    // Server thread only. Neither the state nor the work queue retains a world or live entity.
+    private static final Map<ServerLevel, Maintenance> STATES = new WeakHashMap<>();
+
+    private static final class Maintenance {
+        final Map<String, Long> respawnAfter = new HashMap<>();
+        final Map<String, UUID> keepers = new HashMap<>();
+        final Deque<UUID> cleanup = new ArrayDeque<>();
+        long nextAudit;
+        long requestedUntil = -1;
+        boolean occupied;
+        boolean changed;
+    }
 
     static {
         NPC_SPAWN_DATA.put("quest_master", new NPCSpawnData(
@@ -108,237 +120,227 @@ public class NPCRespawnHandler {
     private record NPCSpawnData(int x, int y, int z, float yaw, String name, String type) {
     }
 
+    private static final List<ChunkPos> SERVICE_CHUNKS = NPC_SPAWN_DATA.values().stream()
+            .map(data -> new ChunkPos(data.x() >> 4, data.z() >> 4)).distinct().toList();
+
+    private static Maintenance state(ServerLevel level) {
+        return STATES.computeIfAbsent(level, ignored -> new Maintenance());
+    }
+
     @SubscribeEvent
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
-        firstLoginRefreshScheduled = false;
-        firstLoginRefreshDone = false;
-        firstLoginRefreshTick = 0L;
-        PENDING_RESPAWNS.clear();
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (firstLoginRefreshDone || firstLoginRefreshScheduled || !(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        firstLoginRefreshScheduled = true;
-        firstLoginRefreshTick = player.level().getServer().getTickCount() + FIRST_LOGIN_REFRESH_DELAY_TICKS;
-        YiCheDeRPG.LOGGER.info("[RPG Hub] Scheduled service NPC refresh 5 seconds after first player login");
-    }
-
-    @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
-        if (!firstLoginRefreshScheduled || firstLoginRefreshDone || event.getServer().getTickCount() < firstLoginRefreshTick) {
-            return;
-        }
-
-        if (HubIslandGenerator.refreshHubServiceNPCs(event.getServer())) {
-            firstLoginRefreshScheduled = false;
-            firstLoginRefreshDone = true;
-            YiCheDeRPG.LOGGER.info("[RPG Hub] Refreshed service NPCs after first player login");
-        } else {
-            firstLoginRefreshTick = event.getServer().getTickCount() + 20;
-        }
+        STATES.clear();
     }
 
     @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof Villager villager
-                && event.getLevel() instanceof ServerLevel level
-                && ModDimensions.isRPGHub(level)) {
-            if (isLegacyClassInstructor(villager)) {
-                villager.discard();
-                PENDING_RESPAWNS.put("skill_instructor", level.getGameTime() + 20);
-                YiCheDeRPG.LOGGER.info("[RPG Hub] Removed legacy skill instructor on entity load");
-                return;
-            }
+        if (!(event.getEntity() instanceof Villager villager)
+                || !(event.getLevel() instanceof ServerLevel level) || !ModDimensions.isRPGHubLike(level)) return;
+        // NeoForge fires this BEFORE the entity is indexed. Do not query chunks or spawn from this hook.
+        String type = typeOf(villager);
+        if (NPC_SPAWN_DATA.containsKey(type) || isRetired(villager, type)) {
             villager.setSilent(true);
+            state(level).changed = true;
         }
     }
 
     @SubscribeEvent
     public static void onHubVillagerSound(PlayLevelSoundEvent.AtEntity event) {
-        if (event.getEntity() instanceof Villager && ModDimensions.isRPGHub(event.getEntity().level())) {
+        if (event.getEntity() instanceof Villager villager && ModDimensions.isRPGHub(villager.level())
+                && NPC_SPAWN_DATA.containsKey(typeOf(villager))) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (event.getEntity().level().isClientSide()
-                || !(event.getEntity().level() instanceof ServerLevel level)
-                || !ModDimensions.isRPGHub(level)) {
-            return;
+        if (!(event.getEntity() instanceof Villager villager)
+                || !(villager.level() instanceof ServerLevel level) || !ModDimensions.isRPGHubLike(level)) return;
+        String type = typeOf(villager);
+        if (!NPC_SPAWN_DATA.containsKey(type)) return;
+        Maintenance state = state(level);
+        long deadline = level.getGameTime() + 100;
+        state.respawnAfter.put(type, deadline);
+        state.nextAudit = Math.min(state.nextAudit, deadline);
+    }
+
+    /** Initial construction and explicit operator repair only. Tickets expire without renewal. */
+    static void requestServiceChunks(ServerLevel level) {
+        for (ChunkPos pos : SERVICE_CHUNKS) {
+            TerrainChunkBridge.preload(level, pos.x(), pos.z());
         }
+    }
 
-        if (event.getEntity() instanceof Villager villager) {
-            String npcType = villager.getPersistentData().getStringOr("yichederrpg:npc_type", "");
-            if (npcType.equals("guard")) {
-                villager.discard();
-                return;
-            }
-            if (!NPC_SPAWN_DATA.containsKey(npcType)) {
-                return;
-            }
-
-            PENDING_RESPAWNS.put(npcType, level.getGameTime() + 100);
-            YiCheDeRPG.LOGGER.warn("NPC {} died in RPG hub, respawning in 5 seconds", npcType);
+    public static void auditServiceNPCsNow(ServerLevel level) {
+        if (level == null || !ModDimensions.isRPGHubLike(level)) return;
+        Maintenance state = state(level);
+        long now = level.getGameTime();
+        if (now > state.requestedUntil) {
+            HubIslandGenerator.loadServiceNpcArea(level);
+            state.requestedUntil = now + ModTerrainTickets.PRELOAD_TICKS;
         }
+        state.nextAudit = now;
+    }
 
+    private static boolean ready(ServerLevel level, int x, int z) {
+        var chunk = level.getChunkSource().getChunkNow(x, z);
+        return chunk != null && chunk.getFullStatus().isOrAfter(FullChunkStatus.FULL)
+                && level.areEntitiesLoaded(ChunkPos.pack(x, z));
+    }
+
+    private static boolean ready(ServerLevel level, NPCSpawnData data) {
+        return ready(level, data.x() >> 4, data.z() >> 4);
+    }
+
+    private static String typeOf(Villager villager) {
+        return villager.getPersistentData().getStringOr("yichederrpg:npc_type", "");
+    }
+
+    private static boolean isRetired(Villager villager, String type) {
+        return "guard".equals(type) || HubIslandGenerator.isLegacyClassInstructorVillager(villager);
     }
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel().isClientSide()
-                || !(event.getLevel() instanceof ServerLevel level)
-                || !ModDimensions.isRPGHub(level)) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !ModDimensions.isRPGHubLike(level)) return;
+        Maintenance state = state(level);
+        long now = level.getGameTime();
+        boolean occupied = !level.players().isEmpty();
+        if (!occupied && now > state.requestedUntil) {
+            if (!state.cleanup.isEmpty()) state.cleanup.clear();
+            state.occupied = false;
             return;
         }
-
-        long currentTime = level.getGameTime();
-        PENDING_RESPAWNS.entrySet().removeIf(entry -> {
-            if (currentTime < entry.getValue()) {
-                return false;
-            }
-
-            NPCSpawnData spawnData = NPC_SPAWN_DATA.get(entry.getKey());
-            if (spawnData != null) {
-                respawnNPC(level, spawnData);
-            }
-            return true;
-        });
-
+        if (occupied && !state.occupied) state.nextAudit = now;
+        state.occupied = occupied;
+        if (state.cleanup.isEmpty() && (state.changed || now >= state.nextAudit)
+                && HubIslandGenerator.isIslandReady(level)) {
+            state.changed = false;
+            auditServiceNPCs(level);
+        }
+        drainCleanup(level, state);
     }
 
-    public static void auditServiceNPCsNow(ServerLevel level) {
-        if (level == null || !ModDimensions.isRPGHub(level)) {
-            return;
-        }
-        PENDING_RESPAWNS.clear();
-        auditServiceNPCs(level);
+    /** During repair, only the chosen NPC for each role should get quest displays. */
+    public static boolean isServiceKeeper(ServerLevel level, Villager villager) {
+        String type = typeOf(villager);
+        return !NPC_SPAWN_DATA.containsKey(type) || villager.getUUID().equals(state(level).keepers.get(type));
+    }
+
+    private static BlockPos target(ServerLevel level, NPCSpawnData data) {
+        int y = HubIslandGenerator.resolveServiceNpcSpawnY(level, data.x(), data.y(), data.z());
+        return new BlockPos(data.x(), y, data.z());
     }
 
     private static void auditServiceNPCs(ServerLevel level) {
-        HubIslandGenerator.loadServiceNpcArea(level);
+        Maintenance state = state(level);
+        long now = level.getGameTime();
+        state.nextAudit = now + AUDIT_INTERVAL;
+        Map<String, BlockPos> targets = new HashMap<>();
+        for (NPCSpawnData data : NPC_SPAWN_DATA.values()) {
+            if (ready(level, data)) targets.put(data.type(), target(level, data));
+        }
+        if (targets.size() != NPC_SPAWN_DATA.size()) state.nextAudit = now + RETRY_INTERVAL;
+        if (targets.isEmpty()) return;
+
         AABB area = HubIslandGenerator.getServiceNpcArea();
-        cleanupLegacyClassInstructors(level, HubIslandGenerator.getClassInstructorMigrationArea());
-        Set<String> found = new HashSet<>();
-
-        for (Villager villager : level.getEntitiesOfClass(Villager.class, area, entity -> !entity.isRemoved())) {
-            villager.setSilent(true);
-            String npcType = villager.getPersistentData().getStringOr("yichederrpg:npc_type", "");
-            if (npcType.isEmpty()) {
-                villager.discard();
-                YiCheDeRPG.LOGGER.info("[RPG Hub] Removed untracked noisy villager");
+        AABB oldArea = HubIslandGenerator.getClassInstructorMigrationArea();
+        Map<String, Villager> found = new HashMap<>();
+        // One pass over accessible sections, not one scan per role. Resolve ground height only once per slot.
+        for (Villager v : level.getEntitiesOfClass(Villager.class, area.minmax(oldArea), Villager::isAlive)) {
+            String type = typeOf(v);
+            if (isRetired(v, type) && (area.contains(v.position()) || oldArea.contains(v.position()))) {
+                state.cleanup.add(v.getUUID());
                 continue;
             }
-            if (npcType.equals("guard")) {
-                villager.discard();
-                YiCheDeRPG.LOGGER.info("[RPG Hub] Removed legacy guard villager");
-                continue;
-            }
-            if (isLegacyClassInstructor(villager)) {
-                villager.discard();
-                YiCheDeRPG.LOGGER.info("[RPG Hub] Removed legacy skill instructor {}", npcType);
-                continue;
-            }
-
-            String spawnKey = spawnKeyFor(villager, npcType);
-            NPCSpawnData spawnData = NPC_SPAWN_DATA.get(spawnKey);
-            if (spawnData == null) {
-                continue;
-            }
-
-            if (found.contains(spawnKey) || !isAtSpawn(villager, spawnData)) {
-                villager.discard();
-                YiCheDeRPG.LOGGER.info("[RPG Hub] Removed duplicate or misplaced NPC {}", npcType);
-                continue;
-            }
-
-            applyNPCState(villager, spawnData);
-            found.add(spawnKey);
+            BlockPos pos = targets.get(type);
+            if (pos == null || !area.contains(v.position())) continue;
+            Villager previous = found.putIfAbsent(type, v);
+            if (previous == null) continue;
+            boolean atSlot = v.blockPosition().equals(pos);
+            boolean prefer = atSlot && (!previous.blockPosition().equals(pos)
+                    || v.getUUID().equals(state.keepers.get(type)));
+            state.cleanup.add((prefer ? previous : v).getUUID());
+            if (prefer) found.put(type, v);
         }
-
-        for (Map.Entry<String, NPCSpawnData> entry : NPC_SPAWN_DATA.entrySet()) {
-            if (!found.contains(entry.getKey())) {
-                respawnNPC(level, entry.getValue());
+        for (var entry : targets.entrySet()) {
+            String type = entry.getKey();
+            NPCSpawnData data = NPC_SPAWN_DATA.get(type);
+            BlockPos pos = entry.getValue();
+            Villager keeper = found.get(type);
+            if (keeper == null) {
+                state.keepers.remove(type);
+                long after = state.respawnAfter.getOrDefault(type, 0L);
+                if (now < after) {
+                    state.nextAudit = Math.min(state.nextAudit, after);
+                    continue;
+                }
+                keeper = ensurePresent(level, data, pos);
+                if (keeper == null) {
+                    state.nextAudit = now + RETRY_INTERVAL;
+                    continue;
+                }
+            } else {
+                if (!keeper.blockPosition().equals(pos)) keeper.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+                applyNPCState(keeper, data);
             }
+            state.keepers.put(type, keeper.getUUID());
+            state.respawnAfter.remove(type);
         }
-
-        clearClassInstructorDisplays(level, area);
-        clearGuardDisplays(level, area);
-        QuestNpcMarkerManager.clearMarkers(level, area);
+        for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, area.minmax(oldArea),
+                NPCRespawnHandler::isRetiredDisplay)) state.cleanup.add(stand.getUUID());
+        if (state.cleanup.isEmpty() && targets.size() == NPC_SPAWN_DATA.size()
+                && state.keepers.size() == NPC_SPAWN_DATA.size()) state.requestedUntil = -1;
     }
 
-    private static String spawnKeyFor(Villager villager, String npcType) {
-        return npcType;
+    private static boolean isRetiredDisplay(ArmorStand stand) {
+        return HubIslandGenerator.isClassInstructor(stand)
+                || stand.getPersistentData().getBooleanOr("yichederrpg:guard_display", false);
     }
 
-    private static boolean isLegacyClassInstructor(String npcType) {
-        return switch (npcType) {
-            case "warrior_instructor", "assassin_instructor", "hunter_instructor",
-                    "spirit_gunner_instructor", "mage_instructor" -> true;
-            default -> false;
-        };
-    }
-
-    private static boolean isLegacyClassInstructor(Villager villager) {
-        return HubIslandGenerator.isLegacyClassInstructorVillager(villager);
-    }
-
-    private static void cleanupLegacyClassInstructors(ServerLevel level, AABB area) {
-        level.getEntitiesOfClass(Villager.class, area, NPCRespawnHandler::isLegacyClassInstructor).forEach(villager -> {
-            String npcType = villager.getPersistentData().getStringOr("yichederrpg:npc_type", "");
-            villager.discard();
-            YiCheDeRPG.LOGGER.info("[RPG Hub] Removed legacy skill instructor {}", npcType.isBlank() ? villager.getName().getString() : npcType);
-        });
-    }
-
-    private static boolean isAtSpawn(Villager villager, NPCSpawnData spawnData) {
-        int spawnY = spawnData.y();
-        if (villager.level() instanceof ServerLevel level) {
-            spawnY = HubIslandGenerator.resolveServiceNpcSpawnY(level, spawnData.x(), spawnData.y(), spawnData.z());
-        }
-        return villager.blockPosition().equals(new BlockPos(spawnData.x(), spawnY, spawnData.z()));
-    }
-
-    private static void respawnNPC(ServerLevel level, NPCSpawnData spawnData) {
-        BlockPos checkPos = new BlockPos(spawnData.x(), spawnData.y(), spawnData.z());
-        level.getChunk(checkPos);
-        AABB checkArea = new AABB(checkPos).inflate(1.5);
-
-        List<Villager> existing = level.getEntitiesOfClass(Villager.class, checkArea,
-                entity -> spawnData.type().equals(entity.getPersistentData().getStringOr("yichederrpg:npc_type", "")) && !entity.isRemoved()
-        );
-
-        if (!existing.isEmpty()) {
-            Villager keeper = existing.stream()
-                    .filter(villager -> isAtSpawn(villager, spawnData))
-                    .findFirst()
-                    .orElse(existing.get(0));
-
-            for (Villager villager : existing) {
-                if (villager != keeper) {
-                    villager.discard();
-                    YiCheDeRPG.LOGGER.info("[RPG Hub] Removed stacked NPC {}", spawnData.type());
+    private static void drainCleanup(ServerLevel level, Maintenance state) {
+        if (state.cleanup.isEmpty()) return;
+        AABB area = HubIslandGenerator.getServiceNpcArea();
+        AABB oldArea = HubIslandGenerator.getClassInstructorMigrationArea();
+        for (int i = 0; i < CLEANUP_PER_TICK && !state.cleanup.isEmpty(); i++) {
+            var entity = level.getEntity(state.cleanup.removeFirst());
+            if (entity == null || !entity.isAlive()
+                    || !(area.contains(entity.position()) || oldArea.contains(entity.position()))) continue;
+            if (entity instanceof ArmorStand stand && isRetiredDisplay(stand)) {
+                stand.discard();
+            } else if (entity instanceof Villager v) {
+                String type = typeOf(v);
+                if (isRetired(v, type)) {
+                    v.discard();
+                    continue;
+                }
+                var data = NPC_SPAWN_DATA.get(type);
+                UUID id = state.keepers.get(type);
+                if (data == null || !area.contains(v.position()) || v.getUUID().equals(id)) continue;
+                if (id != null && ready(level, data) && level.getEntity(id) instanceof Villager keeper
+                        && keeper.isAlive() && type.equals(typeOf(keeper))
+                        && keeper.blockPosition().equals(target(level, data))) {
+                    v.discard();
+                } else {
+                    // Re-elect a keeper before deleting anything else. A missing keeper is not a duplicate.
+                    state.cleanup.clear();
+                    state.changed = true;
+                    break;
                 }
             }
-
-            int spawnY = HubIslandGenerator.resolveServiceNpcSpawnY(level, spawnData.x(), spawnData.y(), spawnData.z());
-            keeper.setPos(spawnData.x() + 0.5, spawnY, spawnData.z() + 0.5);
-            applyNPCState(keeper, spawnData);
-            return;
         }
+    }
 
+    private static Villager ensurePresent(ServerLevel level, NPCSpawnData data, BlockPos pos) {
+        if (!ready(level, data)) return null;
+        var nearby = level.getEntitiesOfClass(Villager.class, new AABB(pos),
+                v -> v.isAlive() && data.type().equals(typeOf(v)));
+        if (!nearby.isEmpty()) return nearby.getFirst();
         Villager villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
-        if (villager == null) {
-            return;
-        }
-
-        int spawnY = HubIslandGenerator.resolveServiceNpcSpawnY(level, spawnData.x(), spawnData.y(), spawnData.z());
-        villager.setPos(spawnData.x() + 0.5, spawnY, spawnData.z() + 0.5);
-        applyNPCState(villager, spawnData);
-        level.addFreshEntity(villager);
+        if (villager == null) return null;
+        villager.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+        applyNPCState(villager, data);
+        return level.addFreshEntity(villager) ? villager : null;
     }
 
     private static net.minecraft.ChatFormatting npcNameColor(String type) {
@@ -376,17 +378,5 @@ public class NPCRespawnHandler {
             healthAttr.setBaseValue(9999.0);
             villager.setHealth(9999.0f);
         }
-    }
-
-    private static void clearClassInstructorDisplays(ServerLevel level, AABB area) {
-        level.getEntitiesOfClass(ArmorStand.class, area, HubIslandGenerator::isClassInstructor).forEach(ArmorStand::discard);
-    }
-
-    private static void clearGuardDisplays(ServerLevel level, AABB area) {
-        level.getEntitiesOfClass(ArmorStand.class, area, NPCRespawnHandler::isGuardDisplay).forEach(ArmorStand::discard);
-    }
-
-    private static boolean isGuardDisplay(ArmorStand stand) {
-        return stand.getPersistentData().getBooleanOr("yichederrpg:guard_display", false);
     }
 }

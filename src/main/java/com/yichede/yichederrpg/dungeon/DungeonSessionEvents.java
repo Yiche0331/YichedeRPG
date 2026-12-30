@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,12 +20,20 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import java.util.List;
 import java.util.UUID;
 
 public final class DungeonSessionEvents {
+    @SubscribeEvent
+    public static void untracked(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof EnderDragon dragon
+                && event.getLevel() instanceof ServerLevel level && DragonBattle.nest(level))
+            DragonBattle.untracked(dragon);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void joined(EntityJoinLevelEvent event) {
         if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level) || !ModDimensions.isDungeon(level)) return;
@@ -34,7 +43,7 @@ public final class DungeonSessionEvents {
         Entity summoner = entity instanceof Projectile projectile ? projectile.getOwner()
                 : entity instanceof net.minecraft.world.entity.OwnableEntity owned ? owned.getOwner() : null;
         UUID inherited = summoner == null ? null : DungeonSessions.owner(summoner);
-        if (entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
+        if (entity instanceof EnderDragon
                 || entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal)
             inherited = DungeonSessions.owner(entity);
         var info = inherited == null ? DungeonManager.findInstanceAt(level, entity.blockPosition()).orElse(null)

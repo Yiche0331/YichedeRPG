@@ -255,7 +255,7 @@
   "container.yichederrpg.loot_chest": "Dungeon Loot Chest",
   "screen.yichederrpg.loot_chest.claim_all": "Claim All",
   "screen.yichederrpg.loot_chest.page": "Page %s/%s",
-  "command.yichederrpg.hub.refresh_npcs.done": "RPG hub NPCs refreshed.",
+  "command.yichederrpg.hub.refresh_npcs.done": "Hub NPC check scheduled. Missing NPCs will return after their chunks and entities load.",
   "command.yichederrpg.hub.refresh_npcs.missing": "RPG hub dimension was not found. Make sure the dimension is registered and loaded.",
   "message.yichederrpg.dungeon_unknown_type": "§c[Error] Unknown dungeon type!",
   "message.yichederrpg.party_target_offline": "§cTarget player is offline",
@@ -290,7 +290,11 @@
   "message.yichederrpg.dungeon_invite_declined": "[Dungeon] You declined dungeon entry.",
   "message.yichederrpg.dungeon_invite_accepted_by": "[Dungeon] %s agreed to enter.",
   "message.yichederrpg.dungeon_invite_declined_by": "[Dungeon] %s declined entry.",
-  "message.yichederrpg.dungeon_invite_timeout": "[Dungeon] Entry confirmation ended. Entering with accepted members.",
+  "message.yichederrpg.dungeon_party_ready": "[Dungeon] Everyone agreed. Entering %1$s in %2$s seconds, or once ready. Use /rpg dungeon cancel before entry to cancel.",
+  "message.yichederrpg.dungeon_countdown": "%1$s · Entering in %2$s seconds",
+  "message.yichederrpg.dungeon_entering": "[Dungeon] Area ready. Entering…",
+  "message.yichederrpg.dungeon_entry_cancelled": "[Dungeon] Entry cancelled. No tickets were taken.",
+  "message.yichederrpg.dungeon_invite_timeout": "[Dungeon] Confirmation timed out. Entry cancelled for everyone. No tickets were taken.",
   "message.yichederrpg.dungeon_invite_expired": "[Dungeon] This dungeon entry invite has expired.",
   "message.yichederrpg.dungeon_create_failed": "[Dungeon] Failed to create dungeon.",
   "message.yichederrpg.dungeon_dragon_defeated_closing": "[Dungeon] The Ender Dragon was defeated. Dungeon closes in %s minutes.",
@@ -475,11 +479,6 @@
   "command.yichederrpg.refresh.current_hp": "Current HP: %s/%s",
   "command.yichederrpg.quest.opened": "Sent request to open quest board",
   "command.yichederrpg.quest.api_missing": "Quest API is not loaded!",
-  "command.yichederrpg.class.grantstarter.done": "Granted %s's %s rank supply set.",
-  "command.yichederrpg.class.grantstarter.no_class": "%s is not Adventurer rank or higher. Cannot grant a rank supply set.",
-  "command.yichederrpg.class.grantstarter.no_equipment": "Could not find a rank supply set for %s's current Adventurer rank %s.",
-  "command.yichederrpg.class.set.done": "Set %s's advancement rank to %s.",
-  "command.yichederrpg.class.set.invalid": "Unknown rank representative: %s. Available: warrior, assassin, hunter, mage.",
   "command.yichederrpg.player_only": "This command can only be run by a player!",
   "command.yichederrpg.line": "%s: %s",
   "command.yichederrpg.status.yes": "Yes",
@@ -2472,9 +2471,12 @@
   ,"screen.yichederrpg.skill_page_shop.weapon": "Weapon: %s"
   ,"command.yichederrpg.class.grantstarter.invalid_flow": "Unknown supply flow: %s. Available: melee, stabbing, shooting, firearm, arcane."
   ,"command.yichederrpg.class.grantstarter.done_flow": "Granted %s's %s supply set."
-  ,"command.yichederrpg.class.growth": "%s: current Adventurer rank %s / internal tier %s / current level Lv.%s / stored growth Lv.%s / total growth Lv.%s"
-  ,"command.yichederrpg.class.setstage.invalid": "Invalid Adventurer rank: %s. Use 0=Novice, 1=Apprentice Adventurer, 2=Adventurer, 3=Veteran Adventurer, 4=Elite Adventurer."
-  ,"command.yichederrpg.class.setstage.done": "Set %s's Adventurer rank to %s (%s)."
+  ,"command.yichederrpg.player.growth": "%s: Life rank %s | Level %s/%s"
+  ,"command.yichederrpg.player.supply_unavailable": "No supplies are available for %s at the current life rank."
+  ,"command.yichederrpg.rune.unknown": "Unknown skill rune: %s"
+  ,"command.yichederrpg.rune.unlocked": "%s: unlocked %s, current level %s."
+  ,"command.yichederrpg.player.healed": "%s: restored health, mana and stamina."
+  ,"command.yichederrpg.player.refreshed": "%s: recalculated and restored health."
   ,"command.yichederrpg.class.resetskilltree.done": "Reset %s's skill tree."
   ,"command.yichederrpg.class.checkskills": "%s currently has %s usable skills. Weapon groups: %s"
   ,"skill_availability.yichederrpg.ready": "Ready"

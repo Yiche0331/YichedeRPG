@@ -145,7 +145,7 @@ public final class DragonBattle {
     }
 
     private EnderDragon boss(ServerLevel level) {
-        return level.getEntity(bossId) instanceof EnderDragon d
+        return level.getEntity(bossId) instanceof EnderDragon d && !d.isRemoved()
                 && sessionTag.equals(d.getPersistentData().getStringOr(DungeonSessions.INSTANCE_TAG, "")) ? d : null;
     }
     static EnderDragon boss(ServerLevel level, UUID id) {
@@ -155,6 +155,16 @@ public final class DragonBattle {
     private static DragonBattle lookup(EnderDragon dragon) {
         var fight = tagged(dragon);
         return fight != null && fight.bossId.equals(dragon.getUUID()) ? fight : null;
+    }
+
+    // stopTracking can run inside setPos, before the next AI tick and before the entity is saved.
+    // Capture the destination, not the previous escort. Do not load chunks from a tracking callback.
+    static void untracked(EnderDragon dragon) {
+        var reason = dragon.getRemovalReason();
+        if (reason != null && reason != Entity.RemovalReason.UNLOADED_TO_CHUNK) return;
+        var fight = lookup(dragon);
+        if (fight != null && !fight.finished && fight.navigation.recoverable(dragon.position()))
+            fight.lastPos = dragon.chunkPosition();
     }
 
     boolean target(ServerPlayer p) {
@@ -205,7 +215,10 @@ public final class DragonBattle {
             if (fight.victory && fight.finished) return;
             if (++fight.missing > 60) {
                 if (!fight.victory) DungeonSessions.abort(level.getServer(), id, "DRAGON_UNAVAILABLE", true);
-                else fight.finished = true;
+                else {
+                    fight.finished = true;
+                    fight.release(level);
+                }
                 return;
             }
             fight.renew(level, fight.lastPos);
@@ -272,9 +285,13 @@ public final class DragonBattle {
         if (!(dragon.level() instanceof ServerLevel level) || !nest(level)) return false;
         DragonBattle battle = lookup(dragon);
         if (battle == null || !battle.running) return true;
-        if (!battle.navigation.inside(dragon.position()) && !battle.victory
-                && dragon.getPhaseManager().getCurrentPhase().getPhase() != EnderDragonPhase.DYING)
-            dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+        if (!battle.victory && dragon.getPhaseManager().getCurrentPhase().getPhase() != EnderDragonPhase.DYING) {
+            if (!battle.navigation.inside(dragon.position()))
+                dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+            var velocity = dragon.getDeltaMovement();
+            var adjusted = battle.navigation.brake(dragon.position(), velocity);
+            if (adjusted != velocity) dragon.setDeltaMovement(adjusted);
+        }
         battle.renew(level, dragon.chunkPosition());
         if (dragon.tickCount % 10 == 0 && !battle.victory)
             battle.bar.setProgress(Math.clamp(dragon.getHealth() / Math.max(1, dragon.getMaxHealth()), 0f, 1f));

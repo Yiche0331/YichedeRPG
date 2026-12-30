@@ -255,7 +255,7 @@
   "container.yichederrpg.loot_chest": "副本戰利品箱",
   "screen.yichederrpg.loot_chest.claim_all": "全部領取",
   "screen.yichederrpg.loot_chest.page": "%s/%s頁",
-  "command.yichederrpg.hub.refresh_npcs.done": "已刷新 RPG 空島 NPC。",
+  "command.yichederrpg.hub.refresh_npcs.done": "已安排空島 NPC 檢查，區塊與實體載入後會自動補齊。",
   "command.yichederrpg.hub.refresh_npcs.missing": "找不到 RPG 空島維度，請確認維度已註冊並載入。",
   "message.yichederrpg.dungeon_unknown_type": "§c[錯誤] 未知的副本類型！",
   "message.yichederrpg.party_target_offline": "§c目標玩家不在線",
@@ -290,7 +290,11 @@
   "message.yichederrpg.dungeon_invite_declined": "[副本] 已拒絕進入副本。",
   "message.yichederrpg.dungeon_invite_accepted_by": "[副本] %s 同意進入。",
   "message.yichederrpg.dungeon_invite_declined_by": "[副本] %s 拒絕進入。",
-  "message.yichederrpg.dungeon_invite_timeout": "[副本] 進入確認已結束，將帶同意的隊員進入。",
+  "message.yichederrpg.dungeon_party_ready": "[副本] 全員已同意，將於 %2$s 秒後進入%1$s。若場地未就緒會繼續等候；入場前可用 /rpg dungeon cancel 取消。",
+  "message.yichederrpg.dungeon_countdown": "%1$s ・ %2$s 秒後進入副本",
+  "message.yichederrpg.dungeon_entering": "[副本] 場地已就緒，正在入場…",
+  "message.yichederrpg.dungeon_entry_cancelled": "[副本] 已取消入場，未扣除任何人的門票。",
+  "message.yichederrpg.dungeon_invite_timeout": "[副本] 確認逾時，全隊取消入場，未扣票。",
   "message.yichederrpg.dungeon_invite_expired": "[副本] 此副本進入邀請已失效。",
   "message.yichederrpg.dungeon_create_failed": "[副本] 建立副本失敗。",
   "message.yichederrpg.dungeon_dragon_defeated_closing": "[副本] 終界龍已被擊敗，副本將在 %s 分鐘後關閉。",
@@ -475,11 +479,6 @@
   "command.yichederrpg.refresh.current_hp": "當前 HP：%s/%s",
   "command.yichederrpg.quest.opened": "已發送開啟任務公告欄請求",
   "command.yichederrpg.quest.api_missing": "任務 API 未加載！",
-  "command.yichederrpg.class.grantstarter.done": "已補發 %s 的 %s階級補給套裝。",
-  "command.yichederrpg.class.grantstarter.no_class": "%s 目前尚未成為冒險者以上，無法補發階級補給套裝。",
-  "command.yichederrpg.class.grantstarter.no_equipment": "找不到 %s 目前冒險者階級 %s 的階級補給套裝。",
-  "command.yichederrpg.class.set.done": "已將 %s 的進階階級設為 %s。",
-  "command.yichederrpg.class.set.invalid": "未知階級代表值：%s。可用：warrior, assassin, hunter, mage。",
   "command.yichederrpg.player_only": "此命令只能由玩家執行！",
   "command.yichederrpg.line": "%s: %s",
   "command.yichederrpg.status.yes": "是",
@@ -2482,9 +2481,12 @@
   ,"screen.yichederrpg.skill_page_shop.weapon": "武器：%s"
   ,"command.yichederrpg.class.grantstarter.invalid_flow": "未知補給流派：%s。可用：melee, stabbing, shooting, firearm, arcane。"
   ,"command.yichederrpg.class.grantstarter.done_flow": "已補發 %s 的 %s補給套裝。"
-  ,"command.yichederrpg.class.growth": "%s：目前冒險者階級 %s / 內部階級 %s / 目前等級 Lv.%s / 已累積成長 Lv.%s / 總成長 Lv.%s"
-  ,"command.yichederrpg.class.setstage.invalid": "無效冒險者階級：%s。可用 0=初心者、1=見習冒險者、2=冒險者、3=熟練冒險者、4=菁英冒險者。"
-  ,"command.yichederrpg.class.setstage.done": "已將 %s 的冒險者階級設為 %s（%s）。"
+  ,"command.yichederrpg.player.growth": "%s：生命位階 %s｜等級 %s / %s"
+  ,"command.yichederrpg.player.supply_unavailable": "%s 目前的生命位階沒有可補發的裝備。"
+  ,"command.yichederrpg.rune.unknown": "未知的技能符文：%s"
+  ,"command.yichederrpg.rune.unlocked": "已為 %s 解鎖 %s，目前等級 %s。"
+  ,"command.yichederrpg.player.healed": "已為 %s 補滿生命、魔力和耐力。"
+  ,"command.yichederrpg.player.refreshed": "已為 %s 重新計算並補滿生命。"
   ,"command.yichederrpg.class.resetskilltree.done": "已重置 %s 的技能樹。"
   ,"command.yichederrpg.class.checkskills": "%s 目前可用技能共 %s 個。武器分類：%s"
   ,"skill_availability.yichederrpg.ready": "可施放"

@@ -255,7 +255,7 @@
   "container.yichederrpg.loot_chest": "副本戰利品箱",
   "screen.yichederrpg.loot_chest.claim_all": "全部領取",
   "screen.yichederrpg.loot_chest.page": "%s/%s頁",
-  "command.yichederrpg.hub.refresh_npcs.done": "已刷新 RPG 空島 NPC。",
+  "command.yichederrpg.hub.refresh_npcs.done": "已安排空岛 NPC 检查，区块与实体加载后会自动补齐。",
   "command.yichederrpg.hub.refresh_npcs.missing": "找不到 RPG 空島維度，請確認維度已註冊並載入。",
   "message.yichederrpg.dungeon_unknown_type": "§c[錯誤] 未知的副本類型！",
   "message.yichederrpg.party_target_offline": "§c目標玩家不在線",
@@ -290,7 +290,11 @@
   "message.yichederrpg.dungeon_invite_declined": "[副本] 已拒绝进入副本。",
   "message.yichederrpg.dungeon_invite_accepted_by": "[副本] %s 同意进入。",
   "message.yichederrpg.dungeon_invite_declined_by": "[副本] %s 拒绝进入。",
-  "message.yichederrpg.dungeon_invite_timeout": "[副本] 进入确认已结束，将带同意的队员进入。",
+  "message.yichederrpg.dungeon_party_ready": "[副本] 全员已同意，将于 %2$s 秒后进入%1$s。若场地未就绪会继续等候；入场前可用 /rpg dungeon cancel 取消。",
+  "message.yichederrpg.dungeon_countdown": "%1$s ・ %2$s 秒后进入副本",
+  "message.yichederrpg.dungeon_entering": "[副本] 场地已就绪，正在入场…",
+  "message.yichederrpg.dungeon_entry_cancelled": "[副本] 已取消入场，未扣除任何人的门票。",
+  "message.yichederrpg.dungeon_invite_timeout": "[副本] 确认超时，全队取消入场，未扣票。",
   "message.yichederrpg.dungeon_invite_expired": "[副本] 此副本进入邀请已失效。",
   "message.yichederrpg.dungeon_create_failed": "[副本] 建立副本失敗。",
   "message.yichederrpg.dungeon_dragon_defeated_closing": "[副本] 末影龙已被击败，副本将在 %s 分钟后关闭。",
@@ -473,11 +477,6 @@
   "command.yichederrpg.refresh.current_hp": "當前 HP：%s/%s",
   "command.yichederrpg.quest.opened": "已發送開啟任務公告欄請求",
   "command.yichederrpg.quest.api_missing": "任務 API 未加載！",
-  "command.yichederrpg.class.grantstarter.done": "\u5df2\u8865\u53d1 %s \u7684 %s\u9636\u7ea7\u8865\u7ed9\u5957\u88c5\u3002",
-  "command.yichederrpg.class.grantstarter.no_class": "%s \u76ee\u524d\u5c1a\u672a\u6210\u4e3a\u5192\u9669\u8005\u4ee5\u4e0a\uff0c\u65e0\u6cd5\u8865\u53d1\u9636\u7ea7\u8865\u7ed9\u5957\u88c5\u3002",
-  "command.yichederrpg.class.grantstarter.no_equipment": "\u627e\u4e0d\u5230 %s \u76ee\u524d\u5192\u9669\u8005\u9636\u7ea7 %s \u7684\u9636\u7ea7\u8865\u7ed9\u5957\u88c5\u3002",
-  "command.yichederrpg.class.set.done": "\u5df2\u5c06 %s \u7684\u8fdb\u9636\u9636\u7ea7\u8bbe\u4e3a %s\u3002",
-  "command.yichederrpg.class.set.invalid": "\u672a\u77e5\u9636\u7ea7\u4ee3\u8868\u503c\uff1a%s\u3002\u53ef\u7528\uff1awarrior, assassin, hunter, mage\u3002",
   "command.yichederrpg.player_only": "此命令只能由玩家執行！",
   "command.yichederrpg.line": "%s: %s",
   "command.yichederrpg.status.yes": "是",
@@ -2413,9 +2412,12 @@
   ,"screen.yichederrpg.skill_page_shop.weapon": "武器：%s"
   ,"command.yichederrpg.class.grantstarter.invalid_flow": "未知补给流派：%s。可用：melee, stabbing, shooting, firearm, arcane。"
   ,"command.yichederrpg.class.grantstarter.done_flow": "已补发 %s 的 %s补给套装。"
-  ,"command.yichederrpg.class.growth": "%s\uff1a\u76ee\u524d\u5192\u9669\u8005\u9636\u7ea7 %s / \u5185\u90e8\u9636\u7ea7 %s / \u76ee\u524d\u7b49\u7ea7 Lv.%s / \u5df2\u7d2f\u79ef\u6210\u957f Lv.%s / \u603b\u6210\u957f Lv.%s"
-  ,"command.yichederrpg.class.setstage.invalid": "\u65e0\u6548\u5192\u9669\u8005\u9636\u7ea7\uff1a%s\u3002\u53ef\u7528 0=\u521d\u5fc3\u8005\u30011=\u89c1\u4e60\u5192\u9669\u8005\u30012=\u5192\u9669\u8005\u30013=\u719f\u7ec3\u5192\u9669\u8005\u30014=\u83c1\u82f1\u5192\u9669\u8005\u3002"
-  ,"command.yichederrpg.class.setstage.done": "\u5df2\u5c06 %s \u7684\u5192\u9669\u8005\u9636\u7ea7\u8bbe\u4e3a %s\uff08%s\uff09\u3002"
+  ,"command.yichederrpg.player.growth": "%s：生命位阶 %s｜等级 %s / %s"
+  ,"command.yichederrpg.player.supply_unavailable": "%s 当前的生命位阶没有可补发的装备。"
+  ,"command.yichederrpg.rune.unknown": "未知的技能符文：%s"
+  ,"command.yichederrpg.rune.unlocked": "已为 %s 解锁 %s，当前等级 %s。"
+  ,"command.yichederrpg.player.healed": "已为 %s 补满生命、魔力和耐力。"
+  ,"command.yichederrpg.player.refreshed": "已为 %s 重新计算并补满生命。"
   ,"command.yichederrpg.class.resetskilltree.done": "已重置 %s 的技能树。"
   ,"command.yichederrpg.class.checkskills": "%s 当前可用技能共 %s 个。武器分类：%s"
   ,"skill_availability.yichederrpg.ready": "可施放"

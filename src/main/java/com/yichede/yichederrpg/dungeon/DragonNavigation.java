@@ -6,6 +6,9 @@ import net.minecraft.world.phys.Vec3;
 final class DragonNavigation {
     static final int COUNT = 24;
     static final double COMBAT_RADIUS = 136;
+    // Leave one chunk of recovery space beyond the island, never follow a foreign teleport.
+    private static final double RECOVERY_RADIUS = DragonArena.EXTENT + 16;
+    private static final double BRAKE_RADIUS = COMBAT_RADIUS - 12;
     private final Vec3[] nodes = new Vec3[COUNT];
     final Vec3 altar;
 
@@ -31,6 +34,26 @@ final class DragonNavigation {
     boolean inside(Vec3 pos) {
         double x = pos.x - altar.x, z = pos.z - altar.z;
         return x * x + z * z <= COMBAT_RADIUS * COMBAT_RADIUS && pos.y >= 24 && pos.y <= 175;
+    }
+
+    boolean recoverable(Vec3 pos) {
+        double x = pos.x - altar.x, z = pos.z - altar.z;
+        return x * x + z * z <= RECOVERY_RADIUS * RECOVERY_RADIUS;
+    }
+
+    /** Bleed off only outward momentum after passing the entry bridge. Keep yaw, climb and lateral speed. */
+    Vec3 brake(Vec3 pos, Vec3 velocity) {
+        double x = pos.x - altar.x, z = pos.z - altar.z;
+        double squared = x * x + z * z;
+        if (squared <= BRAKE_RADIUS * BRAKE_RADIUS) return velocity;
+        double projection = x * velocity.x + z * velocity.z;
+        if (projection <= 0) return velocity;
+        double radius = Math.sqrt(squared);
+        // Vanilla adds up to 0.06 blocks/tick after the AI step; leave space for its turn.
+        double limit = Math.max(0, (COMBAT_RADIUS - 1 - radius) / 6);
+        double excess = (projection - radius * limit) / squared;
+        if (excess <= 0) return velocity;
+        return velocity.add(-x * excess, 0, -z * excess);
     }
     int closest(Vec3 from, int first, int count) {
         int index = first;

@@ -13,6 +13,7 @@ import com.yichede.yichederrpg.party.PartyAPI;
 import com.yichede.yichederrpg.platform.RpgDamageBridge;
 import com.yichede.yichederrpg.platform.RpgNetworkBridge;
 import com.yichede.yichederrpg.platform.RpgPlatform;
+import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import com.yichede.yichederrpg.worldevent.AncientCaveWorldEventManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -382,12 +383,13 @@ public class DungeonManager {
         DungeonSessionData.get(server.overworld()).create(uuid, leader.getUUID(), entryMembers, type.id, targetLevel, difficulty.getId());
         PreparedDungeonSlot preparedSlot = takePreparedSlot(type, levelKey);
         PLAYERS_IN_PENDING_ENTRY.addAll(entryMembers);
-        PENDING_ENTRIES.addLast(new DungeonPreparationJob(uuid, type, levelKey, leader.getUUID(), new ArrayList<>(entryMembers), targetLevel, type.ticketItem, preparedSlot));
-        for (UUID memberId : entryMembers) {
-            ServerPlayer member = server.getPlayerList().getPlayer(memberId);
-            if (member != null) {
-                com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(member, Component.translatable("message.yichederrpg.dungeon_preparing"), true);
-            }
+        DungeonPreparationJob entry = new DungeonPreparationJob(uuid, type, levelKey, leader.getUUID(),
+                new ArrayList<>(entryMembers), targetLevel, type.ticketItem, preparedSlot);
+        PENDING_ENTRIES.addLast(entry);
+        if (entry.countdown != null) {
+            entry.updateCountdown(server, entry.startedNanos);
+        } else {
+            RpgPlayerBridge.sendClientMessage(leader, Component.translatable("message.yichederrpg.dungeon_preparing"), true);
         }
         YiCheDeRPG.LOGGER.info("[Dungeon] Queued {} instance {} for {} member(s){}", type.id, uuid, entryMembers.size(), preparedSlot != null ? " using prepared slot" : "");
     }
@@ -688,11 +690,26 @@ public class DungeonManager {
         // Retire cancelled/offline/timed-out entries even when they are not at the queue head.
         for (Iterator<DungeonPreparationJob> it = PENDING_ENTRIES.iterator(); it.hasNext();) {
             DungeonPreparationJob pending = it.next();
-            if (pending.expired(server, sessions, now, timeout)) {
+            if (pending.expired(server, sessions, now, timeout)
+                    || pending.countdown != null && !pending.updateCountdown(server, System.nanoTime())) {
                 it.remove();
                 PLAYERS_IN_PENDING_ENTRY.removeAll(pending.memberIds);
-                pending.fail(server, true);
+                if (sessions.hasSession(pending.sessionKey)) pending.fail(server, true, pending.countdown != null
+                        ? "message.yichederrpg.dungeon_entry_cancelled" : null);
             }
+        }
+        // A ready team waits in the bounded window. Renew its hot chunks but spend no construction
+        // or teleport turns on it while a different team can still make progress.
+        int window = Math.min(ENTRY_PREPARATION_WINDOW, PENDING_ENTRIES.size());
+        for (int n = 0; n < window; n++) {
+            DungeonPreparationJob waiting = PENDING_ENTRIES.getFirst();
+            if (!waiting.awaitingLaunch()) break;
+            ServerLevel level = server.getLevel(waiting.levelKey);
+            if (level != null && waiting.window != null) {
+                waiting.window.maintain(new WindowAccess(level, work), server.getTickCount());
+            }
+            rotatePreparationWindow(PENDING_ENTRIES.removeFirst());
+            if (n == window - 1) return;
         }
         // Lend unused preload requests to the next team. At most one pass through
         // the active window, and never two heavy stages, actor spawns or transfers.
@@ -905,6 +922,7 @@ public class DungeonManager {
         private long queuedAt = System.currentTimeMillis();
         private long suspendedAt;
         private long lastStatus;
+        private DungeonEntryCountdown countdown;
 
         private DungeonPreparationJob(UUID instanceId, DungeonType type, ResourceKey<Level> levelKey, UUID leaderId,
                 List<UUID> memberIds, int targetLevel, Item ticketItem, PreparedDungeonSlot preparedSlot) {
@@ -917,6 +935,7 @@ public class DungeonManager {
             this.targetLevel = targetLevel;
             this.ticketItem = ticketItem;
             this.pool = false;
+            countdown = DungeonEntryCountdown.forRequest(type == DungeonType.ANCIENT_CAVE, memberIds.size(), startedNanos);
             this.preparedSlot = preparedSlot;
             this.spawnCenter = preparedSlot != null ? preparedSlot.spawnCenter() : null;
         }
@@ -963,6 +982,49 @@ public class DungeonManager {
             return pool ? POOL_PRELOAD_CONCURRENCY : ENTRY_PRELOAD_CONCURRENCY;
         }
 
+        private boolean charged() {
+            return tasks.peekFirst() instanceof TeleportMembersTask teleport && teleport.charged;
+        }
+
+        private boolean awaitingLaunch() {
+            var next = tasks.peekFirst();
+            return countdown != null && (next instanceof RegisterInstanceTask || next instanceof HerbRealmGatekeeperTask);
+        }
+
+        // Notifications follow the entire queue, not just whichever four teams get terrain work this tick.
+        private boolean updateCountdown(MinecraftServer server, long now) {
+            if (countdown == null || charged()) return true;
+            int left = countdown.poll(now);
+            if (left < 0) return true;
+            if (left < DungeonEntryCountdown.SECONDS) {
+                ServerPlayer leader = server.getPlayerList().getPlayer(leaderId);
+                if (leader == null || !DungeonAdmission.check(leader, type, memberIds, targetLevel, instanceId)) {
+                    return false;
+                }
+            }
+            Component name = Component.translatable("dungeon.yichederrpg." + type.id);
+            boolean ready = awaitingLaunch();
+            if (left == 0) {
+                countdown = null;
+                lastStatus = System.currentTimeMillis();
+            }
+            for (UUID memberId : memberIds) {
+                ServerPlayer player = server.getPlayerList().getPlayer(memberId);
+                if (player == null) continue;
+                if (left == DungeonEntryCountdown.SECONDS) {
+                    RpgPlayerBridge.sendClientMessage(player, Component.translatable(
+                            "message.yichederrpg.dungeon_party_ready", name, left), false);
+                }
+                Component notice = left > 0
+                        ? Component.translatable("message.yichederrpg.dungeon_countdown", name, left)
+                                .withStyle(net.minecraft.ChatFormatting.GOLD)
+                        : Component.translatable(ready ? "message.yichederrpg.dungeon_entering"
+                                : "message.yichederrpg.dungeon_preparing");
+                RpgPlayerBridge.sendClientMessage(player, notice, true);
+            }
+            return true;
+        }
+
         // All pending jobs are checked together once per tick, before any admission work.
         private boolean expired(MinecraftServer server, DungeonSessionData sessions, long now, long timeout) {
             if (now - queuedAt > timeout || !sessions.hasSession(sessionKey)) return true;
@@ -973,12 +1035,13 @@ public class DungeonManager {
         private boolean tick(MinecraftServer server, TerrainTickBudget work) {
             if (pool && System.currentTimeMillis() - queuedAt > DungeonConfig.PREPARATION_SECONDS.get() * 1000L)
                 throw new IllegalStateException("Cached dungeon preparation timed out");
-            boolean paid = tasks.peekFirst() instanceof TeleportMembersTask teleport && teleport.charged;
+            boolean paid = charged();
+            if (awaitingLaunch()) return false;
             if (!pool && !paid && DungeonCapacity.refusal() != null) {
                 fail(server, true, DungeonCapacity.refusal());
                 return true;
             }
-            if (!pool && !paid && System.currentTimeMillis() - lastStatus > 5000) {
+            if (!pool && !paid && countdown == null && System.currentTimeMillis() - lastStatus > 5000) {
                 lastStatus = System.currentTimeMillis();
                 for (UUID id : memberIds) {
                     ServerPlayer p = server.getPlayerList().getPlayer(id);
@@ -1081,7 +1144,8 @@ public class DungeonManager {
             for (UUID memberId : memberIds) {
                 ServerPlayer member = server.getPlayerList().getPlayer(memberId);
                 if (member != null) {
-                    com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(member,
+                    if (countdown != null) RpgPlayerBridge.sendClientMessage(member, Component.empty(), true);
+                    RpgPlayerBridge.sendClientMessage(member,
                             reason == null ? Component.translatable("message.yichederrpg.dungeon_create_failed")
                                     : Component.translatable(reason), false);
                 }

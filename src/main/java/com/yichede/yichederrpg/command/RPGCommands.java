@@ -1,8 +1,6 @@
 package com.yichede.yichederrpg.command;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.yichede.yichederrpg.YiCheDeRPG;
@@ -19,12 +17,13 @@ import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.dungeon.DungeonAPI;
 import com.yichede.yichederrpg.effect.RpgEffectManager;
 import com.yichede.yichederrpg.equipment.ClassStarterEquipment;
+import com.yichede.yichederrpg.equipment.StageEquipmentService;
 import com.yichede.yichederrpg.event.PlayerLevelCapHandler;
 import com.yichede.yichederrpg.gm.RpgGmTestMode;
 import com.yichede.yichederrpg.hubraid.HubRaidManager;
-import com.yichede.yichederrpg.job.ClassQuestContainer;
-import com.yichede.yichederrpg.job.ClassQuestManager;
-import com.yichede.yichederrpg.job.PlayerClass;
+import com.yichede.yichederrpg.progression.LifeGrowthRules;
+import com.yichede.yichederrpg.progression.LifeProgression;
+import com.yichede.yichederrpg.progression.LifeRank;
 import com.yichede.yichederrpg.job.PlayerEffectiveLevel;
 import com.yichede.yichederrpg.nest.NestEventManager;
 import com.yichede.yichederrpg.party.PartyService;
@@ -48,6 +47,10 @@ import com.yichede.yichederrpg.worldevent.AncientCaveWorldEventManager;
 import com.yichede.yichederrpg.worldevent.WorldBossEventManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -75,12 +78,6 @@ import java.util.Optional;
 
 @EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public class RPGCommands {
-    private static final List<String> CLASS_ID_SUGGESTIONS = List.of(
-            "apprentice_warrior", "apprentice_assassin", "apprentice_hunter", "apprentice_mage",
-            "warrior", "assassin", "hunter", "spirit_gunner", "mage",
-            "sword_guard", "shadow_blade", "ranger", "spirit_bullet_expert", "arcanist",
-            "sword_saint", "shadow_dancer", "wind_marksman", "spirit_gun_judicator", "archmage"
-    );
     private static final List<String> STARTER_FLOW_SUGGESTIONS = ClassStarterEquipment.StarterFlow.ids();
 
     private static int showPerformance(CommandContext<CommandSourceStack> ctx) {
@@ -88,200 +85,180 @@ public class RPGCommands {
         return 1;
     }
 
+    private static LiteralArgumentBuilder<CommandSourceStack> admin(String name) {
+        return Commands.literal(name).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
+    }
+
+    @FunctionalInterface
+    private interface PlayerAction {
+        int run(CommandContext<CommandSourceStack> context, ServerPlayer target);
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> selfOrPlayer(String command, PlayerAction action) {
+        return Commands.literal(command)
+                .executes(ctx -> action.run(ctx, ctx.getSource().getPlayerOrException()))
+                .then(Commands.argument("player", EntityArgument.player())
+                        .executes(ctx -> action.run(ctx, EntityArgument.getPlayer(ctx, "player"))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> playerManagement() {
+        return admin("player")
+                .then(selfOrPlayer("heal", RPGCommands::healPlayer))
+                .then(selfOrPlayer("refresh", RPGCommands::refreshHealth))
+                .then(Commands.literal("growth")
+                        .then(Commands.argument("player", EntityArgument.player()).executes(RPGCommands::showPlayerGrowth)))
+                .then(Commands.literal("grantstarter")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> grantStarter(ctx, null))
+                                .then(Commands.argument("flow", StringArgument.word())
+                                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) ->
+                                                SuggestionContext.suggest(STARTER_FLOW_SUGGESTIONS, builder)))
+                                        .executes(RPGCommands::grantStarterFlow))))
+                .then(Commands.literal("resetskilltree")
+                        .then(Commands.argument("player", EntityArgument.player()).executes(RPGCommands::resetSkillTree)))
+                .then(Commands.literal("checkskills")
+                        .then(Commands.argument("player", EntityArgument.player()).executes(RPGCommands::checkAvailableSkills)));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> runes() {
+        return admin("skillrune")
+                .then(Commands.literal("list").executes(RPGCommands::listSkillRunes))
+                .then(Commands.literal("audit").executes(RPGCommands::auditSkillRunes))
+                .then(Commands.literal("unlock")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("rune", IdentifierArgument.id())
+                                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) ->
+                                                SuggestionContext.suggestResource(SkillRuneRegistry.all().stream()
+                                                        .map(SkillRuneDefinition::id), builder)))
+                                        .executes(ctx -> unlockSkillRune(ctx, 1))
+                                        .then(Commands.argument("level", IntegerArgument.integer(1, 10))
+                                                .executes(ctx -> unlockSkillRune(ctx, IntegerArgument.getInteger(ctx, "level")))))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> gmTests() {
+        return admin("gmtest")
+                .then(selfOrPlayer("enable", RPGCommands::enableGmTestMode))
+                .then(selfOrPlayer("disable", RPGCommands::disableGmTestMode))
+                .then(selfOrPlayer("unlockall", RPGCommands::unlockAllGmTest))
+                .then(selfOrPlayer("status", RPGCommands::showGmTestMode))
+                .then(Commands.literal("debug").executes(RPGCommands::showDebug))
+                .then(Commands.literal("effect")
+                        .then(Commands.argument("effect", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) ->
+                                        SuggestionContext.suggest(RpgEffectManager.testEffectIds(), builder)))
+                                .executes(RPGCommands::testRpgEffect)))
+                .then(Commands.literal("tribulation")
+                        .then(Commands.literal("success").executes(ctx -> testTribulation(ctx, true)))
+                        .then(Commands.literal("fail").executes(ctx -> testTribulation(ctx, false))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> worldEvents() {
+        return admin("worldevent")
+                .then(Commands.literal("ancientcave").executes(RPGCommands::summonAncientCaveWorldEvent))
+                .then(Commands.literal("worldboss").executes(RPGCommands::summonWorldBossEvent))
+                .then(selfOrPlayer("nest", RPGCommands::summonNestRift));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> performance() {
+        return admin("perf")
+                .executes(RPGCommands::showPerformance)
+                .then(Commands.literal("start").executes(ctx -> {
+                    RpgPerformance.start();
+                    ctx.getSource().sendSuccess(() -> Component.literal("[RPG] 已開始採樣，保留最近 1,200 刻。"), false);
+                    return 1;
+                }))
+                .then(Commands.literal("stop").executes(ctx -> {
+                    RpgPerformance.stop();
+                    return showPerformance(ctx);
+                }))
+                .then(Commands.literal("reset").executes(ctx -> {
+                    RpgPerformance.clear();
+                    ctx.getSource().sendSuccess(() -> Component.literal("[RPG] 已清空耗時統計。"), false);
+                    return 1;
+                }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> hubRaid() {
+        return admin("hubraid")
+                .then(Commands.literal("start").executes(RPGCommands::startHubRaid))
+                .then(Commands.literal("cancelpending").executes(context -> {
+                    if (!HubRaidManager.cancelPendingWarning(context.getSource().getServer())) {
+                        context.getSource().sendFailure(Component.literal("目前沒有等待確認設備的突襲。"));
+                        return 0;
+                    }
+                    context.getSource().sendSuccess(() -> Component.literal("已取消尚未發布的空島突襲警戒。"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("skipwarning").executes(RPGCommands::skipHubRaidWarning))
+                .then(Commands.literal("spawnboss").executes(RPGCommands::spawnHubRaidBoss))
+                .then(Commands.literal("success").executes(context -> finishHubRaid(context, true)))
+                .then(Commands.literal("fail").executes(context -> finishHubRaid(context, false)))
+                .then(Commands.literal("status").executes(RPGCommands::showHubRaidStatus))
+                .then(Commands.literal("clearpenalty").executes(RPGCommands::clearHubRaidPenalty))
+                .then(Commands.literal("clearcooldown").executes(RPGCommands::clearHubRaidCooldown));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> dungeon() {
+        return Commands.literal("dungeon")
+                .then(admin("status")
+                        .executes(ctx -> showDungeonStatus(ctx, 0))
+                        .then(Commands.literal("end")
+                                .executes(ctx -> showDungeonStatus(ctx, 1))
+                                .then(Commands.argument("page", IntegerArgument.integer(1))
+                                        .executes(ctx -> showDungeonStatus(ctx, IntegerArgument.getInteger(ctx, "page"))))))
+                .then(admin("boundarydebug")
+                        .then(Commands.literal("on").executes(ctx -> DungeonAPI.get().boundaryDebug(ctx.getSource().getPlayerOrException(), true)))
+                        .then(Commands.literal("off").executes(ctx -> DungeonAPI.get().boundaryDebug(ctx.getSource().getPlayerOrException(), false))))
+                .then(Commands.literal("loot").executes(ctx -> {
+                    DungeonAPI.get().openLoot(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("cancel").executes(RPGCommands::cancelOrLeave))
+                .then(Commands.literal("leave").executes(RPGCommands::cancelOrLeave))
+                .then(Commands.literal("accept")
+                        .then(Commands.argument("sessionId", UuidArgument.uuid()).executes(RPGCommands::acceptDungeonInvite)))
+                .then(Commands.literal("decline")
+                        .then(Commands.argument("sessionId", UuidArgument.uuid()).executes(RPGCommands::declineDungeonInvite)));
+    }
+
+    private static int cancelOrLeave(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        return DungeonAPI.get().cancel(context.getSource().getPlayerOrException());
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-
-        dispatcher.register(Commands.literal("rpg")
+        event.getDispatcher().register(Commands.literal("rpg")
                 .then(Commands.literal("stats").executes(RPGCommands::showStats))
-                .then(Commands.literal("debug").executes(RPGCommands::showDebug))
-                .then(Commands.literal("perf")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .executes(RPGCommands::showPerformance)
-                        .then(Commands.literal("start").executes(ctx -> {
-                            RpgPerformance.start();
-                            ctx.getSource().sendSuccess(() -> Component.literal("[RPG] 已開始採樣，保留最近 1,200 刻。"), false);
-                            return 1;
-                        }))
-                        .then(Commands.literal("stop").executes(ctx -> {
-                            RpgPerformance.stop();
-                            return showPerformance(ctx);
-                        }))
-                        .then(Commands.literal("reset").executes(ctx -> {
-                            RpgPerformance.clear();
-                            ctx.getSource().sendSuccess(() -> Component.literal("[RPG] 已清空耗時統計。"), false);
-                            return 1;
-                        })))
-                .then(Commands.literal("heal").executes(RPGCommands::healPlayer))
                 .then(Commands.literal("syncpoints").executes(RPGCommands::syncAttributePoints))
-                .then(Commands.literal("refresh").executes(RPGCommands::refreshHealth))
                 .then(Commands.literal("quest").executes(RPGCommands::openQuestBoard))
-                .then(Commands.literal("hub")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("refreshnpcs").executes(RPGCommands::refreshHubNpcs))
-                        .then(Commands.literal("refreshherbs").executes(RPGCommands::refreshHubHerbs)))
-                .then(Commands.literal("hubraid")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("start").executes(RPGCommands::startHubRaid))
-                        .then(Commands.literal("cancelpending").executes(context -> {
-                            if (!HubRaidManager.cancelPendingWarning(context.getSource().getServer())) {
-                                context.getSource().sendFailure(Component.literal("目前沒有等待確認設備的突襲。"));
-                                return 0;
-                            }
-                            context.getSource().sendSuccess(() -> Component.literal("已取消尚未發布的空島突襲警戒。"), true);
-                            return 1;
-                        }))
-                        .then(Commands.literal("skipwarning").executes(RPGCommands::skipHubRaidWarning))
-                        .then(Commands.literal("spawnboss").executes(RPGCommands::spawnHubRaidBoss))
-                        .then(Commands.literal("success").executes(context -> finishHubRaid(context, true)))
-                        .then(Commands.literal("fail").executes(context -> finishHubRaid(context, false)))
-                        .then(Commands.literal("status").executes(RPGCommands::showHubRaidStatus))
-                        .then(Commands.literal("clearpenalty").executes(RPGCommands::clearHubRaidPenalty))
-                        .then(Commands.literal("clearcooldown").executes(RPGCommands::clearHubRaidCooldown)))
-                .then(Commands.literal("class")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("set")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .then(Commands.argument("class", StringArgumentType.word())
-                                                .suggests((context, builder) -> SuggestionContext.suggest(CLASS_ID_SUGGESTIONS, builder))
-                                                .executes(RPGCommands::setPlayerClass))))
-                        .then(Commands.literal("grantstarter")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::grantClassStarterEquipment)
-                                        .then(Commands.argument("flow", StringArgumentType.word())
-                                                .suggests((context, builder) -> SuggestionContext.suggest(STARTER_FLOW_SUGGESTIONS, builder))
-                                                .executes(RPGCommands::grantClassStarterEquipmentFlow))))
-                        .then(Commands.literal("starterequipment")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::grantClassStarterEquipment)
-                                        .then(Commands.argument("flow", StringArgumentType.word())
-                                                .suggests((context, builder) -> SuggestionContext.suggest(STARTER_FLOW_SUGGESTIONS, builder))
-                                                .executes(RPGCommands::grantClassStarterEquipmentFlow))))
-                        .then(Commands.literal("growth")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::showPlayerGrowth)))
-                        .then(Commands.literal("setstage")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .then(Commands.argument("stage", IntegerArgumentType.integer(0, 4))
-                                                .executes(RPGCommands::setPlayerStage))))
-                        .then(Commands.literal("resetskilltree")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::resetSkillTree)))
-                        .then(Commands.literal("checkskills")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::checkAvailableSkills))))
-                .then(Commands.literal("skillrune")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("list").executes(RPGCommands::listSkillRunes))
-                        .then(Commands.literal("audit").executes(RPGCommands::auditSkillRunes))
-                        .then(Commands.literal("unlock")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .then(Commands.argument("rune", StringArgumentType.string())
-                                                .suggests((context, builder) -> SuggestionContext.suggest(
-                                                        SkillRuneRegistry.all().stream()
-                                                                .map(SkillRuneDefinition::stringId)
-                                                                .toList(),
-                                                        builder))
-                                                .executes(context -> unlockSkillRune(context, 1))
-                                                .then(Commands.argument("level", IntegerArgumentType.integer(1, 10))
-                                                        .executes(RPGCommands::unlockSkillRune))))))
-                .then(Commands.literal("gmtest")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("enable")
-                                .executes(RPGCommands::enableGmTestModeSelf)
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::enableGmTestModeTarget)))
-                        .then(Commands.literal("disable")
-                                .executes(RPGCommands::disableGmTestModeSelf)
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::disableGmTestModeTarget)))
-                        .then(Commands.literal("unlockall")
-                                .executes(RPGCommands::unlockAllGmTestSelf)
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::unlockAllGmTestTarget)))
-                        .then(Commands.literal("status")
-                                .executes(RPGCommands::showGmTestModeSelf)
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::showGmTestModeTarget))))
-                .then(Commands.literal("alchemy")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("tribulation")
-                                .executes(context -> testTribulation(context, true))
-                                .then(Commands.literal("success").executes(context -> testTribulation(context, true)))
-                                .then(Commands.literal("fail").executes(context -> testTribulation(context, false)))))
-                .then(Commands.literal("spiritpool")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("status").executes(RPGCommands::showSpiritPoolStatus))
-                        .then(Commands.literal("upgrade").executes(RPGCommands::upgradeSpiritPool))
-                        .then(Commands.literal("setlevel")
-                                .then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
-                                        .executes(RPGCommands::setSpiritPoolLevel))))
-                .then(Commands.literal("effecttest")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("effect", StringArgumentType.word())
-                                .suggests((context, builder) -> SuggestionContext.suggest(RpgEffectManager.testEffectIds(), builder))
-                                .executes(RPGCommands::testRpgEffect)))
                 .then(Commands.literal("spiritvein")
                         .executes(RPGCommands::showNearestSpiritVein)
-                        .then(Commands.literal("nearest").executes(RPGCommands::showNearestSpiritVein))
-                        .then(Commands.literal("scan")
-                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(admin("scan")
                                 .executes(RPGCommands::scanSpiritVein))
-                        .then(Commands.literal("list")
-                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(admin("list")
                                 .executes(RPGCommands::listSpiritVeins)))
-                .then(Commands.literal("nest")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("summon")
-                                .executes(RPGCommands::summonNestRiftSelf)
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(RPGCommands::summonNestRiftTarget))))
-                .then(Commands.literal("worldevent")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("ancientcave")
-                                .executes(RPGCommands::summonAncientCaveWorldEvent))
-                        .then(Commands.literal("worldboss")
-                                .executes(RPGCommands::summonWorldBossEvent)))
-                .then(Commands.literal("ancientcave")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .executes(RPGCommands::summonAncientCaveWorldEvent)
-                        .then(Commands.literal("summon")
-                                .executes(RPGCommands::summonAncientCaveWorldEvent)))
-                .then(Commands.literal("worldboss")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .executes(RPGCommands::summonWorldBossEvent)
-                        .then(Commands.literal("summon")
-                                .executes(RPGCommands::summonWorldBossEvent)))
                 .then(Commands.literal("party")
                         .then(Commands.literal("accept")
                                 .then(Commands.argument("partyId", UuidArgument.uuid()).executes(RPGCommands::acceptPartyInvite)))
                         .then(Commands.literal("decline")
                                 .then(Commands.argument("partyId", UuidArgument.uuid()).executes(RPGCommands::declinePartyInvite))))
-                .then(Commands.literal("dungeon")
-                        .then(Commands.literal("status")
-                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                                .executes(ctx -> showDungeonStatus(ctx, 0))
-                                .then(Commands.literal("end")
-                                        .executes(ctx -> showDungeonStatus(ctx, 1))
-                                        .then(Commands.argument("page", IntegerArgumentType.integer(1))
-                                                .executes(ctx -> showDungeonStatus(ctx, IntegerArgumentType.getInteger(ctx, "page"))))))
-                        .then(Commands.literal("boundarydebug")
-                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                                .then(Commands.literal("on").executes(ctx -> DungeonAPI.get().boundaryDebug(ctx.getSource().getPlayerOrException(), true)))
-                                .then(Commands.literal("off").executes(ctx -> DungeonAPI.get().boundaryDebug(ctx.getSource().getPlayerOrException(), false))))
-                        .then(Commands.literal("loot").executes(ctx -> {
-                            DungeonAPI.get().openLoot(ctx.getSource().getPlayerOrException());
-                            return 1;
-                        }))
-                        .then(Commands.literal("cancel").executes(ctx -> DungeonAPI.get().cancel(ctx.getSource().getPlayerOrException())))
-                        .then(Commands.literal("leave").executes(ctx -> DungeonAPI.get().cancel(ctx.getSource().getPlayerOrException())))
-                        .then(Commands.literal("accept")
-                                .then(Commands.argument("sessionId", UuidArgument.uuid()).executes(RPGCommands::acceptDungeonInvite)))
-                        .then(Commands.literal("decline")
-                                .then(Commands.argument("sessionId", UuidArgument.uuid()).executes(RPGCommands::declineDungeonInvite))))
+                .then(dungeon())
+                .then(playerManagement())
+                .then(runes())
+                .then(gmTests())
+                .then(worldEvents())
+                .then(performance())
+                .then(admin("hub")
+                        .then(Commands.literal("refreshnpcs").executes(RPGCommands::refreshHubNpcs))
+                        .then(Commands.literal("refreshherbs").executes(RPGCommands::refreshHubHerbs)))
+                .then(hubRaid())
+                .then(admin("spiritpool")
+                        .then(Commands.literal("status").executes(RPGCommands::showSpiritPoolStatus))
+                        .then(Commands.literal("upgrade").executes(RPGCommands::upgradeSpiritPool))
+                        .then(Commands.literal("setlevel")
+                                .then(Commands.argument("level", IntegerArgument.integer(1, 5))
+                                        .executes(RPGCommands::setSpiritPoolLevel))))
         );
-
-        dispatcher.register(Commands.literal("stats").executes(RPGCommands::showStats));
         YiCheDeRPG.LOGGER.info("RPG commands registered");
     }
 
@@ -433,32 +410,18 @@ public class RPGCommands {
         return result;
     }
 
-    private static int unlockSkillRune(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        return unlockSkillRune(context, IntegerArgumentType.getInteger(context, "level"));
-    }
-
-    private static int unlockSkillRune(CommandContext<CommandSourceStack> context, int level) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int unlockSkillRune(CommandContext<CommandSourceStack> context, int level) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        String runeId = StringArgumentType.getString(context, "rune");
+        String runeId = IdentifierArgument.getId(context, "rune").toString();
         if (!SkillRuneManager.unlockRune(target, runeId, level)) {
-            context.getSource().sendFailure(Component.literal("Unknown skill rune: " + runeId));
+            context.getSource().sendFailure(Component.translatable("command.yichederrpg.rune.unknown", runeId));
             return 0;
         }
-        context.getSource().sendSuccess(
-                () -> Component.literal("Unlocked " + runeId + " Lv." + level + " for "
-                        + target.getName().getString()).withStyle(ChatFormatting.GREEN),
-                true
-        );
+        int actual = RpgPlayerBridge.skills(target).getRuneLevel(runeId);
+        context.getSource().sendSuccess(() -> Component.translatable(
+                "command.yichederrpg.rune.unlocked", target.getDisplayName(), runeId, actual)
+                .withStyle(ChatFormatting.GREEN), true);
         return 1;
-    }
-
-    private static int enableGmTestModeSelf(CommandContext<CommandSourceStack> context) {
-        ServerPlayer target = requirePlayer(context);
-        return target == null ? 0 : enableGmTestMode(context, target);
-    }
-
-    private static int enableGmTestModeTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        return enableGmTestMode(context, EntityArgument.getPlayer(context, "player"));
     }
 
     private static int enableGmTestMode(CommandContext<CommandSourceStack> context, ServerPlayer target) {
@@ -474,15 +437,6 @@ public class RPGCommands {
         return 1;
     }
 
-    private static int disableGmTestModeSelf(CommandContext<CommandSourceStack> context) {
-        ServerPlayer target = requirePlayer(context);
-        return target == null ? 0 : disableGmTestMode(context, target);
-    }
-
-    private static int disableGmTestModeTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        return disableGmTestMode(context, EntityArgument.getPlayer(context, "player"));
-    }
-
     private static int disableGmTestMode(CommandContext<CommandSourceStack> context, ServerPlayer target) {
         RpgGmTestMode.setEnabled(target, false);
         context.getSource().sendSuccess(
@@ -492,15 +446,6 @@ public class RPGCommands {
                 true
         );
         return 1;
-    }
-
-    private static int unlockAllGmTestSelf(CommandContext<CommandSourceStack> context) {
-        ServerPlayer target = requirePlayer(context);
-        return target == null ? 0 : unlockAllGmTest(context, target);
-    }
-
-    private static int unlockAllGmTestTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        return unlockAllGmTest(context, EntityArgument.getPlayer(context, "player"));
     }
 
     private static int unlockAllGmTest(CommandContext<CommandSourceStack> context, ServerPlayer target) {
@@ -516,15 +461,6 @@ public class RPGCommands {
         return 1;
     }
 
-    private static int showGmTestModeSelf(CommandContext<CommandSourceStack> context) {
-        ServerPlayer target = requirePlayer(context);
-        return target == null ? 0 : showGmTestMode(context, target);
-    }
-
-    private static int showGmTestModeTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        return showGmTestMode(context, EntityArgument.getPlayer(context, "player"));
-    }
-
     private static int showGmTestMode(CommandContext<CommandSourceStack> context, ServerPlayer target) {
         boolean enabled = RpgGmTestMode.isEnabled(target);
         context.getSource().sendSuccess(
@@ -537,18 +473,15 @@ public class RPGCommands {
         return enabled ? 1 : 0;
     }
 
-    private static int healPlayer(CommandContext<CommandSourceStack> context) {
-        ServerPlayer player = requirePlayer(context);
-        if (player == null) {
-            return 0;
-        }
-
+    private static int healPlayer(CommandContext<CommandSourceStack> context, ServerPlayer player) {
         player.setHealth(player.getMaxHealth());
         RPGSystemAPI.getResourceAPI().ifPresent(api -> {
             api.setCurrentMana(player, api.getMaxMana(player));
             api.setCurrentStamina(player, api.getMaxStamina(player));
         });
         player.sendSystemMessage(Component.translatable("command.yichederrpg.heal.done").withStyle(ChatFormatting.GREEN));
+        if (context.getSource().getEntity() != player)
+            context.getSource().sendSuccess(() -> Component.translatable("command.yichederrpg.player.healed", player.getDisplayName()), true);
         return 1;
     }
 
@@ -579,12 +512,7 @@ public class RPGCommands {
         }
     }
 
-    private static int refreshHealth(CommandContext<CommandSourceStack> context) {
-        ServerPlayer player = requirePlayer(context);
-        if (player == null) {
-            return 0;
-        }
-
+    private static int refreshHealth(CommandContext<CommandSourceStack> context, ServerPlayer player) {
         try {
             var attributeApi = RPGSystemAPI.getAttributeAPI().orElse(null);
             if (attributeApi == null) {
@@ -617,6 +545,8 @@ public class RPGCommands {
                     displayWhole(vitality), displayWhole(calculatedMaxHealth)));
             player.sendSystemMessage(Component.translatable("command.yichederrpg.refresh.current_hp",
                     displayWhole(player.getHealth()), displayWhole(newMaxHealth)));
+            if (context.getSource().getEntity() != player)
+                context.getSource().sendSuccess(() -> Component.translatable("command.yichederrpg.player.refreshed", player.getDisplayName()), true);
             return 1;
         } catch (Exception e) {
             YiCheDeRPG.LOGGER.error("Failed to refresh health", e);
@@ -642,129 +572,48 @@ public class RPGCommands {
         return 1;
     }
 
-    private static int setPlayerClass(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int grantStarter(CommandContext<CommandSourceStack> context, ClassStarterEquipment.StarterFlow flow)
+            throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        String classId = StringArgumentType.getString(context, "class").toLowerCase(Locale.ROOT);
-        PlayerClass playerClass = PlayerClass.fromId(classId);
-        if (playerClass == PlayerClass.NONE) {
+        boolean granted = flow == null ? StageEquipmentService.grantCurrentClassStarterEquipment(target)
+                : StageEquipmentService.grantCurrentStageStarterEquipment(target, flow);
+        if (!granted) {
             context.getSource().sendFailure(Component.translatable(
-                    "command.yichederrpg.class.set.invalid",
-                    classId
-            ));
+                    "command.yichederrpg.player.supply_unavailable", target.getDisplayName()));
             return 0;
         }
-
-        ClassQuestManager.forceClassChange(target, playerClass);
-        context.getSource().sendSuccess(
-                () -> Component.translatable(
-                        "command.yichederrpg.class.set.done",
-                        target.getDisplayName(),
-                        playerClass.displayName()
-                ).withStyle(ChatFormatting.GREEN),
-                true
-        );
+        Component name = flow == null ? ClassStarterEquipment.flowName(LifeProgression.equipmentBand(LifeProgression.rank(target)))
+                : ClassStarterEquipment.flowName(flow);
+        context.getSource().sendSuccess(() -> Component.translatable(
+                "command.yichederrpg.class.grantstarter.done_flow", target.getDisplayName(), name)
+                .withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
 
-    private static int grantClassStarterEquipment(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        PlayerClass playerClass = ClassQuestManager.data(target).getCurrentClass();
-        if (playerClass == PlayerClass.NONE || playerClass.isApprentice() || playerClass.tier() <= 0) {
-            context.getSource().sendFailure(Component.translatable(
-                    "command.yichederrpg.class.grantstarter.no_class",
-                    target.getDisplayName()
-            ));
-            return 0;
-        }
-
-        if (!ClassQuestManager.grantCurrentClassStarterEquipment(target)) {
-            context.getSource().sendFailure(Component.translatable(
-                    "command.yichederrpg.class.grantstarter.no_equipment",
-                    target.getDisplayName(),
-                    playerClass.displayName()
-            ));
-            return 0;
-        }
-        context.getSource().sendSuccess(
-                () -> Component.translatable(
-                        "command.yichederrpg.class.grantstarter.done",
-                        target.getDisplayName(),
-                        playerClass.displayName()
-                ).withStyle(ChatFormatting.GREEN),
-                true
-        );
-        return 1;
-    }
-
-    private static int grantClassStarterEquipmentFlow(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        String flowId = StringArgumentType.getString(context, "flow").toLowerCase(Locale.ROOT);
-        ClassStarterEquipment.StarterFlow flow = ClassStarterEquipment.StarterFlow.fromId(flowId);
+    private static int grantStarterFlow(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        String id = StringArgument.getString(context, "flow");
+        var flow = ClassStarterEquipment.StarterFlow.fromId(id);
         if (flow == null) {
-            context.getSource().sendFailure(Component.translatable(
-                    "command.yichederrpg.class.grantstarter.invalid_flow",
-                    flowId
-            ));
+            context.getSource().sendFailure(Component.translatable("command.yichederrpg.class.grantstarter.invalid_flow", id));
             return 0;
         }
-
-        if (!ClassQuestManager.grantCurrentStageStarterEquipment(target, flow)) {
-            context.getSource().sendFailure(Component.translatable(
-                    "command.yichederrpg.class.grantstarter.no_class",
-                    target.getDisplayName()
-            ));
-            return 0;
-        }
-        context.getSource().sendSuccess(
-                () -> Component.translatable(
-                        "command.yichederrpg.class.grantstarter.done_flow",
-                        target.getDisplayName(),
-                        ClassStarterEquipment.flowName(flow)
-                ).withStyle(ChatFormatting.GREEN),
-                true
-        );
-        return 1;
+        return grantStarter(context, flow);
     }
 
-    private static int showPlayerGrowth(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int showPlayerGrowth(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        ClassQuestContainer classData = ClassQuestManager.data(target);
-        int totalGrowth = PlayerEffectiveLevel.totalGrowthLevel(target);
-        context.getSource().sendSuccess(
-                () -> Component.translatable(
-                        "command.yichederrpg.class.growth",
-                        target.getDisplayName(),
-                        classData.getCurrentClass().displayName(),
-                        classData.getClassTier(),
-                        target.experienceLevel,
-                        classData.getAccumulatedGrowthLevel(),
-                        totalGrowth
-                ).withStyle(ChatFormatting.AQUA),
-                false
-        );
-        return 1;
-    }
-
-    private static int setPlayerStage(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer target = EntityArgument.getPlayer(context, "player");
-        int stage = IntegerArgumentType.getInteger(context, "stage");
-        if (!ClassQuestManager.forceStage(target, stage)) {
-            context.getSource().sendFailure(Component.translatable(
-                    "command.yichederrpg.class.setstage.invalid",
-                    stage
-            ));
-            return 0;
+        var rank = LifeProgression.rank(target);
+        int level = PlayerEffectiveLevel.totalGrowthLevel(target);
+        var message = Component.translatable("command.yichederrpg.player.growth", target.getDisplayName(),
+                Component.translatable(rank.translationKey()), level, rank.lastLevel());
+        if (level == LifeRank.MAX_LEVEL) {
+            message.append(" | ").append(Component.translatable("life_growth.yichederrpg.max_level"));
+        } else if (rank.hasNext() && level == rank.lastLevel()) {
+            message.append(" | ").append(Component.translatable("life_growth.yichederrpg.reserve",
+                    LifeProgression.reserve(target), LifeGrowthRules.reserveLimit(rank)));
+            if (LifeProgression.ready(target)) message.append(" | ").append(Component.translatable("life_growth.yichederrpg.ready"));
         }
-
-        context.getSource().sendSuccess(
-                () -> Component.translatable(
-                        "command.yichederrpg.class.setstage.done",
-                        target.getDisplayName(),
-                        stage,
-                        ClassQuestManager.stageClass(stage).displayName()
-                ).withStyle(ChatFormatting.GREEN),
-                true
-        );
+        context.getSource().sendSuccess(() -> message.withStyle(ChatFormatting.AQUA), false);
         return 1;
     }
 
@@ -1044,7 +893,7 @@ public class RPGCommands {
             return 0;
         }
 
-        String effectId = StringArgumentType.getString(context, "effect").toLowerCase(Locale.ROOT);
+        String effectId = StringArgument.getString(context, "effect").toLowerCase(Locale.ROOT);
         if (!RpgEffectManager.testEffectIds().contains(effectId)) {
             context.getSource().sendFailure(Component.literal("未知 RPG 特效：" + effectId));
             return 0;
@@ -1167,7 +1016,7 @@ public class RPGCommands {
             return 0;
         }
 
-        int targetLevel = IntegerArgumentType.getInteger(context, "level");
+        int targetLevel = IntegerArgument.getInteger(context, "level");
         HubSpiritPoolSavedData data = HubSpiritPoolSavedData.get(hubLevel);
         int before = data.level();
         if (!data.upgradeToLevel(hubLevel, targetLevel)) {
@@ -1324,11 +1173,6 @@ public class RPGCommands {
         return 1;
     }
 
-    private static int summonNestRiftSelf(CommandContext<CommandSourceStack> context) {
-        ServerPlayer player = requirePlayer(context);
-        return player == null ? 0 : summonNestRift(context, player);
-    }
-
     private static int summonAncientCaveWorldEvent(CommandContext<CommandSourceStack> context) {
         ServerPlayer player = requirePlayer(context);
         return player != null && AncientCaveWorldEventManager.forceSpawnNear(player) ? 1 : 0;
@@ -1337,10 +1181,6 @@ public class RPGCommands {
     private static int summonWorldBossEvent(CommandContext<CommandSourceStack> context) {
         ServerPlayer player = requirePlayer(context);
         return player != null && WorldBossEventManager.forceSpawnNear(player) ? 1 : 0;
-    }
-
-    private static int summonNestRiftTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        return summonNestRift(context, EntityArgument.getPlayer(context, "player"));
     }
 
     private static int summonNestRift(CommandContext<CommandSourceStack> context, ServerPlayer target) {

@@ -11,14 +11,19 @@ The code is MIT-licensed. Original artwork and media are reserved separately.
 
 ## 遊玩與安裝
 
-目前開發版 **1.1.201**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
+目前開發版 **1.1.203**，僅維護 Minecraft **26.4.1**。14 個內部模組共用一個 JAR，
 尚待遊戲內及多人驗收。建議用新測試世界；舊世界先完整備份，勿直接覆蓋唯一存檔。
 
 1. 安裝對應的 [NeoForge](https://neoforged.net/)（建置版本 `26.4.1.7-beta`）。
-2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.201.jar`。
+2. 在用戶端與伺服器的 `mods` 資料夾放入 [GeckoLib 5.6](https://modrinth.com/mod/geckolib/version/3V1iuSrS) 的 NeoForge 26.4.1 版與本專案建置出的 `yichederrpg-1.1.203.jar`。
 3. [JEI](https://github.com/mezz/JustEnoughItems) 是選用的用戶端整合。加速版已內嵌 Windows x64 戰艦運算程式庫，玩家不需安裝 Rust。其他平台或無法載入時自動使用 Java；可用 JVM 參數 `-Dyichederrpg.hull.javaOnly=true` 強制使用 Java。
 
 開服後在背景為九種副本各準備 3 場。有人在線時，各副本按最近 30 分鐘成功開場次數（0／1／至少 2）分別補到 3／4／5 場。客戶端與伺服器請一起更新。
+
+1.1.203 組隊副本全員同意後倒數 5 秒，同步準備場地，入場前可用 `/rpg dungeon cancel` 取消。修正空島無人時反覆載入服務區、重複生成 NPC 的問題。見[隊伍入場、空島維護與龍巢實測](docs/hub-dungeons-1.1.203.md)。
+
+1.1.202 修正伺服器建立指令提示時的錯誤，整合 `/rpg` 指令並改善龍巢邊緣的追擊與區塊重載。升級前請查看[指令對照與龍巢調整](docs/commands-dragon-1.1.202.md)。
+
 1.1.201 將靈草秘境與古修洞府的固定建築交給區塊生成器；進場、補場仍使用同一套排程。見[同條件等待、區塊與伺服器成本比較](docs/dungeon-arena-1.1.201.md)。
 1.1.200 在低負載排隊時留少量額度給背景補場，優先補空庫；伺服器忙碌或載入變慢時讓入場隊伍先用。見[施工分配與兩版等待時間對照](docs/dungeon-scheduling-1.1.200.md)。
 

@@ -2,6 +2,7 @@ package com.yichede.yichederrpg.dungeon;
 
 import com.yichede.yichederrpg.gm.RpgGmTestMode;
 import com.yichede.yichederrpg.party.PartyAPI;
+import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -72,17 +73,17 @@ public final class DungeonEntryInviteManager {
         com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(leader, Component.translatable("message.yichederrpg.dungeon_invite_started", dungeonName, pending.size()), false);
     }
 
-    public static void accept(MinecraftServer server, ServerPlayer player, UUID sessionId) {
+    private static Session response(MinecraftServer server, ServerPlayer player, UUID sessionId) {
+        expireSessions(server, System.currentTimeMillis());
         Session session = SESSIONS.get(sessionId);
-        if (session == null || session.isExpired(System.currentTimeMillis())) {
-            com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_invite_expired"), false);
-            SESSIONS.remove(sessionId);
-            return;
-        }
-        if (!session.pending.remove(player.getUUID())) {
-            com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_invite_expired"), false);
-            return;
-        }
+        if (session != null && session.pending.remove(player.getUUID())) return session;
+        RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_invite_expired"), false);
+        return null;
+    }
+
+    public static void accept(MinecraftServer server, ServerPlayer player, UUID sessionId) {
+        Session session = response(server, player, sessionId);
+        if (session == null) return;
         session.accepted.add(player.getUUID());
         com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_invite_accepted"), false);
 
@@ -96,16 +97,8 @@ public final class DungeonEntryInviteManager {
     }
 
     public static void decline(MinecraftServer server, ServerPlayer player, UUID sessionId) {
-        Session session = SESSIONS.get(sessionId);
-        if (session == null || session.isExpired(System.currentTimeMillis())) {
-            com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_invite_expired"), false);
-            SESSIONS.remove(sessionId);
-            return;
-        }
-        if (!session.pending.remove(player.getUUID())) {
-            com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_invite_expired"), false);
-            return;
-        }
+        Session session = response(server, player, sessionId);
+        if (session == null) return;
         com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dungeon_invite_declined"), false);
 
         ServerPlayer leader = server.getPlayerList().getPlayer(session.leaderId);
@@ -113,8 +106,7 @@ public final class DungeonEntryInviteManager {
             com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(leader, Component.translatable("message.yichederrpg.dungeon_invite_declined_by", player.getDisplayName()), false);
         }
         SESSIONS.remove(sessionId);
-        if (leader != null) com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(leader,
-                Component.literal("[副本] 有成員拒絕，已取消全隊入場；未扣票。"), false);
+        tellParty(server, session, "message.yichederrpg.dungeon_entry_cancelled");
     }
 
     public static void tick(MinecraftServer server) {
@@ -126,8 +118,15 @@ public final class DungeonEntryInviteManager {
     }
 
     public static void cancel(MinecraftServer server, ServerPlayer player) {
-        SESSIONS.values().removeIf(s -> s.leaderId.equals(player.getUUID()) || s.pending.contains(player.getUUID()) || s.accepted.contains(player.getUUID()));
-        DungeonSessions.tell(player, "已取消入場確認，未扣票。");
+        if (!cancelForMember(server, player.getUUID())) DungeonSessions.tell(player, "目前沒有待確認的邀請。");
+    }
+
+    static boolean cancelForMember(MinecraftServer server, UUID member) {
+        return SESSIONS.values().removeIf(s -> {
+            if (!s.pending.contains(member) && !s.accepted.contains(member)) return false;
+            tellParty(server, s, "message.yichederrpg.dungeon_entry_cancelled");
+            return true;
+        });
     }
 
     private static void expireSessions(MinecraftServer server, long now) {
@@ -136,13 +135,15 @@ public final class DungeonEntryInviteManager {
             Session session = iterator.next();
             if (session.isExpired(now)) {
                 iterator.remove();
-                ServerPlayer leader = server.getPlayerList().getPlayer(session.leaderId);
-                if (leader != null) {
-                    com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(leader, Component.translatable("message.yichederrpg.dungeon_invite_timeout"), false);
-                    com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(leader, Component.literal("[副本] 確認逾時，已取消；未扣票。"), false);
-                }
+                tellParty(server, session, "message.yichederrpg.dungeon_invite_timeout");
             }
         }
+    }
+
+    private static void tellParty(MinecraftServer server, Session session, String key) {
+        Component message = Component.translatable(key);
+        for (UUID id : session.accepted) RpgPlayerBridge.sendClientMessage(server.getPlayerList().getPlayer(id), message, false);
+        for (UUID id : session.pending) RpgPlayerBridge.sendClientMessage(server.getPlayerList().getPlayer(id), message, false);
     }
 
     private static void finish(MinecraftServer server, Session session) {
@@ -150,6 +151,8 @@ public final class DungeonEntryInviteManager {
         ServerPlayer leader = server.getPlayerList().getPlayer(session.leaderId);
         if (leader != null) {
             DungeonManager.enterDungeonWithConfirmedMembers(leader, session.type, session.accepted, session.challenge, session.difficulty);
+        } else {
+            tellParty(server, session, "message.yichederrpg.dungeon_entry_cancelled");
         }
     }
 

@@ -36,10 +36,11 @@ public final class HubServiceUnsealManager {
     }
 
     public static void ensureCoreBlock(ServerLevel hub) {
-        if (hub == null || !ModDimensions.isRPGHub(hub) || !HubIslandGenerator.ensureIslandExists(hub)) {
+        if (hub == null || !ModDimensions.isRPGHub(hub) || !HubIslandGenerator.isIslandReady(hub)) {
             return;
         }
         BlockPos pos = corePos();
+        if (hub.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return;
         BlockPos legacyPos = legacyCorePos();
         if (!legacyPos.equals(pos) && hub.getBlockState(legacyPos).is(ModBlocks.HUB_RAID_CORE.get())) {
             hub.setBlock(legacyPos, Blocks.AIR.defaultBlockState(), 3);
@@ -60,7 +61,8 @@ public final class HubServiceUnsealManager {
     }
 
     public static void tick(ServerLevel hub, HubRaidSavedData data, long now) {
-        if (hub != null && CORE_CHECKS.computeIfAbsent(hub, ignored -> new MaintenanceTickGate()).due(now, 20)) {
+        if (hub != null && !hub.players().isEmpty()
+                && CORE_CHECKS.computeIfAbsent(hub, ignored -> new MaintenanceTickGate()).due(now, 20)) {
             ensureCoreBlock(hub);
         }
         if (data.serviceUnsealProgress > 0) {
