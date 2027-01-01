@@ -2,25 +2,92 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "plant": "yichederrpg:block/bloodbud_herb"
+    "particle": "#crop",
+    "crop": "yichederrpg:block/herbs/bloodbud_herb/0"
   },
   "elements": [
     {
-      "from": [0.8, 0, 8],
-      "to": [15.2, 16, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true },
+      "name": "bloodbud_herb",
+      "from": [
+        0.25,
+        -1,
+        8
+      ],
+      "to": [
+        15.75,
+        14.75,
+        8
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 8,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#plant" },
-        "south": { "uv": [0, 0, 16, 16], "texture": "#plant" }
+        "south": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [0.8, 0, 8],
-      "to": [15.2, 16, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": -45, "rescale": true },
+      "name": "profile",
+      "from": [
+        8,
+        -1,
+        1
+      ],
+      "to": [
+        8,
+        14.75,
+        15
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 7,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#plant" },
-        "south": { "uv": [0, 0, 16, 16], "texture": "#plant" }
+        "east": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     }
   ]

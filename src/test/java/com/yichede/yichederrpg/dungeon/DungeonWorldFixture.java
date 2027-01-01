@@ -62,6 +62,8 @@ final class DungeonWorldFixture {
         unfreeze.invoke(BuiltInRegistries.CHUNK_GENERATOR, false);
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, "yichederrpg:bounded_dungeon", DungeonChunkGenerator.CODEC);
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, "yichederrpg:arena_dungeon", ArenaChunkGenerator.CODEC);
+        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, "yichederrpg:hub_island",
+                com.yichede.yichederrpg.dimension.HubChunkGenerator.CODEC);
         return new DungeonWorldFixture();
     }
 

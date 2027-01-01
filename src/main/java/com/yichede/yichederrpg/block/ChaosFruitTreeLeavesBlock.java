@@ -1,7 +1,7 @@
 package com.yichede.yichederrpg.block;
 
+import com.yichede.yichederrpg.registry.ModParticles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
@@ -31,7 +31,7 @@ public class ChaosFruitTreeLeavesBlock extends LeavesBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         super.animateTick(state, level, pos, random);
         if (random.nextFloat() < 0.01F && level.isEmptyBlock(pos.below())) {
-            ParticleUtils.spawnParticleBelow(level, pos, random, ParticleTypes.CHERRY_LEAVES);
+            ParticleUtils.spawnParticleBelow(level, pos, random, ModParticles.RPG_PETAL_MOTE.get());
         }
     }
 }

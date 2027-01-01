@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/frostlotus_flower_stage2" } }
+{"parent":"yichederrpg:block/frostlotus_flower","textures":{"crop":"yichederrpg:block/herbs/frostlotus_flower/2"}}

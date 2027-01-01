@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/manadew_flower_stage2" } }
+{"parent":"yichederrpg:block/manadew_flower","textures":{"crop":"yichederrpg:block/herbs/manadew_flower/2"}}

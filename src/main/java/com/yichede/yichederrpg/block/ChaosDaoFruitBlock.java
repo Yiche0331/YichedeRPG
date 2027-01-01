@@ -2,9 +2,9 @@ package com.yichede.yichederrpg.block;
 
 import com.yichede.yichederrpg.chaos.ChaosDaoFruitDropHighlighter;
 import com.yichede.yichederrpg.registry.ModItems;
+import com.yichede.yichederrpg.registry.ModParticles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -100,11 +100,11 @@ public class ChaosDaoFruitBlock extends Block {
         if (!state.getValue(MATURE) || random.nextInt(4) != 0) {
             return;
         }
-        level.addParticle(ParticleTypes.PORTAL,
-                pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.35D,
-                pos.getY() + 0.55D + random.nextDouble() * 0.35D,
-                pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.35D,
-                0.0D, 0.01D, 0.0D);
+        level.addParticle(ModParticles.RPG_GOLDEN_SPARK.get(),
+                pos.getX() + 0.5D + (random.nextDouble() - 0.5D) * 0.55D,
+                pos.getY() + 0.07D,
+                pos.getZ() + 0.5D + (random.nextDouble() - 0.5D) * 0.55D,
+                0.0D, -0.01D, 0.0D);
     }
 
     private static void dropFruit(ServerLevel level, BlockPos pos) {

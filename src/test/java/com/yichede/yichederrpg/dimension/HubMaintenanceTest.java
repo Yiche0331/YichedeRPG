@@ -20,6 +20,10 @@ public final class HubMaintenanceTest {
         var core = methods("hubraid/HubServiceUnsealManager");
         var npc = methods("dimension/NPCRespawnHandler");
         var island = methods("dimension/HubIslandGenerator");
+        var raid = methods("hubraid/HubRaidManager");
+        var volley = methods("hubraid/TurretVolley");
+        var pool = methods("blockentity/SpiritPoolBlockEntity");
+        var window = methods("dimension/HubBuildPlan$Window");
 
         reject(core, FULL_REFRESH, "tick", "ensureCoreBlock");
         reject(island, FULL_REFRESH, "isIslandReady");
@@ -31,7 +35,19 @@ public final class HubMaintenanceTest {
         ordered(npc, "onLevelTick", "players", "isEmpty", "isIslandReady", "auditServiceNPCs");
         ordered(npc, "ready", "getChunkNow", "areEntitiesLoaded");
         ordered(npc, "ensurePresent", "ready", "getEntitiesOfClass", "addFreshEntity");
-        System.out.println("PASS: hub core and NPC check boundaries; no server launched");
+        reject(raid, Set.of("getBlockState", "getChunk", "getChunkAt", "getChunkFuture", "getBlockEntity"),
+                "defenseBlockPositions");
+        reject(volley, Set.of("getChunk", "getChunkAt", "getChunkFuture", "join"), "prepare");
+        reject(window, Set.of("getChunk", "getChunkAt", "getChunkFuture", "join"), "ready");
+        ordered(window, "ready", "getChunkNow", "preload");
+        ordered(raid, "syncMirrorDefense", "getChunkNow", "getBlockState");
+        ordered(raid, "shouldUpdateRaidPath", "isPositionEntityTicking", "putLong");
+        ordered(raid, "tickPsynergyTurrets", "turretTarget", "getBlockEntity", "isAlive",
+                "consumeEnergy", "turretShot", "hurt", "renderTurretShot");
+        ordered(pool, "serverTick", "isRPGHubMirror", "tickPool");
+        ordered(methods("block/SpiritPoolCoreBlock"), "getTicker", "isRPGHubMirror");
+        reject(methods("dimension/HubRaidMirrorPortalHandler"), Set.of("sendParticles"), "onLevelTick");
+        System.out.println("PASS: hub construction, defense, pool, portal and NPC check boundaries; no server launched");
     }
 
     private static List<MethodNode> methods(String type) throws IOException {

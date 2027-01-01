@@ -1,6 +1,9 @@
 package com.yichede.yichederrpg.platform;
 
 import net.minecraft.core.Holder;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +38,17 @@ public final class RpgDamageBridge {
 
     public static DamageSource magic(Level level) {
         return level.damageSources().magic();
+    }
+
+    /** Keep the actual magic holder (including armor and mod hooks). Only this shot ignores
+     * the prior hit cooldown; never clear the target's cooldown or change global magic tags. */
+    public static DamageSource turretShot(ServerLevel level) {
+        return new DamageSource(level.damageSources().magic().typeHolder()) {
+            @Override
+            public boolean is(TagKey<DamageType> tag) {
+                return DamageTypeTags.BYPASSES_COOLDOWN.equals(tag) || super.is(tag);
+            }
+        };
     }
 
     public static DamageSource magic(Level level, Entity attacker) {

@@ -34,6 +34,7 @@ public final class DungeonWorldTest {
 
     public static void main(String[] args) throws Exception {
         var f = DungeonWorldFixture.boot();
+        HubTerrainTest.verify(f);
         DungeonHookTest.verify();
         DungeonDemandTest.verify();
         DungeonPoolScheduleTest.verify();

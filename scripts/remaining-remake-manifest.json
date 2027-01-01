@@ -1,12 +1,12 @@
 {
-  "version": "1.1.172",
+  "version": "1.1.208",
   "batch": "remaining",
   "baseline": "docs/model-remake/remaining-baseline.json",
-  "familyPolicy": "Only explicitly recorded same-series items share construction. 84 active native constructions; 15 pixel eggs, one pixel teleport book, six related skill pages, four related page packs and three individually designed tickets. 1.1.172 retires the standalone tempering table after merging its function into the forging anvil; artwork unchanged.",
+  "familyPolicy": "Only explicitly recorded same-series items share construction. 96 active native constructions; 15 pixel eggs, one pixel teleport book, six related skill pages, four related page packs and three individually designed tickets. 1.1.172 retires the standalone tempering table after merging its function into the forging anvil; artwork unchanged. The harvested Chaos Dao Fruit inherits its own ripe tree model. Each of the 12 medicinal crops has its own silhouette and only shares its mature geometry with its own harvested item.",
   "counts": {
     "reviewed": 308,
-    "remade": 113,
-    "reviewedPreserved": 194,
+    "remade": 125,
+    "reviewedPreserved": 182,
     "retired": 1
   },
   "items": [
@@ -260,26 +260,18 @@
     {
       "id": "bloodbud_herb",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/bloodbud_herb.png",
-          "sha256": "98f13c9fd51637932c5af431387bb9e76201ae849228e028a912ecaf4d6962ac"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/bloodbud_herb.json",
-          "sha256": "9ddc262bb544aa839d3d03e7c6f774ad9f7a6ea8facfae382d637edb5ab83786"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/bloodbud_herb.json",
-          "sha256": "2bc655ecfe27c5016b704a49a285eff3aec2d2ddd25a8ceae21184a9a18628d2"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "bloodbud_herb",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/bloodbud_herb",
+      "parent": "block/bloodbud_herb_stage7",
+      "concept": "血芽草：有刺的深綠鋸葉，成熟時主芽裂出亮紅芯與兩枚側芽。",
+      "cubes": 3
     },
     {
       "id": "body_tempering_pill",
@@ -463,25 +455,26 @@
       "id": "chaos_dao_fruit",
       "batch": 6,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.207",
       "family": "chaos_fruit",
-      "theme": "void",
-      "materialScheme": "violet",
+      "theme": "chaos_grove",
+      "materialScheme": "inherited",
       "generated": false,
       "block": false,
-      "scope": "model_and_materials",
+      "scope": "harvested_item",
       "modelPath": "item/chaos_dao_fruit",
-      "concept": "混沌道果：分瓣靈果、彎梗與兩片葉",
-      "cubes": 22
+      "parent": "block/chaos_dao_fruit_mature",
+      "concept": "採收後沿用樹上的紫金熟果、彎梗與青萼；物品模型只設定顯示視角。",
+      "cubes": 12
     },
     {
       "id": "chaos_fruit_tree_leaves",
       "batch": 5,
       "action": "reviewed_preserved",
-      "version": "1.1.166",
+      "version": "1.1.206",
       "family": "chaos_tree",
-      "reason": "樹木系列保留方塊木紋、葉片、根系及原生幼苗輪廓，避免不必要更動成長與環境外觀。",
-      "evidence": "build/reports/remaining-before-5.png",
+      "reason": "保留物品定義及方塊物品的原生輪廓；1.1.206 樹庭改用獨立的木紋、根系和開花葉材質。",
+      "evidence": "src/main/texture_sources/block/chaos_grove",
       "remadeDependencies": [],
       "preservedResources": [
         {
@@ -489,12 +482,28 @@
           "sha256": "75a0febe7174e94afd081c3875778d6ab214dfe23d605961cd9eb682b4233767"
         },
         {
+          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_grove/bloom.png",
+          "sha256": "f38f72c60ba5d7442f492819a4b54928d62d6aacf76da7406c0b3c439b37f948"
+        },
+        {
+          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_grove/leaves.png",
+          "sha256": "a1974df45a9661313612e0831936c6b3a8d62a49d1560db1dbf978676110320d"
+        },
+        {
+          "path": "src/main/resources/assets/yichederrpg/blockstates/chaos_fruit_tree_leaves.json",
+          "sha256": "4214e26dedd09e1e638d2f9bf8f212ababb9382e1d9a48d36c734f0c396abc1f"
+        },
+        {
           "path": "src/main/resources/assets/yichederrpg/items/chaos_fruit_tree_leaves.json",
           "sha256": "d9ac2760ee6839a123bfb490614aa44cdc1a1582a445e7ed6e9faf02a6764909"
         },
         {
+          "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_bloom.json",
+          "sha256": "13fb39a8733b401086e9630bb9c4784acdcd1fc43a52d368c328e0c6909b0cb7"
+        },
+        {
           "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_leaves.json",
-          "sha256": "1cc3287f770e4ea2a4446f261841df3137e2e2f55b3ac10bc82b1224777f8053"
+          "sha256": "75377f053ac37cd305ecb7d64cf8a303f85d24683bb9df97210819bb14b1762c"
         },
         {
           "path": "src/main/resources/assets/yichederrpg/models/item/chaos_fruit_tree_leaves.json",
@@ -506,10 +515,10 @@
       "id": "chaos_fruit_tree_log",
       "batch": 5,
       "action": "reviewed_preserved",
-      "version": "1.1.166",
+      "version": "1.1.206",
       "family": "chaos_tree",
-      "reason": "樹木系列保留方塊木紋、葉片、根系及原生幼苗輪廓，避免不必要更動成長與環境外觀。",
-      "evidence": "build/reports/remaining-before-5.png",
+      "reason": "保留物品定義及方塊物品的原生輪廓；1.1.206 樹庭改用獨立的木紋、根系和開花葉材質。",
+      "evidence": "src/main/texture_sources/block/chaos_grove",
       "remadeDependencies": [],
       "preservedResources": [
         {
@@ -521,12 +530,40 @@
           "sha256": "89546999a104b9b06f1370a654008d2bb1f8f109d804acdcedf50b8ab18db2e6"
         },
         {
+          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_grove/bark.png",
+          "sha256": "07db1d66dafd7d22343ed7da5a353667e1d59e841be746f6a969fc5d9381a29f"
+        },
+        {
+          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_grove/cut.png",
+          "sha256": "7ca485cbcd122a6ac9534e6e9c2de4a55b111a2ade55545fea9f6bb57a970881"
+        },
+        {
+          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_grove/grain.png",
+          "sha256": "7ec249bd251742a40e9cbba48a499421b7bfc3c1dcc544e849a54a9af8613257"
+        },
+        {
+          "path": "src/main/resources/assets/yichederrpg/blockstates/chaos_fruit_tree_log.json",
+          "sha256": "1ef91ca965b62fb9263ab7857657751eb2e2cc7df5d617d95b52f9dc9b9b31a0"
+        },
+        {
           "path": "src/main/resources/assets/yichederrpg/items/chaos_fruit_tree_log.json",
           "sha256": "ce12a0908e7d79786f785bbb597169f24093f156a674da90458db32403213ee6"
         },
         {
+          "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_grain.json",
+          "sha256": "7a5c03b81c78a9d0b8b81841578080138c2f38990e09792aa0a728899dd03905"
+        },
+        {
+          "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_grain_horizontal.json",
+          "sha256": "10f03b462872389fa67289595ab124e676a1be23e21e1dbe202e81f845796378"
+        },
+        {
           "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_log.json",
-          "sha256": "7711ae7dd8615882a20f9f312ebd63589d4b71c6d8623d9be3b55b91efc8fe55"
+          "sha256": "d1cc7219cb950ab1f9d850f9286bafac1ae5d803e01631e23f00d2f97e95fc8a"
+        },
+        {
+          "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_log_horizontal.json",
+          "sha256": "3975152e6a96da9b466094020e9b6514ea1a8492160ad7fd74d2123bbe7489ca"
         },
         {
           "path": "src/main/resources/assets/yichederrpg/models/item/chaos_fruit_tree_log.json",
@@ -538,10 +575,10 @@
       "id": "chaos_fruit_tree_roots",
       "batch": 5,
       "action": "reviewed_preserved",
-      "version": "1.1.166",
+      "version": "1.1.206",
       "family": "chaos_tree",
-      "reason": "樹木系列保留方塊木紋、葉片、根系及原生幼苗輪廓，避免不必要更動成長與環境外觀。",
-      "evidence": "build/reports/remaining-before-5.png",
+      "reason": "保留物品定義及方塊物品的原生輪廓；1.1.206 樹庭改用獨立的木紋、根系和開花葉材質。",
+      "evidence": "src/main/texture_sources/block/chaos_grove",
       "remadeDependencies": [],
       "preservedResources": [
         {
@@ -553,12 +590,28 @@
           "sha256": "1770125e1344a55436d8867ef62a329d1515568a03e8994a896632795ef35551"
         },
         {
+          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_grove/knot.png",
+          "sha256": "f955c1f538b3d43780247868663c6b273cf99ce8a88a8b58cd1f4b9096951846"
+        },
+        {
+          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_grove/root.png",
+          "sha256": "7bc2bb0de9a57cc1ee94444329c2eb20a7582458569a3c9318ed3333380bcfab"
+        },
+        {
+          "path": "src/main/resources/assets/yichederrpg/blockstates/chaos_fruit_tree_roots.json",
+          "sha256": "30ceff4dc73da69521647a1f16c9a9f1b14a1a6c4f3f10573f5d2c74cc608f58"
+        },
+        {
           "path": "src/main/resources/assets/yichederrpg/items/chaos_fruit_tree_roots.json",
           "sha256": "2c8b72bde396da91e7d776fe7936cc3c799cfb353e00d2e0e4acfaa2cb24e87e"
         },
         {
           "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_roots.json",
-          "sha256": "6a4210b8dfe11e30b99fa7d962e4304123f3fbd906721e52d5c9d029123b9fa5"
+          "sha256": "fa0e608ae405659a045b38f93ff88ea0c8c567ed599711d494dfa43c0468094a"
+        },
+        {
+          "path": "src/main/resources/assets/yichederrpg/models/block/chaos_fruit_tree_roots_horizontal.json",
+          "sha256": "4f23f9b3d3965d8e9accf4baa1f0ed7dc32e2c22cfc4ac533ab473bc78b8f4e5"
         },
         {
           "path": "src/main/resources/assets/yichederrpg/models/item/chaos_fruit_tree_roots.json",
@@ -826,50 +879,34 @@
     {
       "id": "earthmarrow_root",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/earthmarrow_root.png",
-          "sha256": "5bfbab7795af59b95f4fa9b0bf59f2083840f6bbdbdcca8cc9824edcda771e8d"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/earthmarrow_root.json",
-          "sha256": "79453a84f1e035aa9e301a79f97a91d95ca0f1ac984de412c2c975b0515fec34"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/earthmarrow_root.json",
-          "sha256": "f2bb302f4a6bb00affdaa0fb9d05ef1f0bdc7e0bcd4a90b27b8c1b4c851a1378"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "earthmarrow_root",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/earthmarrow_root",
+      "parent": "block/earthmarrow_root_stage7",
+      "concept": "地髓根：土金色橫生塊根、節理和三簇捲葉，與靈髓根的細參鬚區分。",
+      "cubes": 3
     },
     {
       "id": "embercap_fungus",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/embercap_fungus.png",
-          "sha256": "37e1fea7587a84c823f517b915c4be7c9bb8bbf4ea5cc45476dfe549e73e130f"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/embercap_fungus.json",
-          "sha256": "d61132cc94c03c40d98f1037019f3bf426388c9328dfa6f73b4c3d6cd7a24f6d"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/embercap_fungus.json",
-          "sha256": "c8fdc7d26d9ead27d531344711db9bf59b3e7352c2d19ee2ac9151869909ccf7"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "embercap_fungus",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/embercap_fungus",
+      "parent": "block/embercap_fungus_stage7",
+      "concept": "赤焰芝：赤金年輪沿扇形菌蓋擴散，成熟時長出第二層靈芝。",
+      "cubes": 3
     },
     {
       "id": "end_core",
@@ -1167,26 +1204,18 @@
     {
       "id": "frostlotus_flower",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/frostlotus_flower.png",
-          "sha256": "594792a5086527f8dd60b51280af126969ddf43fac89cdc7f1ab703efe9407b1"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/frostlotus_flower.json",
-          "sha256": "c3cae61160ee4214b122d5a21091f45b6846ef1908f4b5279382e4bc4eacd19f"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/frostlotus_flower.json",
-          "sha256": "1ce4b84341c2e38c0d53129cc341688cb77fbec7316244305b7bd17003cf33ba"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "frostlotus_flower",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/frostlotus_flower",
+      "parent": "block/frostlotus_flower_stage7",
+      "concept": "玄霜蓮：低矮蓮座、摺疊霜瓣和金蕊，俯視也可分辨開花。",
+      "cubes": 3
     },
     {
       "id": "gale_pill",
@@ -1510,26 +1539,18 @@
     {
       "id": "jadeheart_herb",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/jadeheart_herb.png",
-          "sha256": "9984344f962c363a647560e30f4535049416ecd5df477f664cce25d17b2f7a13"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/jadeheart_herb.json",
-          "sha256": "e073257fa04cd7806d782098ce53cc768bd17329fd559473da5d552ba954dd1c"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/jadeheart_herb.json",
-          "sha256": "6262d18b68335e28e03afd6e4e6962f2e390eae20480cf7590c8cbca5a82ed6d"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "jadeheart_herb",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/jadeheart_herb",
+      "parent": "block/jadeheart_herb_stage7",
+      "concept": "玉心草：厚實的翠玉匙葉層層環抱，成熟後頂部雙葉舒展，現出淡金色葉心。",
+      "cubes": 3
     },
     {
       "id": "jiezi_chest",
@@ -1713,26 +1734,18 @@
     {
       "id": "manadew_flower",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/manadew_flower.png",
-          "sha256": "e94cf790c425d01382c5a73f308e131953cb9d053d01c75de0dbe6a2bf0689bf"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/manadew_flower.json",
-          "sha256": "578c62406c2e377f02c71de5da2d6e9f44ecc746f641de406deeeea7fdf2ee22"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/manadew_flower.json",
-          "sha256": "3e660b54d0a0ac3aabd27c53b371cba035a6e976926c34fb914a66fdb8891ca1"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "manadew_flower",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/manadew_flower",
+      "parent": "block/manadew_flower_stage7",
+      "concept": "魔露花：青藍彎頸下垂鐘花，花唇托著透明感的藍色露珠。",
+      "cubes": 3
     },
     {
       "id": "meridian_guard_pill",
@@ -1937,26 +1950,18 @@
     {
       "id": "moonshade_leaf",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/moonshade_leaf.png",
-          "sha256": "8005dfdb26f9c9e4197db3b562e0d3be7634e59e77e3388fe66aa94363954a4c"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/moonshade_leaf.json",
-          "sha256": "41bd5fa8add8c6849d82f0d54a383a45748103f62b4f8c58bd17440b997ba186"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/moonshade_leaf.json",
-          "sha256": "396aed8f9f5e88d8eaac729cfd7ce6620a241dde538dfed9efc0e8e9160a7f35"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "moonshade_leaf",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/moonshade_leaf",
+      "parent": "block/moonshade_leaf_stage7",
+      "concept": "月影葉：墨藍捲葉沿著銀色葉脈向內環抱，留出月牙形缺口。",
+      "cubes": 3
     },
     {
       "id": "mp_skill_book",
@@ -6144,26 +6149,18 @@
     {
       "id": "soulbloom_orchid",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/soulbloom_orchid.png",
-          "sha256": "a6cd5a2569ca7c6dc32b19db565a63934934cc2093b99f468772954c18f5d4de"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/soulbloom_orchid.json",
-          "sha256": "a93253d99e7b71df8a1dc561a80e7ed59f95fca714d8158c5c5e188b7c9a6253"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/soulbloom_orchid.json",
-          "sha256": "8f14ca94d03c8a2e07b171fe6e833ac3ef31af013e24d7ae877e2a4b033d194e"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "soulbloom_orchid",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/soulbloom_orchid",
+      "parent": "block/soulbloom_orchid_stage7",
+      "concept": "魂蘭：長弧花梗上交錯垂落的紫白蝶形蘭，花唇有一點金色。",
+      "cubes": 3
     },
     {
       "id": "sp_skill_book",
@@ -6716,26 +6713,18 @@
     {
       "id": "spiritroot_herb",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spiritroot_herb.png",
-          "sha256": "6bcce3f2155240f3cdc44e67ac978e3bafedde5ae4eec608295d673c2f058892"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/spiritroot_herb.json",
-          "sha256": "2a69514c34acc0f660f2cebb27ea863b803f75a68d1b1b7899201aa79f01d96e"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/spiritroot_herb.json",
-          "sha256": "dad2f43f939bccb4999da261ea8fd825efe8b3dea490f185e9760c8e74d9ea38"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "spiritroot_herb",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/spiritroot_herb",
+      "parent": "block/spiritroot_herb_stage7",
+      "concept": "靈髓根：乳白分岔的參根、細長根鬚與頂部一簇朱紅小果。",
+      "cubes": 3
     },
     {
       "id": "stabilizing_powder",
@@ -6803,26 +6792,18 @@
     {
       "id": "sunflare_blossom",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/sunflare_blossom.png",
-          "sha256": "b0afa8933fbcc1c0dde507caa84f209da9362215b66f3adccfa89da07d4f0e40"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/sunflare_blossom.json",
-          "sha256": "a5814c979fbc33efe0075648a44e7c6aaa1977626fd194bcbb7f55a2c2524ead"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/sunflare_blossom.json",
-          "sha256": "85f97f1e827862132b3b6d3dd993f45f228586d61c4eaefbb98c4e9f90fb238b"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "sunflare_blossom",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/sunflare_blossom",
+      "parent": "block/sunflare_blossom_stage7",
+      "concept": "日焰花：琥珀花盤與向外翻捲的橙金花瓣，下方是寬大的鋸齒葉。",
+      "cubes": 3
     },
     {
       "id": "supply_ticket",
@@ -6881,26 +6862,18 @@
     {
       "id": "thundervein_herb",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/thundervein_herb.png",
-          "sha256": "5e570f85ba7507838e59d48add09611ced37f462aeb8c5ffa353e07aef636064"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/thundervein_herb.json",
-          "sha256": "e40fd66a02c0f67006f7ae16577819769c6fc009ebb8206a99e2fe242027c355"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/thundervein_herb.json",
-          "sha256": "98bdccaf514b737c1d7ed84bf8bbcd46fe44f3797a73462fea420c9861b88d29"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "thundervein_herb",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/thundervein_herb",
+      "parent": "block/thundervein_herb_stage7",
+      "concept": "雷紋草：鋸齒紫葉包覆折線金脈，成熟時岔梢亮起冰藍色。",
+      "cubes": 3
     },
     {
       "id": "unidentified_five_domain_rune",
@@ -7087,26 +7060,18 @@
     {
       "id": "windbreath_herb",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "cultivation_plants",
-      "reason": "已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。",
-      "evidence": "build/reports/remaining-before-5.png",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/windbreath_herb.png",
-          "sha256": "67027a7a3ba70fce7a3f5fafd31426136de0cab5d644ed68998cf9cafce77c66"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/windbreath_herb.json",
-          "sha256": "3de8789f4267d17d9132c5e33c47c7b7405a652d4de2a0185cfd94174e024e9b"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/windbreath_herb.json",
-          "sha256": "e156e5e1cd769d000af7d63bd8019f7bacd06ae4cf528b92be1d81404a5d1b31"
-        }
-      ]
+      "action": "remade",
+      "version": "1.1.208",
+      "family": "windbreath_herb",
+      "theme": "medicinal_garden",
+      "materialScheme": "inherited",
+      "generated": false,
+      "block": false,
+      "scope": "medicinal_crop",
+      "modelPath": "item/windbreath_herb",
+      "parent": "block/windbreath_herb_stage7",
+      "concept": "風息草：順風彎曲的長葉與側向羽穗，成熟時穗頭泛白。",
+      "cubes": 3
     },
     {
       "id": "world_boss_armor_soul",

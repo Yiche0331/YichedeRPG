@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
+import java.util.Optional;
+
 public class HubIslandSavedData extends SavedData {
 
     private static final String DATA_NAME = YiCheDeRPG.MOD_ID + "_hub_island";
@@ -24,7 +26,9 @@ public class HubIslandSavedData extends SavedData {
                     Codec.INT.fieldOf("pyramidY").orElse(64).forGetter(data -> data.pyramidY),
                     Codec.INT.fieldOf("pyramidX").orElse(Integer.MIN_VALUE).forGetter(data -> data.pyramidX),
                     Codec.INT.fieldOf("pyramidZ").orElse(Integer.MIN_VALUE).forGetter(data -> data.pyramidZ),
-                    Codec.LONG.fieldOf("pyramidPlacedBlocks").orElse(0L).forGetter(data -> data.pyramidPlacedBlocks)
+                    Codec.LONG.fieldOf("pyramidPlacedBlocks").orElse(0L).forGetter(data -> data.pyramidPlacedBlocks),
+                    Codec.INT.optionalFieldOf("structureCursor", 0).forGetter(data -> data.structureCursor),
+                    Codec.BOOL.optionalFieldOf("cloudCourt").forGetter(data -> data.cloudCourt)
             ).apply(instance, HubIslandSavedData::new)
     );
 
@@ -40,23 +44,23 @@ public class HubIslandSavedData extends SavedData {
     private int pyramidX;
     private int pyramidZ;
     private long pyramidPlacedBlocks;
+    private int structureCursor;
+    private Optional<Boolean> cloudCourt;
 
     public HubIslandSavedData() {
-        this(0, 0, 64, Integer.MIN_VALUE, Integer.MIN_VALUE, 0L);
-    }
-
-    private HubIslandSavedData(int generatedVersion) {
-        this(generatedVersion, 0, 64, Integer.MIN_VALUE, Integer.MIN_VALUE, 0L);
+        this(0, 0, 64, Integer.MIN_VALUE, Integer.MIN_VALUE, 0L, 0, Optional.empty());
     }
 
     private HubIslandSavedData(int generatedVersion, int generationPhase, int pyramidY, int pyramidX, int pyramidZ,
-                               long pyramidPlacedBlocks) {
+                               long pyramidPlacedBlocks, int structureCursor, Optional<Boolean> cloudCourt) {
+        this.cloudCourt = cloudCourt;
         this.generatedVersion = generatedVersion;
         this.generationPhase = generationPhase;
         this.pyramidY = pyramidY;
         this.pyramidX = pyramidX;
         this.pyramidZ = pyramidZ;
         this.pyramidPlacedBlocks = pyramidPlacedBlocks;
+        this.structureCursor = Math.max(0, structureCursor);
     }
 
     public static HubIslandSavedData get(MinecraftServer server) {
@@ -88,12 +92,34 @@ public class HubIslandSavedData extends SavedData {
         return generatedVersion > 0;
     }
 
+    Optional<Boolean> landscape() {
+        return hasGeneratedMark() || isGenerationInProgress() ? cloudCourt.or(() -> Optional.of(false)) : cloudCourt;
+    }
+
+    boolean selectLandscape(boolean useLegacy) {
+        if (cloudCourt.isEmpty()) {
+            cloudCourt = Optional.of(landscape().orElse(!useLegacy));
+            setDirty();
+        }
+        return cloudCourt.orElseThrow();
+    }
+
     public boolean isGenerationInProgress() {
         return generationPhase > 0;
     }
 
     public int generationPhase() {
         return generationPhase;
+    }
+
+    public int structureCursor() {
+        return structureCursor;
+    }
+
+    public void setStructureCursor(int cursor) {
+        if (structureCursor == cursor) return;
+        structureCursor = cursor;
+        setDirty();
     }
 
     public int pyramidY() {
@@ -118,6 +144,7 @@ public class HubIslandSavedData extends SavedData {
 
     public void startGeneration(int phase, int pyramidStartY) {
         generationPhase = phase;
+        structureCursor = 0;
         pyramidY = pyramidStartY;
         pyramidX = Integer.MIN_VALUE;
         pyramidZ = Integer.MIN_VALUE;
@@ -127,6 +154,7 @@ public class HubIslandSavedData extends SavedData {
 
     public void setGenerationPhase(int phase) {
         generationPhase = phase;
+        structureCursor = 0;
         setDirty();
     }
 
@@ -143,6 +171,7 @@ public class HubIslandSavedData extends SavedData {
             generatedVersion = version;
         }
         generationPhase = 0;
+        structureCursor = 0;
         pyramidY = 64;
         pyramidX = Integer.MIN_VALUE;
         pyramidZ = Integer.MIN_VALUE;
@@ -153,6 +182,7 @@ public class HubIslandSavedData extends SavedData {
     public void clearGeneratedMark() {
         generatedVersion = 0;
         generationPhase = 0;
+        structureCursor = 0;
         pyramidY = 64;
         pyramidX = Integer.MIN_VALUE;
         pyramidZ = Integer.MIN_VALUE;

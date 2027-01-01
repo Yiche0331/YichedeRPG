@@ -2,37 +2,136 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "#crop"
+    "particle": "#crop",
+    "crop": "yichederrpg:block/herbs/windbreath_herb/7",
+    "side": "yichederrpg:block/herbs/windbreath_herb/side",
+    "crown": "yichederrpg:block/herbs/windbreath_herb/crown"
   },
   "elements": [
     {
-      "from": [-1, -1, 8],
-      "to": [17, 19, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 22.5, "rescale": true },
-      "shade": false,
+      "name": "windbreath_herb",
+      "from": [
+        0,
+        -1,
+        8
+      ],
+      "to": [
+        16,
+        15,
+        8
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 15,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#crop" },
-        "south": { "uv": [16, 0, 0, 16], "texture": "#crop" }
+        "south": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [-1, -1, 8],
-      "to": [17, 19, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": -22.5, "rescale": true },
-      "shade": false,
+      "name": "profile",
+      "from": [
+        8,
+        -1,
+        1
+      ],
+      "to": [
+        8,
+        15,
+        15
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 14,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [16, 0, 0, 16], "texture": "#crop" },
-        "south": { "uv": [0, 0, 16, 16], "texture": "#crop" }
+        "east": {
+          "texture": "#side",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [1, -1, 8],
-      "to": [15, 17, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true },
-      "shade": false,
+      "name": "crown",
+      "from": [
+        2.5,
+        3.6,
+        3
+      ],
+      "to": [
+        13.5,
+        3.6,
+        13
+      ],
+      "rotation": {
+        "axis": "x",
+        "angle": -9,
+        "origin": [
+          8,
+          3.6,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#crop" },
-        "south": { "uv": [16, 0, 0, 16], "texture": "#crop" }
+        "up": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
       }
     }
   ]

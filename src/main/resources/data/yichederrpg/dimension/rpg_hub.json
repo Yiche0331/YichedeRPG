@@ -1,7 +1,7 @@
 {
   "type": "yichederrpg:rpg_hub",
   "generator": {
-    "type": "minecraft:flat",
+    "type": "yichederrpg:hub_island",
     "settings": {
       "biome": "yichederrpg:rpg_hub",
       "lakes": false,

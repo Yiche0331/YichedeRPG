@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/bloodbud_herb_stage0" } }
+{"parent":"yichederrpg:block/bloodbud_herb","textures":{"crop":"yichederrpg:block/herbs/bloodbud_herb/0"}}

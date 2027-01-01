@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/earthmarrow_root_stage4" } }
+{"parent":"yichederrpg:block/earthmarrow_root","textures":{"crop":"yichederrpg:block/herbs/earthmarrow_root/4"}}

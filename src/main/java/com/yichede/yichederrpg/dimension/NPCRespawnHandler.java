@@ -263,6 +263,9 @@ public class NPCRespawnHandler {
             state.cleanup.add((prefer ? previous : v).getUUID());
             if (prefer) found.put(type, v);
         }
+        // The first creation may initialize villager state and trade data. Spread missing roles
+        // over a few turns; existing villagers and duplicate detection still use one pass.
+        int remainingSpawns = 2;
         for (var entry : targets.entrySet()) {
             String type = entry.getKey();
             NPCSpawnData data = NPC_SPAWN_DATA.get(type);
@@ -275,6 +278,11 @@ public class NPCRespawnHandler {
                     state.nextAudit = Math.min(state.nextAudit, after);
                     continue;
                 }
+                if (remainingSpawns == 0) {
+                    state.nextAudit = now + 1;
+                    continue;
+                }
+                remainingSpawns--;
                 keeper = ensurePresent(level, data, pos);
                 if (keeper == null) {
                     state.nextAudit = now + RETRY_INTERVAL;

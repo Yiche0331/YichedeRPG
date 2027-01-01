@@ -2,6 +2,7 @@ package com.yichede.yichederrpg.hubraid;
 
 import com.yichede.yichederrpg.YiCheDeRPG;
 import com.yichede.yichederrpg.platform.TerrainChunkBridge;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -57,5 +58,10 @@ final class DefenseChunkProbe implements DefenseScan.Probe {
 
     @Override public boolean matches(int x, int y, int z) {
         return match.test(section.getBlockState(x & 15, y & 15, z & 15));
+    }
+
+    /** Called by the scan's synchronous found callback before it advances to another section. */
+    BlockState confirmedState(BlockPos pos) {
+        return section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
     }
 }

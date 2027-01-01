@@ -1,6 +1,7 @@
 package com.yichede.yichederrpg.block;
 
 import com.yichede.yichederrpg.blockentity.SpiritPoolBlockEntity;
+import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +55,8 @@ public class SpiritPoolCoreBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.SPIRIT_POOL.get(), SpiritPoolBlockEntity::serverTick);
+        return level.isClientSide() || ModDimensions.isRPGHubMirror(level) ? null
+                : createTickerHelper(type, ModBlockEntities.SPIRIT_POOL.get(), SpiritPoolBlockEntity::serverTick);
     }
 
     @Override
@@ -62,7 +64,7 @@ public class SpiritPoolCoreBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (level.getBlockEntity(pos) instanceof SpiritPoolBlockEntity pool) {
+        if (!ModDimensions.isRPGHubMirror(level) && level.getBlockEntity(pos) instanceof SpiritPoolBlockEntity pool) {
             player.openMenu(pool);
         }
         return InteractionResult.CONSUME;

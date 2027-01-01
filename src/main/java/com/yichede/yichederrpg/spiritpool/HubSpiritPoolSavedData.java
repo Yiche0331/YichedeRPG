@@ -233,6 +233,7 @@ public class HubSpiritPoolSavedData extends SavedData {
     }
 
     public boolean generatePassiveLiquid(ServerLevel level) {
+        if (ModDimensions.isRPGHubMirror(level)) return false;
         return addGeneratedLiquid(level, HubRaidManager.adjustedSpiritPoolOutput(level, passiveLiquidPerMinute()));
     }
 

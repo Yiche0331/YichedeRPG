@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/earthmarrow_root_mound", "textures": { "crop": "yichederrpg:block/earthmarrow_root_stage7" } }
+{"parent":"yichederrpg:block/earthmarrow_root_mound"}

@@ -79,10 +79,6 @@ export function refine(id,k){
  }else if(id==='barrier_dew'){
   drop('droplet_body','lower_facet','shoulder','neck','point','reflection');k.bevel('water_drop',8,6.7,8,5.3,4.2,4,'cyan',1.1);k.bevel('round_bottom',8,4.5,8,3.6,.7,2.8,'cyan',.8);k.gem('rising_tip',8,10,8,2.6,4.8,'cyan');
   k.path('liquid_glint',[[6.1,8],[5.8,6.7],[6.3,5.8]],5.92,.22,.08,'cream');
- }else if(id==='chaos_dao_fruit'){
-  drop('fruit','lobe','bottom','left_leaf','right_leaf');k.bevel('fruit_skin',8,7,8,6.2,4.3,5.5,'purple',1.3);k.bevel('fruit_calyx',8,4.55,8,3.8,.8,3.8,'red',1);
-  for(const [x,y,a]of [[6.4,11.4,-35],[10.3,12.1,30]]){k.box('leaf',x,y,8,2.8,.55,1.3,'green',a);k.box('leaf_tip',x+(x<8?-1:1),y+.35,8,1,.4,.8,'green',a);}
-  for(const x of [6.4,9.5])k.path('fruit_vein',[[x,5.8],[x+.4,7],[x,8.5]],5.16,.14,.06,'red');
  }else if(id==='cinnabar_ink'){
   k.path('carved_cloud',[[4.9,5.3],[6,5.7],[7.2,5.3],[8.4,5.7]],4.96,.12,.05,'gold');k.box('ink_meniscus',6.4,6.16,7.2,2,.05,.45,'red');k.box('grinding_pad',5.3,6.1,9.3,1.5,.1,1.6,'stone');
  }else if(id==='ink_bottle'){

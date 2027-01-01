@@ -50,6 +50,13 @@ public final class HubAnimalDockingManager {
     }
 
     public static void buildDefaultDock(ServerLevel level) {
+        HubBuildPlan plan = new HubBuildPlan();
+        planDefaultDock(plan);
+        plan.applyAll(level);
+        registerDefaultDock(level);
+    }
+
+    static void planDefaultDock(HubBuildPlan level) {
         int floorY = DEFAULT_DOCK_CENTER.getY() - 1;
         int minX = DEFAULT_DOCK_CENTER.getX() - DEFAULT_DOCK_RADIUS;
         int maxX = DEFAULT_DOCK_CENTER.getX() + DEFAULT_DOCK_RADIUS;
@@ -77,6 +84,9 @@ public final class HubAnimalDockingManager {
         placeGateRow(level, maxZ, Direction.SOUTH);
 
         level.setBlock(DEFAULT_DOCK_CENTER, ModBlocks.ANIMAL_DOCKING_ANCHOR.get().defaultBlockState(), 3);
+    }
+
+    static void registerDefaultDock(ServerLevel level) {
         HubAnimalDockingSavedData.get(level.getServer()).addAnchor(DEFAULT_DOCK_CENTER);
     }
 
@@ -239,7 +249,7 @@ public final class HubAnimalDockingManager {
                 && x > minX && x < maxX;
     }
 
-    private static void placeGateRow(ServerLevel level, int z, Direction facing) {
+    private static void placeGateRow(HubBuildPlan level, int z, Direction facing) {
         for (int x = DEFAULT_DOCK_CENTER.getX() - 1; x <= DEFAULT_DOCK_CENTER.getX() + 1; x++) {
             level.setBlock(new BlockPos(x, DEFAULT_DOCK_CENTER.getY(), z),
                     Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, facing), 3);

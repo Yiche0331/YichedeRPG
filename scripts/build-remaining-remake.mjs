@@ -10,6 +10,7 @@ import {refine} from './remaining-refinements.mjs';
 import {refineBlock} from './remaining-block-refinements.mjs';
 import {teleportBookDesign} from './teleport-book-pixels.mjs';
 import {paperPixelDesigns} from './paper-item-pixels.mjs';
+import {herbs,checkHerbs} from './medicinal-herbs.mjs';
 const designs={...paperDesigns,...resourceDesigns,...blockDesigns,...eggDesigns,teleport_book:teleportBookDesign,...paperPixelDesigns};
 const remadePaths=new Set(Object.entries(designs).flatMap(([id,d])=>[
  `src/main/resources/assets/yichederrpg/models/${d.block?'block':'item'}/${id}.json`,
@@ -36,18 +37,36 @@ function preserved(id,batch){
   if(id.endsWith('_alchemy_furnace'))return ['alchemy_furnaces','既有立體煉丹爐與分級 reworked 材質，保留爐體系列、開口與靈火表現。','src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json'];
   if(/^(jiezi|qiankun|xumi)_chest/.test(id))return ['dimensional_chests','已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。','gradle/dimensional_storage_textures.gradle'];
   if(id==='dungeon_reward_chest')return ['legacy_resource','舊地城箱資源：目前 ModBlocks 無此註冊；保留相容資源，不宣稱為已重製或現役遊戲物品。','src/main/java/com/yichede/yichederrpg/registry/ModBlocks.java'];
+  if(/^chaos_fruit_tree_(leaves|log|roots)$/.test(id))return ['chaos_tree','保留物品定義及方塊物品的原生輪廓；1.1.206 樹庭改用獨立的木紋、根系和開花葉材質。','src/main/texture_sources/block/chaos_grove'];
   if(id.startsWith('chaos_fruit_tree_'))return ['chaos_tree','樹木系列保留方塊木紋、葉片、根系及原生幼苗輪廓，避免不必要更動成長與環境外觀。','build/reports/remaining-before-5.png'];
   if(id.endsWith('_spirit_stone_ore')||id==='spirit_stone_ore')return ['spirit_ores','礦石保留原生整格岩石與嵌礦紋理，避免與地形及採掘外觀脫節。','build/reports/remaining-before-5.png'];
   if(['spirit_farmland','spirit_farmland_infuser','spirit_fluid_pipe','spirit_fluid_pump','spirit_gathering_platform'].includes(id))return ['existing_spirit_infrastructure','已有用途對應的耕地／注液、管接、泵體或聚靈結構與靈液材質；保留多方塊狀態及既有重製外觀。',baseline.items.find(r=>r.id===id).models.at(-1)];
-  return ['cultivation_plants','已檢視專用草葉、根莖或花瓣圖樣；保留原生交叉植株與各生長階段，不套機器外殼。','build/reports/remaining-before-5.png'];
  }
  if(batch===6&&(/spirit_stone$|^refine_stone_|^repair_stone$|^space_stone$/.test(id)))return ['faceted_gemstones','既有礦石／精煉石切面、材質與階級色澤清楚，保留像素寶石系列。','build/reports/remaining-before-6.png'];
  throw Error('Unreviewed item: '+id);
 }
+checkHerbs();
 for(const row of baseline.items){
  const id=row.id,d=designs[id];
  if(id==='spirit_tempering_table'){
   items.push({id,batch:row.batch,action:'retired',version:'1.1.172',reason:'Merged into spirit_forging_anvil; historical artwork only, no registered block/item.'});
+  continue;
+ }
+ if(herbs.has(id)){
+  const {version,family,theme,concept,parent,elements}=herbs.get(id);
+  items.push({id,batch:row.batch,action:'remade',version,family,theme,materialScheme:'inherited',
+   generated:false,block:false,scope:'medicinal_crop',modelPath:'item/'+id,parent,concept,cubes:elements});
+  continue;
+ }
+ if(d?.parent){
+  // Hand-authored inventory poses inherit the live model. Never regenerate a second mesh or atlas.
+  const modelPath='item/'+id;
+  const pose=JSON.parse(fs.readFileSync(root+'/models/'+modelPath+'.json'));
+  assert.equal(pose.parent,'yichederrpg:'+d.parent);
+  assert(pose.display&&!pose.textures&&!pose.elements,'Expected display-only item: '+id);
+  const parent=JSON.parse(fs.readFileSync(root+'/models/'+d.parent+'.json'));
+  items.push({id,batch:row.batch,action:'remade',version:d.version,family:d.family,theme:d.theme,materialScheme:'inherited',
+   generated:false,block:false,scope:'harvested_item',modelPath,parent:d.parent,concept:d.concept,cubes:parent.elements.length});
   continue;
  }
  if(d){const k=kit(id,d.theme);if(!d.generated){d.build(k);assert(refineBlock(id,k)||refine(id,k),'Missing individual construction revision: '+id);}
@@ -67,10 +86,11 @@ for(const row of baseline.items){
   const remadeDependencies=files.filter(p=>remadePaths.has(p));
   const locked=(prior||[...new Set(files)].filter(p=>!remadePaths.has(p)).sort().map(path=>({path,sha256:hash(path)}))).filter(r=>!remadePaths.has(r.path));
   for(const r of locked)assert.equal(hash(r.path),r.sha256,'Preserved asset drift: '+r.path);
-  items.push({id,batch:row.batch,action:'reviewed_preserved',version:'1.1.166',family,reason,evidence,remadeDependencies,preservedResources:locked});
+  const version=family==='chaos_tree'&&id!=='chaos_fruit_tree_sapling'?'1.1.206':'1.1.166';
+  items.push({id,batch:row.batch,action:'reviewed_preserved',version,family,reason,evidence,remadeDependencies,preservedResources:locked});
  }
 }
 assert(Object.keys(designs).every(id=>baseline.items.some(r=>r.id===id)),'design outside baseline');
 const counts={reviewed:items.length,remade:items.filter(r=>r.action==='remade').length,reviewedPreserved:items.filter(r=>r.action==='reviewed_preserved').length,retired:items.filter(r=>r.action==='retired').length};
-emit(manifestPath,{version:'1.1.172',batch:'remaining',baseline:'docs/model-remake/remaining-baseline.json',familyPolicy:'Only explicitly recorded same-series items share construction. 84 active native constructions; 15 pixel eggs, one pixel teleport book, six related skill pages, four related page packs and three individually designed tickets. 1.1.172 retires the standalone tempering table after merging its function into the forging anvil; artwork unchanged.',counts,items});
+emit(manifestPath,{version:'1.1.208',batch:'remaining',baseline:'docs/model-remake/remaining-baseline.json',familyPolicy:'Only explicitly recorded same-series items share construction. 96 active native constructions; 15 pixel eggs, one pixel teleport book, six related skill pages, four related page packs and three individually designed tickets. 1.1.172 retires the standalone tempering table after merging its function into the forging anvil; artwork unchanged. The harvested Chaos Dao Fruit inherits its own ripe tree model. Each of the 12 medicinal crops has its own silhouette and only shares its mature geometry with its own harvested item.',counts,items});
 console.log(JSON.stringify(counts));

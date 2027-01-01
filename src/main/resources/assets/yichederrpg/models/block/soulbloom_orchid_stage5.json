@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/soulbloom_orchid_stage5" } }
+{"parent":"yichederrpg:block/soulbloom_orchid","textures":{"crop":"yichederrpg:block/herbs/soulbloom_orchid/5"}}

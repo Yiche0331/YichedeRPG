@@ -1,1 +1,94 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/moonshade_leaf" } }
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#crop",
+    "crop": "yichederrpg:block/herbs/moonshade_leaf/0"
+  },
+  "elements": [
+    {
+      "name": "moonshade_leaf",
+      "from": [
+        0.5,
+        -1,
+        8
+      ],
+      "to": [
+        15.5,
+        14.75,
+        8
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": -12,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
+      "faces": {
+        "south": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "profile",
+      "from": [
+        8,
+        -1,
+        0.5
+      ],
+      "to": [
+        8,
+        14.75,
+        15.5
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": -10,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/sunflare_blossom_stage6" } }
+{"parent":"yichederrpg:block/sunflare_blossom","textures":{"crop":"yichederrpg:block/herbs/sunflare_blossom/6"}}

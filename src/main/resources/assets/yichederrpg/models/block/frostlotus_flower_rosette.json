@@ -1,32 +1,128 @@
 {
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
-  "textures": { "particle": "#crop" },
+  "textures": {
+    "particle": "#crop",
+    "crop": "yichederrpg:block/herbs/frostlotus_flower/7",
+    "side": "yichederrpg:block/herbs/frostlotus_flower/side",
+    "crown": "yichederrpg:block/herbs/frostlotus_flower/crown"
+  },
   "elements": [
     {
-      "from": [0, -1, 8], "to": [16, 11, 8],
-      "rotation": { "origin": [8, 5, 8], "axis": "y", "angle": 45 },
-      "shade": false,
+      "name": "frostlotus_flower",
+      "from": [
+        0,
+        -1,
+        8
+      ],
+      "to": [
+        16,
+        12.5,
+        8
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 6,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [0, 4, 16, 16], "texture": "#crop" },
-        "south": { "uv": [16, 4, 0, 16], "texture": "#crop" }
+        "south": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [0, -1, 8], "to": [16, 11, 8],
-      "rotation": { "origin": [8, 5, 8], "axis": "y", "angle": -45 },
-      "shade": false,
+      "name": "profile",
+      "from": [
+        8,
+        -1,
+        0.5
+      ],
+      "to": [
+        8,
+        12.5,
+        15.5
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 7,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [16, 4, 0, 16], "texture": "#crop" },
-        "south": { "uv": [0, 4, 16, 16], "texture": "#crop" }
+        "east": {
+          "texture": "#side",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [1, 6, 1], "to": [15, 6, 15],
-      "shade": false,
+      "name": "crown",
+      "from": [
+        1.5,
+        6.8,
+        1.5
+      ],
+      "to": [
+        14.5,
+        6.8,
+        14.5
+      ],
       "faces": {
-        "up": { "uv": [1, 1, 15, 15], "texture": "#crop" },
-        "down": { "uv": [1, 15, 15, 1], "texture": "#crop" }
+        "up": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
       }
     }
   ]

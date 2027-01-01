@@ -850,6 +850,16 @@
   "npc.yichederrpg.hunter_instructor": "獵人教官",
   "npc.yichederrpg.mage_instructor": "法師教官",
   "sign.yichederrpg.loot_chest": "戰利品箱",
+  "sign.yichederrpg.court.north": "北｜公會主殿",
+  "sign.yichederrpg.court.south": "南｜靈獸驛站",
+  "sign.yichederrpg.court.east": "東｜藥圃市集",
+  "sign.yichederrpg.court.west": "西｜月湖長廊",
+  "sign.yichederrpg.court.floor1": "一層｜任務",
+  "sign.yichederrpg.court.floor2": "二層｜鍛造 分解",
+  "sign.yichederrpg.court.floor3": "三層｜副本 補給",
+  "sign.yichederrpg.court.floor4": "四層｜隊伍 技能",
+  "sign.yichederrpg.court.beyond": "後方｜池與倒影門",
+  "sign.yichederrpg.court.arena": "過橋｜演武台",
   "sign.yichederrpg.trash_can": "垃圾桶",
   "item.yichederrpg.starter_leather_helmet": "新手．皮革頭盔",
   "item.yichederrpg.starter_leather_chestplate": "新手．皮革胸甲",
@@ -1809,6 +1819,9 @@
   ,"tooltip.yichederrpg.alchemy_pill.detail.nine_turn_revival_pill": "受到致命傷時保留 1 點生命並額外恢復最大生命 %s%%；觸發後消耗此狀態。"
   ,"sign.yichederrpg.spirit_pool": "\u805a\u9748\u6c60"
   ,"sign.yichederrpg.dormant_chaos_tree": "沉睡混沌樹核"
+  ,"sign.yichederrpg.grove.title": "混沌果樹"
+  ,"sign.yichederrpg.grove.use": "空手右鍵"
+  ,"sign.yichederrpg.grove.target": "樹核或樹根"
   ,"sign.yichederrpg.herb_garden": "\u85e5\u8349\u7530"
   ,"entity.yichederrpg.nest_rift": "\u602a\u7269\u5de2\u7a74\u88c2\u7e2b"
   ,"entity.yichederrpg.nest_core": "\u5de2\u7a74\u6838\u5fc3"

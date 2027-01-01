@@ -1,5 +1,6 @@
 package com.yichede.yichederrpg.block;
 
+import com.yichede.yichederrpg.dimension.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -48,7 +49,7 @@ public class SpiritPoolLiquidBlock extends SpiritPoolFrameBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(8) != 0) {
+        if (ModDimensions.isRPGHubMirror(level) || random.nextInt(8) != 0) {
             return;
         }
         double y = pos.getY() + (2.0D + state.getValue(LEVEL) * 2.0D) / 16.0D;

@@ -2,6 +2,7 @@ package com.yichede.yichederrpg.registry;
 
 import com.mojang.serialization.MapCodec;
 import com.yichede.yichederrpg.YiCheDeRPG;
+import com.yichede.yichederrpg.dimension.HubChunkGenerator;
 import com.yichede.yichederrpg.dungeon.ArenaChunkGenerator;
 import com.yichede.yichederrpg.dungeon.DungeonChunkGenerator;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +15,7 @@ public final class ModDungeonGenerators {
     static {
         GENERATORS.register("bounded_dungeon", () -> DungeonChunkGenerator.CODEC);
         GENERATORS.register("arena_dungeon", () -> ArenaChunkGenerator.CODEC);
+        GENERATORS.register("hub_island", () -> HubChunkGenerator.CODEC);
     }
     private ModDungeonGenerators() {}
 }

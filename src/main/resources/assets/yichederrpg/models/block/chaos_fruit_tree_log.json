@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cube_column",
   "textures": {
-    "end": "yichederrpg:block/chaos_fruit_tree_log_top",
-    "side": "yichederrpg:block/chaos_fruit_tree_log_side"
+    "end": "yichederrpg:block/chaos_grove/cut",
+    "side": "yichederrpg:block/chaos_grove/bark"
   }
 }

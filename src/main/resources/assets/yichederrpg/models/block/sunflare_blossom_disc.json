@@ -1,32 +1,128 @@
 {
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
-  "textures": { "particle": "#crop" },
+  "textures": {
+    "particle": "#crop",
+    "crop": "yichederrpg:block/herbs/sunflare_blossom/7",
+    "side": "yichederrpg:block/herbs/sunflare_blossom/side",
+    "crown": "yichederrpg:block/herbs/sunflare_blossom/crown"
+  },
   "elements": [
     {
-      "from": [3, -1, 8], "to": [13, 19, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true },
-      "shade": false,
+      "name": "sunflare_blossom",
+      "from": [
+        0,
+        -1,
+        8
+      ],
+      "to": [
+        16,
+        15,
+        8
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 12,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#crop" },
-        "south": { "uv": [16, 0, 0, 16], "texture": "#crop" }
+        "south": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [3, -1, 8], "to": [13, 19, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": -45, "rescale": true },
-      "shade": false,
+      "name": "profile",
+      "from": [
+        8,
+        -1,
+        0.5
+      ],
+      "to": [
+        8,
+        15,
+        15.5
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 10,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [16, 0, 0, 16], "texture": "#crop" },
-        "south": { "uv": [0, 0, 16, 16], "texture": "#crop" }
+        "east": {
+          "texture": "#side",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [0, 7, 8], "to": [16, 19, 8],
-      "shade": false,
+      "name": "crown",
+      "from": [
+        3,
+        10.15,
+        5.5
+      ],
+      "to": [
+        13,
+        10.15,
+        10.5
+      ],
       "faces": {
-        "north": { "uv": [0, 0, 16, 12], "texture": "#crop" },
-        "south": { "uv": [16, 0, 0, 12], "texture": "#crop" }
+        "up": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
       }
     }
   ]

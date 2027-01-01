@@ -1,6 +1,7 @@
 package com.yichede.yichederrpg.blockentity;
 
 import com.yichede.yichederrpg.item.SpiritStoneItem;
+import com.yichede.yichederrpg.dimension.ModDimensions;
 import com.yichede.yichederrpg.menu.SpiritPoolMenu;
 import com.yichede.yichederrpg.experience.ExperienceBalance;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
@@ -61,6 +62,7 @@ public class SpiritPoolBlockEntity extends BaseContainerBlockEntity implements W
     public static final int STATUS_NEED_UPGRADE_MATERIAL = 5;
 
     private static final int[] INPUT_SLOTS = new int[]{SLOT_INPUT};
+    private static final int[] NO_SLOTS = new int[0];
     private static final int CULTIVATION_INTERVAL_TICKS = 100;
     private static final int PASSIVE_GENERATION_INTERVAL_TICKS = 1_200;
     private static final long STATUS_NOTICE_COOLDOWN_TICKS = 200L;
@@ -85,7 +87,7 @@ public class SpiritPoolBlockEntity extends BaseContainerBlockEntity implements W
                 case DATA_CULTIVATION_COST -> data.cultivationLiquidCost();
                 case DATA_CULTIVATION_REWARD -> HubRaidManager.adjustedSpiritPoolOutput(level, data.cultivationExperienceReward());
                 case DATA_SURPLUS_ACTIVE -> data.surplusActive() ? 1 : 0;
-                case DATA_PASSIVE_GAIN -> HubRaidManager.adjustedSpiritPoolOutput(level, data.passiveLiquidPerMinute());
+                case DATA_PASSIVE_GAIN -> isMirror() ? 0 : HubRaidManager.adjustedSpiritPoolOutput(level, data.passiveLiquidPerMinute());
                 case DATA_UPGRADE_MATERIAL_TYPE -> data.upgradeMaterialType();
                 case DATA_UPGRADE_MATERIAL_PROGRESS -> data.upgradeMaterialProgress();
                 case DATA_UPGRADE_MATERIAL_REQUIRED -> data.upgradeMaterialRequired();
@@ -113,7 +115,7 @@ public class SpiritPoolBlockEntity extends BaseContainerBlockEntity implements W
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SpiritPoolBlockEntity pool) {
-        if (level.isClientSide()) {
+        if (level.isClientSide() || ModDimensions.isRPGHubMirror(level)) {
             return;
         }
         if (pool.tickPool()) {
@@ -365,12 +367,16 @@ public class SpiritPoolBlockEntity extends BaseContainerBlockEntity implements W
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot == SLOT_INPUT && isFuel(stack);
+        return slot == SLOT_INPUT && !isMirror() && isFuel(stack);
+    }
+
+    private boolean isMirror() {
+        return level != null && ModDimensions.isRPGHubMirror(level);
     }
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        return INPUT_SLOTS;
+        return isMirror() ? NO_SLOTS : INPUT_SLOTS;
     }
 
     @Override

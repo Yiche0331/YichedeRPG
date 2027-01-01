@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.Container;
@@ -30,25 +31,24 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CompletableFuture;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Random;
 
 public class HubIslandGenerator {
 
-    private static final int ISLAND_RADIUS = 150;
     public static final int CENTER_X = 0;
     public static final int TOP_Y = 64;
-    private static final int BOTTOM_Y = -64;
+    private static final int BOTTOM_Y = HubChunkGenerator.BOTTOM_Y;
     public static final int CENTER_Z = 0;
     public static final int WORLD_BOSS_ARENA_RADIUS = 32;
     public static final String CLASS_INSTRUCTOR_TAG = "yichederrpg:class_instructor";
@@ -74,7 +74,7 @@ public class HubIslandGenerator {
     private static final int GENERATION_PHASE_ANIMAL_DOCK = 10;
     private static final int GENERATION_PHASE_FINAL_AUDIT = 11;
     private static final long GENERATION_TICK_BUDGET_NANOS = 2_000_000L;
-    private static final int GENERATION_TIME_CHECK_INTERVAL = 512;
+    private static final int GENERATION_TIME_CHECK_INTERVAL = 64;
     private static final long PYRAMID_TOTAL_BLOCKS = estimatePyramidBlockCount();
     private static final int DORMANT_CHAOS_TREE_OFFSET_X = 33;
     private static final int DORMANT_CHAOS_TREE_OFFSET_Y = 1;
@@ -206,6 +206,14 @@ public class HubIslandGenerator {
     }
 
     public static void onServerAboutToStart() {
+        resetGenerationState();
+    }
+
+    static void onServerStopped() {
+        resetGenerationState();
+    }
+
+    private static void resetGenerationState() {
         activeGenerationJob = null;
         ROOTS_CHECKED.clear();
     }
@@ -232,8 +240,9 @@ public class HubIslandGenerator {
         if (!savedData.isGenerationInProgress() && savedData.isGeneratedAtLeast(GUILD_HALL_VERSION)) {
             if (!hubLevel.players().isEmpty() && !ROOTS_CHECKED.contains(hubLevel)) {
                 BlockPos tree = getDormantChaosFruitTreeCorePos();
-                if (hubLevel.hasChunksAt(tree.offset(-4, 0, -4), tree.offset(4, 0, 4))) {
-                    refreshExistingDormantChaosTreeRoots(hubLevel);
+                if (hubLevel.hasChunksAt(tree.offset(-10, 0, -12), tree.offset(10, 0, 7))) {
+                    if (HubChunkGenerator.cloudCourt(hubLevel)) ChaosGrove.upgrade(hubLevel, tree);
+                    else refreshExistingDormantChaosTreeRoots(hubLevel);
                     ROOTS_CHECKED.add(hubLevel);
                 }
             }
@@ -249,7 +258,7 @@ public class HubIslandGenerator {
         }
 
         BlockPos center = new BlockPos(CENTER_X, TOP_Y, CENTER_Z);
-        if (!savedData.hasGeneratedMark() && !hasHubIslandFootprint(hubLevel, center)) {
+        if (!savedData.hasGeneratedMark() && (hasTerrainGenerator(hubLevel) || !hasHubIslandFootprint(hubLevel, center))) {
             startInitialGeneration(hubLevel, savedData);
             activeGenerationJob.tick();
             return;
@@ -280,7 +289,9 @@ public class HubIslandGenerator {
         if (!ensureIslandExists(hubLevel)) {
             return false;
         }
-        buildHerbGarden(hubLevel);
+        HubBuildPlan plan = new HubBuildPlan();
+        buildHerbGarden(plan, HubChunkGenerator.cloudCourt(hubLevel));
+        plan.applyAll(hubLevel);
         return true;
     }
 
@@ -296,7 +307,8 @@ public class HubIslandGenerator {
         }
         if (savedData.isGeneratedAtLeast(GUILD_HALL_VERSION)) return true;
 
-        if (savedData.hasGeneratedMark() || hasHubIslandFootprint(level, center)) {
+        if (activeGenerationJob != null && !activeGenerationJob.matches(level)) return false;
+        if (savedData.hasGeneratedMark() || (!hasTerrainGenerator(level) && hasHubIslandFootprint(level, center))) {
             refreshExistingHubIfNeeded(level, savedData);
             return true;
         }
@@ -332,12 +344,21 @@ public class HubIslandGenerator {
             return (int) pyramidProgress;
         }
         int postPyramidPhase = Math.max(0, savedData.generationPhase() - GENERATION_PHASE_CENTER);
-        return Math.min(99, 90 + postPyramidPhase);
+        return savedData.pyramidPlacedBlocks() == 0
+                ? Math.min(99, 5 + postPyramidPhase * 10) : Math.min(99, 90 + postPyramidPhase);
+    }
+
+    private static boolean hasTerrainGenerator(ServerLevel level) {
+        return level.getChunkSource().getGenerator() instanceof HubChunkGenerator;
+    }
+
+    private static int initialPhase(ServerLevel level) {
+        return hasTerrainGenerator(level) ? GENERATION_PHASE_CENTER : GENERATION_PHASE_PYRAMID;
     }
 
     private static void startInitialGeneration(ServerLevel level, HubIslandSavedData savedData) {
         if (!savedData.isGenerationInProgress()) {
-            savedData.startGeneration(GENERATION_PHASE_PYRAMID, TOP_Y);
+            savedData.startGeneration(initialPhase(level), TOP_Y);
             YiCheDeRPG.LOGGER.info("[RPG Hub] Starting incremental hub island generation");
         }
         activeGenerationJob = new HubGenerationJob(level, savedData);
@@ -350,8 +371,11 @@ public class HubIslandGenerator {
             boolean mirror = ModDimensions.isRPGHubMirror(level);
             if (mirror) {
                 repairLegacyRaidMirrorPortalOverlap(level);
-                buildRaidMirrorPortal(level);
-                buildClassTrainingArena(level);
+                HubBuildPlan plan = new HubBuildPlan();
+                buildRaidMirrorPortal(plan);
+                clearOldClassTrainingArena(level);
+                buildClassTrainingArena(plan);
+                plan.applyAll(level);
                 buildDormantChaosFruitTreeCore(level);
                 HubAnimalDockingManager.buildDefaultDock(level);
             }
@@ -377,9 +401,7 @@ public class HubIslandGenerator {
     }
 
     private static int pyramidRadius(int y) {
-        int totalHeight = TOP_Y - BOTTOM_Y;
-        double progress = (double) (TOP_Y - y) / totalHeight;
-        return Math.max(3, (int) (ISLAND_RADIUS * (1.0 - progress * 0.95)));
+        return HubChunkGenerator.radius(y);
     }
 
     private static boolean hasHubIslandFootprint(ServerLevel level, BlockPos center) {
@@ -405,15 +427,6 @@ public class HubIslandGenerator {
         return count;
     }
 
-    private static BlockState getGradientGlassState(int y) {
-        if (y >= 50) return stainedGlass(DyeColor.WHITE);
-        if (y >= 30) return stainedGlass(DyeColor.LIGHT_BLUE);
-        if (y >= 10) return stainedGlass(DyeColor.BLUE);
-        if (y >= -10) return stainedGlass(DyeColor.CYAN);
-        if (y >= -30) return stainedGlass(DyeColor.PURPLE);
-        return stainedGlass(DyeColor.MAGENTA);
-    }
-
     private static BlockState stainedGlass(DyeColor color) {
         return Blocks.STAINED_GLASS.pick(color).defaultBlockState();
     }
@@ -422,20 +435,7 @@ public class HubIslandGenerator {
         return Blocks.CARPET.pick(color).defaultBlockState();
     }
 
-    private static BlockState getRandomOreState() {
-        int r = RANDOM.nextInt(1000);
-        if (r < 20) return Blocks.COAL_ORE.defaultBlockState();
-        if (r < 35) return Blocks.IRON_ORE.defaultBlockState();
-        if (r < 45) return Blocks.COPPER_ORE.defaultBlockState();
-        if (r < 52) return Blocks.GOLD_ORE.defaultBlockState();
-        if (r < 57) return Blocks.LAPIS_ORE.defaultBlockState();
-        if (r < 62) return Blocks.REDSTONE_ORE.defaultBlockState();
-        if (r < 65) return Blocks.DIAMOND_ORE.defaultBlockState();
-        if (r < 67) return Blocks.EMERALD_ORE.defaultBlockState();
-        return Blocks.STONE.defaultBlockState();
-    }
-
-    private static void generateCenterStructure(ServerLevel level) {
+    private static void generateCenterStructure(HubBuildPlan level) {
         int platformRadius = 12;
         for (int x = -platformRadius; x <= platformRadius; x++) {
             for (int z = -platformRadius; z <= platformRadius; z++) {
@@ -447,38 +447,54 @@ public class HubIslandGenerator {
         level.setBlock(new BlockPos(CENTER_X, TOP_Y, CENTER_Z), Blocks.LODESTONE.defaultBlockState(), 3);
     }
 
-    private static void generateCapturedHall(ServerLevel level) {
-        try {
-            Optional<net.minecraft.server.packs.resources.Resource> resource = level.getServer().getResourceManager().getResource(HALL_SNAPSHOT);
-            if (resource.isEmpty()) {
-                YiCheDeRPG.LOGGER.warn("[RPG Hub] Missing hall snapshot {}, using fallback hall", HALL_SNAPSHOT);
-                generateWitchHutHall(level);
-                return;
+    private static CompletableFuture<HubBuildPlan> prepareHall(ServerLevel level) {
+        if (HubChunkGenerator.cloudCourt(level)) {
+            boolean mirror = ModDimensions.isRPGHubMirror(level);
+            return CompletableFuture.supplyAsync(() -> {
+                var plan = new HubBuildPlan();
+                new HubPalace(plan, mirror).hall();
+                buildRaidMirrorPortal(plan);
+                return plan;
+            }, Util.backgroundExecutor().forName("hubHall"));
+        }
+        var resource = level.getServer().getResourceManager().getResource(HALL_SNAPSHOT);
+        return CompletableFuture.supplyAsync(() -> {
+            HubBuildPlan plan = new HubBuildPlan();
+            try (var reader = resource.orElseThrow().openAsReader()) {
+                generateCapturedHall(plan, JsonParser.parseReader(reader).getAsJsonObject());
+            } catch (Exception ex) {
+                YiCheDeRPG.LOGGER.warn("[RPG Hub] Cannot read {}, using fallback hall", HALL_SNAPSHOT, ex);
+                plan = new HubBuildPlan();
+                generateWitchHutHall(plan);
             }
+            buildRaidMirrorPortal(plan);
+            return plan;
+        }, Util.backgroundExecutor().forName("hubHall"));
+    }
 
-            JsonObject root;
-            try (InputStreamReader reader = new InputStreamReader(resource.get().open(), StandardCharsets.UTF_8)) {
-                root = JsonParser.parseReader(reader).getAsJsonObject();
+    private static void generateCapturedHall(HubBuildPlan plan, JsonObject root) {
+        int[] origin = readIntArray(root.getAsJsonArray("origin"), 3);
+        int[] size = readIntArray(root.getAsJsonArray("size"), 3);
+        record PaletteKey(String id, JsonObject properties) {}
+        Map<PaletteKey, BlockState> palette = new HashMap<>();
+        // This recipe only runs during initial construction. The template covers its entire
+        // ground plane; above that the untouched foundation is air. Never clear a whole volume.
+        for (JsonElement element : root.getAsJsonArray("blocks")) {
+            JsonObject entry = element.getAsJsonObject();
+            int[] p = readIntArray(entry.getAsJsonArray("pos"), 3);
+            for (int i = 0; i < 3; i++) {
+                if (p[i] < 0 || p[i] >= size[i]) throw new IllegalArgumentException("Invalid hall position");
             }
-
-            int[] origin = readIntArray(root.getAsJsonArray("origin"), 3);
-            int[] size = readIntArray(root.getAsJsonArray("size"), 3);
-            clearSnapshotVolume(level, origin, size);
-
-            for (JsonElement element : root.getAsJsonArray("blocks")) {
-                JsonObject blockJson = element.getAsJsonObject();
-                int[] relPos = readIntArray(blockJson.getAsJsonArray("pos"), 3);
-                Identifier blockId = Identifier.parse(blockJson.get("name").getAsString());
-                BlockState state = RpgRegistryBridge.blockOrAir(blockId).defaultBlockState();
-                if (blockJson.has("properties")) {
-                    state = applyProperties(state, blockJson.getAsJsonObject("properties"));
-                }
-                BlockPos pos = new BlockPos(origin[0] + relPos[0], origin[1] + relPos[1], origin[2] + relPos[2]);
-                level.setBlock(pos, state, 3);
+            BlockPos pos = new BlockPos(origin[0] + p[0], origin[1] + p[1], origin[2] + p[2]);
+            if (Math.abs((long) pos.getX()) > 150 || Math.abs((long) pos.getZ()) > 150) {
+                throw new IllegalArgumentException("Hall outside hub");
             }
-        } catch (Exception ex) {
-            YiCheDeRPG.LOGGER.error("[RPG Hub] Failed to place captured hall snapshot, using fallback hall", ex);
-            generateWitchHutHall(level);
+            PaletteKey key = new PaletteKey(entry.get("name").getAsString(), entry.getAsJsonObject("properties"));
+            BlockState state = palette.computeIfAbsent(key, k -> {
+                BlockState base = RpgRegistryBridge.blockOrAir(Identifier.parse(k.id())).defaultBlockState();
+                return k.properties() == null ? base : applyProperties(base, k.properties());
+            });
+            plan.setBlock(pos, state, 3);
         }
     }
 
@@ -488,16 +504,6 @@ public class HubIslandGenerator {
             values[i] = array.get(i).getAsInt();
         }
         return values;
-    }
-
-    private static void clearSnapshotVolume(ServerLevel level, int[] origin, int[] size) {
-        for (int x = origin[0]; x < origin[0] + size[0]; x++) {
-            for (int y = origin[1]; y < origin[1] + size[1]; y++) {
-                for (int z = origin[2]; z < origin[2] + size[2]; z++) {
-                    level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
-                }
-            }
-        }
     }
 
     private static BlockState applyProperties(BlockState state, JsonObject properties) {
@@ -516,7 +522,7 @@ public class HubIslandGenerator {
                 .orElse(state);
     }
 
-    private static void generateWitchHutHall(ServerLevel level) {
+    private static void generateWitchHutHall(HubBuildPlan level) {
         int startX = CENTER_X - 9;
         int endX = CENTER_X + 9;
         int startZ = CENTER_Z - 39;
@@ -558,7 +564,7 @@ public class HubIslandGenerator {
         decorateHut(level);
     }
 
-    private static void buildWitchHutFloor(ServerLevel level, int y, int startX, int endX, int startZ, int endZ, int floorIndex) {
+    private static void buildWitchHutFloor(HubBuildPlan level, int y, int startX, int endX, int startZ, int endZ, int floorIndex) {
         for (int x = startX; x <= endX; x++) {
             for (int z = startZ; z <= endZ; z++) {
                 boolean edge = x == startX || x == endX || z == startZ || z == endZ;
@@ -605,7 +611,7 @@ public class HubIslandGenerator {
         return side || frontBack;
     }
 
-    private static void buildDarkOakRoof(ServerLevel level, int baseY, int startX, int endX, int startZ, int endZ) {
+    private static void buildDarkOakRoof(HubBuildPlan level, int baseY, int startX, int endX, int startZ, int endZ) {
         for (int layer = 0; layer <= 5; layer++) {
             int y = baseY + layer;
             int minX = startX - 3 + layer;
@@ -623,12 +629,12 @@ public class HubIslandGenerator {
         }
     }
 
-    private static void buildThreeWideStairs(ServerLevel level, int startX, int endZ) {
+    private static void buildThreeWideStairs(HubBuildPlan level, int startX, int endZ) {
         buildSideStair(level, CENTER_X - 8);
         buildSideStair(level, CENTER_X + 6);
     }
 
-    private static void buildSideStair(ServerLevel level, int stairStartX) {
+    private static void buildSideStair(HubBuildPlan level, int stairStartX) {
         int stairStartZ = CENTER_Z - 22;
         for (int flight = 0; flight < 3; flight++) {
             int baseY = TOP_Y + 1 + flight * 5;
@@ -657,7 +663,7 @@ public class HubIslandGenerator {
         }
     }
 
-    private static void buildFrontWalkway(ServerLevel level, int endZ) {
+    private static void buildFrontWalkway(HubBuildPlan level, int endZ) {
         for (int x = CENTER_X - 3; x <= CENTER_X + 3; x++) {
             for (int z = endZ + 1; z <= endZ + 6; z++) {
                 level.setBlock(new BlockPos(x, TOP_Y, z), Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 3);
@@ -668,7 +674,7 @@ public class HubIslandGenerator {
         }
     }
 
-    private static void decorateHut(ServerLevel level) {
+    private static void decorateHut(HubBuildPlan level) {
         level.setBlock(new BlockPos(CENTER_X - 3, TOP_Y + 1, CENTER_Z - 31), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
         level.setBlock(new BlockPos(CENTER_X + 3, TOP_Y + 6, CENTER_Z - 31), Blocks.SMITHING_TABLE.defaultBlockState(), 3);
         level.setBlock(new BlockPos(CENTER_X + 4, TOP_Y + 6, CENTER_Z - 31), Blocks.ANVIL.defaultBlockState(), 3);
@@ -677,7 +683,7 @@ public class HubIslandGenerator {
         level.setBlock(new BlockPos(CENTER_X + 4, TOP_Y + 16, CENTER_Z - 31), Blocks.AIR.defaultBlockState(), 3);
     }
 
-    private static void buildRaidMirrorPortal(ServerLevel level) {
+    private static void buildRaidMirrorPortal(HubBuildPlan level) {
         BlockPos center = getRaidMirrorPortalCenterPos();
         int z = center.getZ();
 
@@ -772,13 +778,19 @@ public class HubIslandGenerator {
         }
     }
 
-    private static void setSignText(ServerLevel level, BlockPos pos, String text) {
+    static void setSignText(ServerLevel level, BlockPos pos, String text) {
+        setSignLines(level, pos, List.of(text));
+    }
+
+    static void setSignLines(ServerLevel level, BlockPos pos, List<String> lines) {
         if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
-            SignText signText = SignText.EMPTY.asMutable()
-                    .setLine(1, Component.translatable(text))
-                    .setColor(DyeColor.BLACK)
-                    .setTextGlowing(true).asImmutable();
-            sign.setText(signText, net.minecraft.world.level.block.entity.SignTextSlot.FRONT);
+            boolean directions = lines.size() > 1;
+            var text = SignText.EMPTY.asMutable().setColor(directions ? DyeColor.YELLOW : DyeColor.BLACK);
+            int start = (4 - lines.size()) / 2;
+            for (int i = 0; i < lines.size(); i++) text.setLine(start + i, Component.translatable(lines.get(i)));
+            SignText signText = text.setTextGlowing(true).asImmutable();
+            sign.setText(signText, SignTextSlot.FRONT);
+            if (directions) sign.setText(signText, SignTextSlot.BACK);
             level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         }
     }
@@ -858,7 +870,7 @@ public class HubIslandGenerator {
         return placed;
     }
 
-    private static void buildHerbGarden(ServerLevel level) {
+    private static void buildHerbGarden(HubBuildPlan level, boolean cloudCourt) {
         int minX = CENTER_X + 44;
         int maxX = CENTER_X + 73;
         int minZ = CENTER_Z - 37;
@@ -876,7 +888,9 @@ public class HubIslandGenerator {
             for (int z = minZ; z <= maxZ; z++) {
                 boolean border = x == minX || x == maxX || z == minZ || z == maxZ;
                 boolean centerPath = x >= CENTER_X + 54 && x <= CENTER_X + 63 && z >= CENTER_Z - 26 && z <= CENTER_Z - 22;
-                level.setBlock(new BlockPos(x, y, z), border || centerPath ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                if (cloudCourt) centerPath = z >= -26 && z <= -23 || x == 53 || x == 54 || x == 63 || x == 64;
+                var paving = cloudCourt ? border ? Blocks.TUFF_BRICKS : Blocks.SPRUCE_PLANKS : Blocks.STONE_BRICKS;
+                level.setBlock(new BlockPos(x, y, z), (border || centerPath ? paving : Blocks.GRASS_BLOCK).defaultBlockState(), 3);
                 clearGardenColumn(level, x, z, y);
                 if (border) {
                     level.setBlock(new BlockPos(x, y + 1, z), Blocks.OAK_FENCE.defaultBlockState(), 3);
@@ -888,9 +902,9 @@ public class HubIslandGenerator {
             level.setBlock(new BlockPos(minX, y + 1, z), Blocks.AIR.defaultBlockState(), 3);
         }
 
-        plantHerbPlot(level, CENTER_X + 46, CENTER_X + 52, CENTER_Z - 34, CENTER_Z - 16, ModBlocks.BLOODBUD_HERB.get().getStateForAge(7));
-        plantHerbPlot(level, CENTER_X + 55, CENTER_X + 62, CENTER_Z - 34, CENTER_Z - 16, ModBlocks.MANADEW_FLOWER.get().getStateForAge(7));
-        plantHerbPlot(level, CENTER_X + 65, CENTER_X + 71, CENTER_Z - 34, CENTER_Z - 16, ModBlocks.WINDBREATH_HERB.get().getStateForAge(7));
+        herbRow(level, cloudCourt, 46, 52, ModBlocks.BLOODBUD_HERB.get().getStateForAge(7));
+        herbRow(level, cloudCourt, 55, 62, ModBlocks.MANADEW_FLOWER.get().getStateForAge(7));
+        herbRow(level, cloudCourt, 65, 71, ModBlocks.WINDBREATH_HERB.get().getStateForAge(7));
 
         for (BlockPos post : new BlockPos[] {
                 new BlockPos(minX, y + 1, minZ),
@@ -907,10 +921,17 @@ public class HubIslandGenerator {
         level.setBlock(signSupport, Blocks.DARK_OAK_LOG.defaultBlockState(), 3);
         BlockPos signPos = signSupport.east();
         level.setBlock(signPos, Blocks.JUNGLE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.EAST), 3);
-        setSignText(level, signPos, "sign.yichederrpg.herb_garden");
+        level.sign(signPos, "sign.yichederrpg.herb_garden");
     }
 
     private static void buildSpiritPool(ServerLevel level) {
+        HubBuildPlan plan = new HubBuildPlan();
+        planSpiritPool(plan);
+        plan.applyAll(level);
+        finishSpiritPool(level);
+    }
+
+    private static void planSpiritPool(HubBuildPlan level) {
         BlockPos core = getSpiritPoolCorePos();
         int y = core.getY();
 
@@ -918,20 +939,20 @@ public class HubIslandGenerator {
             for (int z = core.getZ() - 7; z <= core.getZ() + 7; z++) {
                 boolean platform = Math.abs(x - core.getX()) <= 5 && Math.abs(z - core.getZ()) <= 5;
                 if (platform) {
-                    setBlockUnlessContainer(level, new BlockPos(x, y - 1, z), Blocks.DEEPSLATE_TILES.defaultBlockState());
-                    setBlockUnlessContainer(level, new BlockPos(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
+                    level.setBlock(new BlockPos(x, y - 1, z), Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+                    level.setBlock(new BlockPos(x, y, z), Blocks.STONE_BRICKS.defaultBlockState(), 3);
                 }
                 for (int clearY = y + 1; clearY <= y + 5; clearY++) {
-                    setBlockUnlessContainer(level, new BlockPos(x, clearY, z), Blocks.AIR.defaultBlockState());
+                    level.setBlock(new BlockPos(x, clearY, z), Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
 
         for (int x = core.getX() - 2; x <= core.getX() + 2; x++) {
             for (int z = core.getZ() + 5; z <= CENTER_Z - 40; z++) {
-                setBlockUnlessContainer(level, new BlockPos(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
+                level.setBlock(new BlockPos(x, y, z), Blocks.STONE_BRICKS.defaultBlockState(), 3);
                 for (int clearY = y + 1; clearY <= y + 4; clearY++) {
-                    setBlockUnlessContainer(level, new BlockPos(x, clearY, z), Blocks.AIR.defaultBlockState());
+                    level.setBlock(new BlockPos(x, clearY, z), Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
@@ -940,16 +961,16 @@ public class HubIslandGenerator {
             for (int dz = -4; dz <= 4; dz++) {
                 BlockPos floor = core.offset(dx, 0, dz);
                 if (dx == 0 && dz == 0) {
-                    setBlockUnlessContainer(level, floor, ModBlocks.SPIRIT_POOL_CORE.get().defaultBlockState());
+                    level.setBlock(floor, ModBlocks.SPIRIT_POOL_CORE.get().defaultBlockState(), 3);
                 } else {
-                    setBlockUnlessContainer(level, floor, ModBlocks.SPIRIT_POOL_FRAME.get().defaultBlockState());
+                    level.setBlock(floor, ModBlocks.SPIRIT_POOL_FRAME.get().defaultBlockState(), 3);
                 }
 
                 BlockPos upper = floor.above();
                 boolean border = Math.abs(dx) == 4 || Math.abs(dz) == 4;
-                setBlockUnlessContainer(level, upper, border
+                level.setBlock(upper, border
                         ? ModBlocks.SPIRIT_POOL_FRAME.get().defaultBlockState()
-                        : Blocks.AIR.defaultBlockState());
+                        : Blocks.AIR.defaultBlockState(), 3);
             }
         }
 
@@ -959,15 +980,17 @@ public class HubIslandGenerator {
                 core.offset(5, 1, -5),
                 core.offset(5, 1, 5)
         }) {
-            setBlockUnlessContainer(level, post, Blocks.SEA_LANTERN.defaultBlockState());
+            level.setBlock(post, Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
 
         BlockPos signSupport = core.offset(6, 1, 0);
-        setBlockUnlessContainer(level, signSupport, Blocks.DARK_OAK_LOG.defaultBlockState());
+        level.setBlock(signSupport, Blocks.DARK_OAK_LOG.defaultBlockState(), 3);
         BlockPos signPos = signSupport.west();
-        if (setBlockUnlessContainer(level, signPos, Blocks.JUNGLE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.WEST))) {
-            setSignText(level, signPos, "sign.yichederrpg.spirit_pool");
-        }
+        level.setBlock(signPos, Blocks.JUNGLE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.WEST), 3);
+        level.sign(signPos, "sign.yichederrpg.spirit_pool");
+    }
+
+    private static void finishSpiritPool(ServerLevel level) {
         BlockPos oldUnsealCore = getSpiritPoolCorePos().above(4);
         if (level.getBlockState(oldUnsealCore).is(ModBlocks.HUB_RAID_CORE.get())) {
             level.setBlock(oldUnsealCore, Blocks.AIR.defaultBlockState(), 3);
@@ -992,6 +1015,10 @@ public class HubIslandGenerator {
             return;
         }
 
+        if (HubChunkGenerator.cloudCourt(level)) {
+            placeTreeCore(level, core, migration);
+            return;
+        }
         int groundY = core.getY() - 1;
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
@@ -1027,12 +1054,7 @@ public class HubIslandGenerator {
             }
         }
 
-        setDormantChaosTreeBlock(level, core, migration != null
-                ? migration.state()
-                : ModBlocks.DORMANT_CHAOS_FRUIT_TREE_CORE.get().defaultBlockState());
-        if (migration != null) {
-            restoreDormantChaosTreeData(level, core, migration);
-        }
+        placeTreeCore(level, core, migration);
 
         BlockPos signSupport = core.offset(0, 0, 5);
         if (setDormantChaosTreeBlock(level, signSupport, Blocks.DARK_OAK_LOG.defaultBlockState())) {
@@ -1042,6 +1064,13 @@ public class HubIslandGenerator {
                 setSignText(level, signPos, "sign.yichederrpg.dormant_chaos_tree");
             }
         }
+    }
+
+    private static void placeTreeCore(ServerLevel level, BlockPos core, DormantChaosTreeMigration migration) {
+        setDormantChaosTreeBlock(level, core, migration != null
+                ? migration.state()
+                : ModBlocks.DORMANT_CHAOS_FRUIT_TREE_CORE.get().defaultBlockState());
+        if (migration != null) restoreDormantChaosTreeData(level, core, migration);
     }
 
     private static void refreshExistingDormantChaosTreeRoots(ServerLevel level) {
@@ -1199,21 +1228,23 @@ public class HubIslandGenerator {
     private record DormantChaosTreeMigration(BlockState state, CompoundTag data) {
     }
 
-    private static boolean setBlockUnlessContainer(ServerLevel level, BlockPos pos, BlockState state) {
-        if (level.getBlockEntity(pos) instanceof Container) {
-            return false;
-        }
-        level.setBlock(pos, state, 3);
-        return true;
-    }
-
-    private static void clearGardenColumn(ServerLevel level, int x, int z, int groundY) {
+    private static void clearGardenColumn(HubBuildPlan level, int x, int z, int groundY) {
         for (int y = groundY + 1; y <= groundY + 5; y++) {
             level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
         }
     }
 
-    private static void plantHerbPlot(ServerLevel level, int minX, int maxX, int minZ, int maxZ, BlockState herbState) {
+    private static void herbRow(HubBuildPlan plan, boolean cloudCourt, int left, int right, BlockState crop) {
+        if (cloudCourt) {
+            // A cross aisle, still 19 rows and three irrigation cells for each species.
+            plantHerbPlot(plan, left, right, -35, -27, crop);
+            plantHerbPlot(plan, left, right, -22, -13, crop);
+        } else {
+            plantHerbPlot(plan, left, right, -34, -16, crop);
+        }
+    }
+
+    private static void plantHerbPlot(HubBuildPlan level, int minX, int maxX, int minZ, int maxZ, BlockState herbState) {
         List<Integer> waterXs = hydrationCenters(minX, maxX);
         List<Integer> waterZs = hydrationCenters(minZ, maxZ);
         BlockState farmland = ModBlocks.SPIRIT_FARMLAND.get().defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7);
@@ -1249,9 +1280,7 @@ public class HubIslandGenerator {
         return centers;
     }
 
-    private static void buildClassTrainingArena(ServerLevel level) {
-        clearOldClassTrainingArena(level);
-
+    private static void buildClassTrainingArena(HubBuildPlan level) {
         int radius = TRAINING_ARENA_RADIUS;
         int centerX = TRAINING_ARENA_CENTER_X;
         int centerZ = TRAINING_ARENA_CENTER_Z;
@@ -1312,7 +1341,7 @@ public class HubIslandGenerator {
         }
     }
 
-    private static void buildTrainingArenaAccess(ServerLevel level, int arenaMinZ, int arenaMaxZ, int baseY) {
+    private static void buildTrainingArenaAccess(HubBuildPlan level, int arenaMinZ, int arenaMaxZ, int baseY) {
         int hallBackWallZ = CENTER_Z - 39;
         int bridgeStartZ = hallBackWallZ - 1;
         int bridgeEndZ = arenaMaxZ;
@@ -1383,7 +1412,11 @@ public class HubIslandGenerator {
     private static final class HubGenerationJob {
         private final ServerLevel level;
         private final HubIslandSavedData savedData;
+        private final boolean cloudCourt;
         private int phase;
+        private CompletableFuture<HubBuildPlan> hall;
+        private HubBuildPlan plan;
+        private HubBuildPlan.Window window;
         private int pyramidY;
         private int pyramidX;
         private int pyramidZ;
@@ -1393,7 +1426,9 @@ public class HubIslandGenerator {
         private HubGenerationJob(ServerLevel level, HubIslandSavedData savedData) {
             this.level = level;
             this.savedData = savedData;
+            this.cloudCourt = HubChunkGenerator.cloudCourt(level);
             this.phase = savedData.generationPhase();
+            if (phase >= GENERATION_PHASE_CENTER && phase <= GENERATION_PHASE_HALL) hall = prepareHall(level);
             this.pyramidY = savedData.pyramidY();
             this.pyramidPlacedBlocks = savedData.pyramidPlacedBlocks();
             if (savedData.hasPyramidCursor()) {
@@ -1414,7 +1449,7 @@ public class HubIslandGenerator {
                 return;
             }
             if (phase <= 0) {
-                phase = GENERATION_PHASE_PYRAMID;
+                phase = initialPhase(level);
                 savedData.startGeneration(phase, TOP_Y);
                 pyramidY = TOP_Y;
                 pyramidPlacedBlocks = 0L;
@@ -1480,69 +1515,93 @@ public class HubIslandGenerator {
 
         private void placePyramidBlock(int x, int y, int z, int innerRadiusSq, int distSq) {
             BlockPos pos = new BlockPos(CENTER_X + x, y, CENTER_Z + z);
-            if (distSq > innerRadiusSq) {
-                level.setBlock(pos, getGradientGlassState(y), 3);
-            } else if (y == TOP_Y) {
-                level.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-            } else if (y >= TOP_Y - 3) {
-                level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 3);
-            } else if (y <= 60 && RANDOM.nextDouble() < 0.02) {
-                level.setBlock(pos, getRandomOreState(), 3);
-            } else {
-                level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3);
-            }
+            level.setBlock(pos, HubChunkGenerator.material(RANDOM, y, distSq > innerRadiusSq), 3);
         }
 
         private void runStructurePhase() {
+            long deadline = System.nanoTime() + GENERATION_TICK_BUDGET_NANOS;
+            if (phase == GENERATION_PHASE_SERVICE_NPCS) {
+                // Preserve old saves' phase numbers. NPC creation is scheduled after construction.
+                advancePhase(GENERATION_PHASE_LOOT_AND_TRASH);
+                return;
+            }
+            if (window == null) {
+                switch (phase) {
+                    case GENERATION_PHASE_LOOT_AND_TRASH -> window = new HubBuildPlan.Window(-3, -34, -2, -33);
+                    case GENERATION_PHASE_DORMANT_TREE -> {
+                        // The old core at x=18 is checked by the relocation guard in the same phase.
+                        window = new HubBuildPlan.Window(13, -78, 43, -59);
+                        if (cloudCourt) plan = ChaosGrove.plan(ModDimensions.isRPGHubMirror(level),
+                                getDormantChaosFruitTreeCorePos());
+                    }
+                    case GENERATION_PHASE_FINAL_AUDIT -> window = new HubBuildPlan.Window(-11, -41, 11, -19);
+                    default -> {
+                        if (phase == GENERATION_PHASE_HALL) {
+                            if (!hall.isDone()) return;
+                            plan = hall.resultNow();
+                            hall = null;
+                        } else {
+                            plan = new HubBuildPlan();
+                            HubPalace palace = cloudCourt ? new HubPalace(plan, ModDimensions.isRPGHubMirror(level)) : null;
+                            switch (phase) {
+                                case GENERATION_PHASE_CENTER -> {
+                                    if (palace != null) palace.compass();
+                                    else generateCenterStructure(plan);
+                                }
+                                case GENERATION_PHASE_TRAINING_ARENA -> {
+                                    if (palace != null) palace.training();
+                                    else buildClassTrainingArena(plan);
+                                }
+                                case GENERATION_PHASE_HERB_GARDEN -> buildHerbGarden(plan, cloudCourt);
+                                case GENERATION_PHASE_SPIRIT_POOL -> {
+                                    planSpiritPool(plan);
+                                    if (palace != null) palace.pool();
+                                }
+                                case GENERATION_PHASE_ANIMAL_DOCK -> HubAnimalDockingManager.planDefaultDock(plan);
+                                default -> {
+                                    advancePhase(initialPhase(level));
+                                    return;
+                                }
+                            }
+                        }
+                        window = plan.window();
+                    }
+                }
+            }
+            if (!window.ready(level)) return;
+            if (phase == GENERATION_PHASE_CENTER && savedData.structureCursor() == 0
+                    && hasTerrainGenerator(level) && level.getBlockState(new BlockPos(CENTER_X, TOP_Y, CENTER_Z)).is(Blocks.LODESTONE)) {
+                // A missing progress record must not cause a second installation over an old hub.
+                YiCheDeRPG.LOGGER.warn("[RPG Hub] Existing lodestone without a generation record; preserving island");
+                finish();
+                return;
+            }
+            if (plan != null && !plan.applyBatch(level, savedData, deadline)) return;
             switch (phase) {
-                case GENERATION_PHASE_CENTER -> {
-                    generateCenterStructure(level);
-                    advancePhase(GENERATION_PHASE_HALL);
-                }
-                case GENERATION_PHASE_HALL -> {
-                    generateCapturedHall(level);
-                    buildRaidMirrorPortal(level);
-                    advancePhase(GENERATION_PHASE_SERVICE_NPCS);
-                }
-                case GENERATION_PHASE_SERVICE_NPCS -> {
-                    // Keep the saved phase number; schedule NPCs once the whole island is ready.
-                    advancePhase(GENERATION_PHASE_LOOT_AND_TRASH);
-                }
                 case GENERATION_PHASE_LOOT_AND_TRASH -> {
                     placeLootBarrel(level);
                     placeTrashCan(level);
-                    advancePhase(GENERATION_PHASE_TRAINING_ARENA);
                 }
-                case GENERATION_PHASE_TRAINING_ARENA -> {
-                    buildClassTrainingArena(level);
-                    advancePhase(GENERATION_PHASE_HERB_GARDEN);
-                }
-                case GENERATION_PHASE_HERB_GARDEN -> {
-                    buildHerbGarden(level);
-                    advancePhase(GENERATION_PHASE_SPIRIT_POOL);
-                }
-                case GENERATION_PHASE_SPIRIT_POOL -> {
-                    buildSpiritPool(level);
-                    advancePhase(GENERATION_PHASE_DORMANT_TREE);
-                }
+                case GENERATION_PHASE_SPIRIT_POOL -> finishSpiritPool(level);
                 case GENERATION_PHASE_DORMANT_TREE -> {
                     buildDormantChaosFruitTreeCore(level);
-                    advancePhase(GENERATION_PHASE_ANIMAL_DOCK);
+                    ROOTS_CHECKED.add(level);
                 }
-                case GENERATION_PHASE_ANIMAL_DOCK -> {
-                    HubAnimalDockingManager.buildDefaultDock(level);
-                    advancePhase(GENERATION_PHASE_FINAL_AUDIT);
-                }
+                case GENERATION_PHASE_ANIMAL_DOCK -> HubAnimalDockingManager.registerDefaultDock(level);
                 case GENERATION_PHASE_FINAL_AUDIT -> {
                     placeDefaultDefenseFacilities(level);
                     finish();
+                    return;
                 }
-                default -> advancePhase(GENERATION_PHASE_PYRAMID);
             }
+            advancePhase(phase + 1);
         }
 
         private void advancePhase(int nextPhase) {
             phase = nextPhase;
+            plan = null;
+            window = null;
+            if (phase == GENERATION_PHASE_CENTER && hall == null) hall = prepareHall(level);
             savedData.setGenerationPhase(nextPhase);
             YiCheDeRPG.LOGGER.info("[RPG Hub] Incremental generation advanced to phase {} ({}%)",
                     nextPhase, generationProgressPercent(savedData));

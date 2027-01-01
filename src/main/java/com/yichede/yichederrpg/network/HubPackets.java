@@ -1,6 +1,8 @@
 package com.yichede.yichederrpg.network;
 
 import com.yichede.yichederrpg.client.NetworkClientHandlers;
+import com.yichede.yichederrpg.client.effect.HubPortalEffects;
+import com.yichede.yichederrpg.network.packet.SyncHubPortalPacket;
 import com.yichede.yichederrpg.network.packet.OpenHubGuardRecruitmentScreenPacket;
 import com.yichede.yichederrpg.network.packet.OpenHubRaidRepairScreenPacket;
 import com.yichede.yichederrpg.network.packet.OpenHubServiceUnsealScreenPacket;
@@ -19,6 +21,8 @@ final class HubPackets {
     }
 
     static void registerScreens(PayloadRegistrar registrar) {
+        registrar.playToClient(SyncHubPortalPacket.TYPE, SyncHubPortalPacket.STREAM_CODEC,
+                clientHandler(() -> HubPortalEffects::accept));
         registrar.playToClient(OpenSupplyManagerPacket.TYPE, OpenSupplyManagerPacket.STREAM_CODEC,
                 clientHandler(() -> NetworkClientHandlers::handleOpenSupplyManager));
         registrar.playToClient(OpenHubRaidRepairScreenPacket.TYPE, OpenHubRaidRepairScreenPacket.STREAM_CODEC,

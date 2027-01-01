@@ -21,7 +21,9 @@ public final class SpiritPoolVisuals {
         }
 
         BlockPos core = HubIslandGenerator.getSpiritPoolCorePos();
-        if (!level.hasChunkAt(core)) {
+        // The pool straddles four chunks. A remote turret withdrawal must not synchronously
+        // load its neighbours. The active core already retries the whole surface every 40 ticks.
+        if (!level.hasChunksAt(core.offset(-4, 0, -4), core.offset(4, 0, 4))) {
             return;
         }
 

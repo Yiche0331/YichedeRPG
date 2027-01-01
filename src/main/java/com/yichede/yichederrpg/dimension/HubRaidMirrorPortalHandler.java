@@ -5,12 +5,11 @@ import com.yichede.yichederrpg.blockentity.PsynergyTurretBlockEntity;
 import com.yichede.yichederrpg.hubraid.HubRaidManager;
 import com.yichede.yichederrpg.platform.RpgPlayerBridge;
 import com.yichede.yichederrpg.registry.ModBlocks;
-import com.yichede.yichederrpg.registry.ModParticles;
+import com.yichede.yichederrpg.network.packet.SyncHubPortalPacket;
+import com.yichede.yichederrpg.platform.RpgNetworkBridge;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +33,12 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @EventBusSubscriber(modid = YiCheDeRPG.MOD_ID)
 public final class HubRaidMirrorPortalHandler {
@@ -43,11 +47,7 @@ public final class HubRaidMirrorPortalHandler {
     private static final int ENTER_PORTAL_COOLDOWN_TICKS = 20;
     private static final int RETURN_PORTAL_COOLDOWN_TICKS = 6;
     private static final int CLOSED_MESSAGE_COOLDOWN_TICKS = 80;
-    private static final DustParticleOptions OPEN_DUST = new DustParticleOptions(0x9DEFFF, 1.25F);
-    private static final DustParticleOptions MIRROR_DUST = new DustParticleOptions(0xBB76FF, 1.15F);
-    private static final DustParticleOptions PORTAL_CORE_DUST = new DustParticleOptions(0xF4FFFF, 1.05F);
-    private static final DustParticleOptions PORTAL_DEEP_DUST = new DustParticleOptions(0x7234FF, 1.2F);
-    private static final DustParticleOptions DORMANT_DUST = new DustParticleOptions(0x5D7080, 0.85F);
+    private static final Map<UUID, SyncHubPortalPacket> VIEWERS = new HashMap<>();
 
     private HubRaidMirrorPortalHandler() {
     }
@@ -57,7 +57,7 @@ public final class HubRaidMirrorPortalHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (!(player.level() instanceof ServerLevel level)) {
+        if (!(player.level() instanceof ServerLevel level) || !ModDimensions.isRPGHubLike(level)) {
             return;
         }
         PortalLayout portal = activePortal(level.getServer());
@@ -86,13 +86,52 @@ public final class HubRaidMirrorPortalHandler {
         if (!(event.getLevel() instanceof ServerLevel level) || !ModDimensions.isRPGHubLike(level)) {
             return;
         }
-        if (level.getGameTime() % 8L != 0L) {
-            return;
-        }
+        if (level.players().isEmpty() || level.getGameTime() % 8L != 0L) return;
         PortalLayout portal = activePortal(level.getServer());
-        if (isFrameComplete(level, portal)) {
-            renderPortal(level, HubRaidManager.isPortalOpen(level.getServer()), portal);
+        SyncHubPortalPacket state = null;
+        for (ServerPlayer player : level.players()) {
+            UUID id = player.getUUID();
+            if (portal.center().closerToCenterThan(player.position(), SyncHubPortalPacket.RANGE)) {
+                if (state == null) {
+                    boolean visible = isFrameComplete(level, portal);
+                    state = new SyncHubPortalPacket(portal.center(), portal.widthAxis() == Direction.Axis.Z,
+                            ModDimensions.isRPGHubMirror(level), visible,
+                            visible && HubRaidManager.isPortalOpen(level.getServer()));
+                }
+                if (state.visible()) {
+                    if (!state.equals(VIEWERS.put(id, state))) RpgNetworkBridge.sendToPlayer(player, state);
+                    continue;
+                }
+            }
+            var old = VIEWERS.remove(id);
+            if (old != null) RpgNetworkBridge.sendToPlayer(player,
+                    new SyncHubPortalPacket(old.center(), old.axisZ(), old.mirror(), false, false));
         }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) VIEWERS.remove(player.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) VIEWERS.remove(player.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) VIEWERS.remove(player.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) VIEWERS.remove(player.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onStop(ServerStoppedEvent event) {
+        VIEWERS.clear();
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -348,13 +387,6 @@ public final class HubRaidMirrorPortalHandler {
         return portal.widthAxis() == Direction.Axis.Z ? 90.0F : 180.0F;
     }
 
-    private static Vec3 portalPoint(PortalLayout portal, double horizontal, double y, double depth) {
-        BlockPos center = portal.center();
-        return portal.widthAxis() == Direction.Axis.Z
-                ? new Vec3(center.getX() + 0.5D + depth, y, center.getZ() + 0.5D + horizontal)
-                : new Vec3(center.getX() + 0.5D + horizontal, y, center.getZ() + 0.5D + depth);
-    }
-
     private static AABB portalInterior(PortalLayout portal) {
         BlockPos center = portal.center();
         if (portal.widthAxis() == Direction.Axis.Z) {
@@ -367,90 +399,6 @@ public final class HubRaidMirrorPortalHandler {
                 center.getX() - 1.0D, center.getY() - 1.0D, center.getZ() + 0.18D,
                 center.getX() + 2.0D, center.getY() + 3.0D, center.getZ() + 0.82D
         );
-    }
-
-    private static void renderPortal(ServerLevel level, boolean open, PortalLayout portal) {
-        BlockPos center = portal.center();
-        long time = level.getGameTime();
-        DustParticleOptions dust = !open ? DORMANT_DUST : ModDimensions.isRPGHubMirror(level) ? MIRROR_DUST : OPEN_DUST;
-        int points = open ? 12 : 6;
-        for (int i = 0; i < points; i++) {
-            double angle = time * 0.055D + i * Math.PI * 2.0D / points;
-            double y = center.getY() + 0.5D + Math.sin(angle) * 1.62D;
-            Vec3 point = portalPoint(portal, Math.cos(angle) * 1.18D, y, 0.02D);
-            level.sendParticles(dust, point.x, point.y, point.z, 1, 0.018D, 0.018D, 0.018D, 0.0D);
-            if (open && i % 3 == 0) {
-                level.sendParticles(ParticleTypes.REVERSE_PORTAL, point.x, point.y, point.z,
-                        1, 0.05D, 0.08D, 0.05D, 0.02D);
-            }
-        }
-        if (open) {
-            renderPortalCurtain(level, portal, time);
-            renderPortalHelix(level, portal, time, dust);
-            renderPortalCore(level, portal, time);
-        } else if (time % 24L == 0L) {
-            Vec3 middle = portalPoint(portal, 0.0D, center.getY() + 0.5D, 0.02D);
-            level.sendParticles(ParticleTypes.SMOKE, middle.x, middle.y, middle.z,
-                    2, 0.28D, 0.45D, 0.02D, 0.01D);
-        }
-    }
-
-    private static void renderPortalCurtain(ServerLevel level, PortalLayout portal, long time) {
-        BlockPos center = portal.center();
-        int phase = (int) (time / 3L);
-        for (int col = 0; col < 5; col++) {
-            double tx = col / 4.0D;
-            double horizontal = -1.05D + tx * 2.1D;
-            for (int row = 0; row < 7; row++) {
-                if (((col + row + phase) & 1) != 0) {
-                    continue;
-                }
-                double ty = row / 6.0D;
-                double y = center.getY() + 0.5D - 1.25D + ty * 2.9D;
-                double wave = Math.sin(time * 0.13D + col * 0.82D + row * 0.37D) * 0.055D;
-                DustParticleOptions curtainDust = ((col + row) % 3 == 0)
-                        ? PORTAL_CORE_DUST
-                        : ((col + row) % 2 == 0 ? OPEN_DUST : PORTAL_DEEP_DUST);
-                Vec3 point = portalPoint(portal, horizontal + wave, y, 0.02D + wave * 0.35D);
-                level.sendParticles(curtainDust, point.x, point.y, point.z,
-                        1, 0.012D, 0.018D, 0.012D, 0.0D);
-            }
-        }
-    }
-
-    private static void renderPortalHelix(ServerLevel level, PortalLayout portal, long time, DustParticleOptions accentDust) {
-        BlockPos center = portal.center();
-        for (int i = 0; i < 10; i++) {
-            double t = i / 9.0D;
-            double y = center.getY() + 0.5D - 1.15D + t * 3.0D;
-            double angle = time * 0.11D + i * 0.72D;
-            double radius = 0.20D + Math.sin(t * Math.PI) * 0.82D;
-            for (int side = 0; side < 2; side++) {
-                double a = angle + side * Math.PI;
-                Vec3 point = portalPoint(portal, Math.cos(a) * radius, y, 0.02D + Math.sin(a) * 0.045D);
-                level.sendParticles(side == 0 ? accentDust : PORTAL_CORE_DUST, point.x, point.y, point.z,
-                        1, 0.01D, 0.01D, 0.01D, 0.0D);
-            }
-        }
-    }
-
-    private static void renderPortalCore(ServerLevel level, PortalLayout portal, long time) {
-        BlockPos center = portal.center();
-        Vec3 middle = portalPoint(portal, 0.0D, center.getY() + 0.58D, 0.02D);
-        level.sendParticles(ParticleTypes.PORTAL, middle.x, middle.y, middle.z,
-                14, 0.58D, 0.98D, 0.045D, 0.04D);
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, middle.x, middle.y, middle.z,
-                8, 0.38D, 0.72D, 0.035D, 0.02D);
-        if (time % 6L == 0L) {
-            level.sendParticles(ModParticles.RPG_SPATIAL_RIFT.get(), middle.x, middle.y, middle.z,
-                    5, 0.18D, 0.38D, 0.02D, 0.01D);
-            level.sendParticles(ParticleTypes.END_ROD, middle.x, middle.y, middle.z,
-                    6, 0.30D, 0.54D, 0.035D, 0.012D);
-        }
-        if (time % 15L == 0L) {
-            level.sendParticles(ParticleTypes.WITCH, middle.x, middle.y, middle.z,
-                    7, 0.42D, 0.82D, 0.035D, 0.018D);
-        }
     }
 
     private record PortalLayout(BlockPos center, Direction.Axis widthAxis) {

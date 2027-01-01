@@ -1,6 +1,7 @@
 package com.yichede.yichederrpg.dungeon;
 
 import com.mojang.serialization.DataResult;
+import com.yichede.yichederrpg.dimension.ConstantBiome;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.yichede.yichederrpg.dungeon.DungeonManager.DungeonType;
@@ -49,12 +50,12 @@ public final class ArenaChunkGenerator extends FlatLevelSource {
 
     private final Arena arena;
     private final ArenaBlueprint blueprint;
-    private final DungeonChunkGenerator.ConstantBiome biome;
+    private final ConstantBiome biome;
 
     private ArenaChunkGenerator(FlatLevelGeneratorSettings settings, Arena arena) {
         super(settings);
         this.arena = arena;
-        this.biome = new DungeonChunkGenerator.ConstantBiome(settings.getBiome());
+        this.biome = new ConstantBiome(settings.getBiome());
         // Compile once during dimension decode, never in the first entry or pool tick.
         this.blueprint = ArenaBlueprint.of(arena == Arena.HERB_REALM ? DungeonType.HERB_REALM : DungeonType.ANCIENT_CAVE);
     }

@@ -1,6 +1,7 @@
 package com.yichede.yichederrpg.block;
 
 import com.yichede.yichederrpg.blockentity.PsynergyTurretBlockEntity;
+import com.yichede.yichederrpg.hubraid.HubRaidManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -72,7 +73,14 @@ public class PsynergyTurretBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moved) {
+        super.onPlace(state, level, pos, previous, moved);
+        if (level instanceof ServerLevel server) HubRaidManager.checkDefenseAfterEvent(server, pos);
+    }
+
+    @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        HubRaidManager.checkDefenseAfterEvent(level, pos);
         if (level.getBlockEntity(pos) instanceof PsynergyTurretBlockEntity turret) {
             Containers.dropContents(level, pos, turret);
         }

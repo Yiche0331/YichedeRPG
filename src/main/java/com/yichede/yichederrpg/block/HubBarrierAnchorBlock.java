@@ -45,6 +45,18 @@ public class HubBarrierAnchorBlock extends Block {
     }
 
     @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moved) {
+        super.onPlace(state, level, pos, previous, moved);
+        if (level instanceof ServerLevel server) HubRaidManager.checkDefenseAfterEvent(server, pos);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
+        HubRaidManager.checkDefenseAfterEvent(level, pos);
+        super.affectNeighborsAfterRemoval(state, level, pos, moved);
+    }
+
+    @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
         return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);

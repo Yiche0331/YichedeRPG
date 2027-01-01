@@ -40,6 +40,7 @@ public class SpiritPoolFrameBlock extends Block {
     }
 
     protected static boolean openNearbyPool(Level level, BlockPos pos, Player player) {
+        if (ModDimensions.isRPGHubMirror(level)) return false;
         BlockPos corePos = HubIslandGenerator.getSpiritPoolCorePos();
         if (level.dimension() == ModDimensions.RPG_HUB_LEVEL && pos.distSqr(corePos) <= 100.0D
                 && level.getBlockEntity(corePos) instanceof SpiritPoolBlockEntity pool) {

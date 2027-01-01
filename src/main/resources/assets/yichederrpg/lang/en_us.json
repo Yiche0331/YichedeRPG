@@ -850,6 +850,16 @@
   "npc.yichederrpg.hunter_instructor": "Hunter Instructor",
   "npc.yichederrpg.mage_instructor": "Mage Instructor",
   "sign.yichederrpg.loot_chest": "戰利品箱",
+  "sign.yichederrpg.court.north": "N  Guild Hall",
+  "sign.yichederrpg.court.south": "S  Animal Dock",
+  "sign.yichederrpg.court.east": "E  Herb Market",
+  "sign.yichederrpg.court.west": "W  Moon Lake",
+  "sign.yichederrpg.court.floor1": "1F  Quests",
+  "sign.yichederrpg.court.floor2": "2F  Workshop",
+  "sign.yichederrpg.court.floor3": "3F  Dungeons",
+  "sign.yichederrpg.court.floor4": "4F  Party & Skills",
+  "sign.yichederrpg.court.beyond": "Pool & Portal",
+  "sign.yichederrpg.court.arena": "Arena Bridge",
   "sign.yichederrpg.trash_can": "垃圾桶",
   "item.yichederrpg.starter_leather_helmet": "新手．皮革頭盔",
   "item.yichederrpg.starter_leather_chestplate": "新手．皮革胸甲",
@@ -1799,6 +1809,9 @@
   ,"tooltip.yichederrpg.alchemy_pill.detail.nine_turn_revival_pill": "When taking lethal damage, keeps 1 health and restores %s%% max health; this effect is consumed."
   ,"sign.yichederrpg.spirit_pool": "Spirit Pool"
   ,"sign.yichederrpg.dormant_chaos_tree": "Dormant Chaos Tree Core"
+  ,"sign.yichederrpg.grove.title": "Chaos Fruit Tree"
+  ,"sign.yichederrpg.grove.use": "Right-click"
+  ,"sign.yichederrpg.grove.target": "core or roots"
   ,"sign.yichederrpg.herb_garden": "Herb Garden"
   ,"entity.yichederrpg.nest_rift": "Monster Nest Rift"
   ,"entity.yichederrpg.nest_core": "Nest Core"

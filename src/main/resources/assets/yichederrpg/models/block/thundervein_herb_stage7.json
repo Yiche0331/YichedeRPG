@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/thundervein_herb_fork", "textures": { "crop": "yichederrpg:block/thundervein_herb_stage7" } }
+{"parent":"yichederrpg:block/thundervein_herb_fork"}

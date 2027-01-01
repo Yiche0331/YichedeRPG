@@ -1,0 +1,6 @@
+{
+  "parent": "yichederrpg:block/chaos_fruit_tree_log",
+  "textures": {
+    "side": "yichederrpg:block/chaos_grove/grain"
+  }
+}

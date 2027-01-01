@@ -8,7 +8,7 @@
 
 1. 建構時由 `core/ContentBootstrap` 掛上註冊表、能力和屬性。註冊時機不能移到 common setup，
    也不能以玩法開關移除既有 ID。用戶端專用登錄限實體用戶端執行。
-2. `network/ModNetworking` 依原順序呼叫九組封包，協定 7（批次戰鬥特效）。戰艦仍由
+2. `network/ModNetworking` 依原順序呼叫九組封包，協定 8（新增空島傳送門狀態）。戰艦仍由
    `warship/network/WarshipNetworking` 負責，協定 2。變更編解碼、方向或版本時，同步檢查兩端與
    `NetworkRegistrationTest`。請勿把用戶端類別提早載入專用伺服器。
 3. Common setup 的排程工作呼叫 `core/ModuleManager`。先檢查重複、缺少與循環相依，

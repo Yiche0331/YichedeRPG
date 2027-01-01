@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/embercap_fungus_stage3" } }
+{"parent":"yichederrpg:block/embercap_fungus","textures":{"crop":"yichederrpg:block/herbs/embercap_fungus/3"}}

@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/embercap_fungus_cap", "textures": { "crop": "yichederrpg:block/embercap_fungus_stage7" } }
+{"parent":"yichederrpg:block/embercap_fungus_cap"}

@@ -1,6 +1,142 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "yichederrpg:block/windbreath_herb"
+  "parent": "yichederrpg:block/windbreath_herb_stage7",
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        8.737,
+        -14,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -12,
+        -44,
+        -5
+      ],
+      "translation": [
+        -0.55,
+        3.58,
+        -3.35
+      ],
+      "scale": [
+        0.385,
+        0.385,
+        0.385
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -12,
+        -14,
+        -5
+      ],
+      "translation": [
+        -0.55,
+        3.58,
+        -3.35
+      ],
+      "scale": [
+        0.385,
+        0.385,
+        0.385
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        80,
+        -27,
+        2
+      ],
+      "translation": [
+        0,
+        2.8,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.39,
+        0.39
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        80,
+        3,
+        2
+      ],
+      "translation": [
+        0,
+        2.8,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.39,
+        0.39
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        12,
+        -7
+      ],
+      "translation": [
+        0,
+        3.45,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -8.737,
+        166,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.88,
+        0.88,
+        0.88
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        -8.737,
+        166,
+        0
+      ],
+      "translation": [
+        0,
+        0.35,
+        0
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    }
   }
 }

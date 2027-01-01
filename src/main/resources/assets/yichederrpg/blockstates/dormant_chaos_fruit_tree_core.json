@@ -14,7 +14,7 @@
     },
     {
       "when": { "grown": "false", "awakened": "true", "vital": "false", "wild": "false" },
-      "apply": { "model": "yichederrpg:block/dormant_chaos_fruit_tree_core" }
+      "apply": { "model": "yichederrpg:block/fading_chaos_fruit_tree_core" }
     },
     {
       "when": { "grown": "false", "awakened": "false", "wild": "false" },

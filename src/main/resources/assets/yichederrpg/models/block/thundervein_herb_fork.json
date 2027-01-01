@@ -1,33 +1,137 @@
 {
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
-  "textures": { "particle": "#crop" },
+  "textures": {
+    "particle": "#crop",
+    "crop": "yichederrpg:block/herbs/thundervein_herb/7",
+    "side": "yichederrpg:block/herbs/thundervein_herb/side",
+    "crown": "yichederrpg:block/herbs/thundervein_herb/crown"
+  },
   "elements": [
     {
-      "from": [2, -1, 8], "to": [14, 19, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 22.5, "rescale": true },
-      "shade": false,
+      "name": "thundervein_herb",
+      "from": [
+        0.35,
+        -1,
+        8
+      ],
+      "to": [
+        15.65,
+        15,
+        8
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 14,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [0, 0, 16, 16], "texture": "#crop" },
-        "south": { "uv": [16, 0, 0, 16], "texture": "#crop" }
+        "south": {
+          "texture": "#crop",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#crop",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [2, -1, 8], "to": [14, 19, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": -22.5, "rescale": true },
-      "shade": false,
+      "name": "profile",
+      "from": [
+        8,
+        -1,
+        1
+      ],
+      "to": [
+        8,
+        15,
+        15
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 11,
+        "origin": [
+          8,
+          -1,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [16, 0, 0, 16], "texture": "#crop" },
-        "south": { "uv": [0, 0, 16, 16], "texture": "#crop" }
+        "east": {
+          "texture": "#side",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [4, 2, 8], "to": [12, 18, 8],
-      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": true },
-      "shade": false,
+      "name": "crown",
+      "from": [
+        3,
+        3.15,
+        3.5
+      ],
+      "to": [
+        13,
+        3.15,
+        12.5
+      ],
+      "rotation": {
+        "axis": "x",
+        "angle": 5,
+        "origin": [
+          8,
+          3.15,
+          8
+        ]
+      },
       "faces": {
-        "north": { "uv": [2, 0, 14, 16], "texture": "#crop" },
-        "south": { "uv": [14, 0, 2, 16], "texture": "#crop" }
+        "up": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#crown",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
       }
     }
   ]

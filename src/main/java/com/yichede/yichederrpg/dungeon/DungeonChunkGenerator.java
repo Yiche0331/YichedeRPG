@@ -17,16 +17,14 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import com.yichede.yichederrpg.dimension.ConstantBiome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
-import net.minecraft.world.level.chunk.PalettedContainerRO;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseColumn;
@@ -80,15 +78,6 @@ public final class DungeonChunkGenerator extends NoiseBasedChunkGenerator {
     private static boolean closeToArena(Frame f, ChunkPos p) {
         return Math.abs(p.getMinBlockX() + 8 - f.x()) <= DragonArena.EXTENT + 8
                 && Math.abs(p.getMinBlockZ() + 8 - f.z()) <= DragonArena.EXTENT + 8;
-    }
-
-    record ConstantBiome(Holder<Biome> biome) implements BiomeResolver, NoiseBiomeResolver {
-        @Override public Holder<Biome> getBiome(int x, int y, int z) { return biome; }
-        @Override public Holder<Biome> getNoiseBiome(int x, int y, int z) { return biome; }
-        @Override public PalettedContainer<Holder<Biome>> fillSection(PalettedContainerRO<Holder<Biome>> old,
-                                                                      int x, int y, int z) {
-            return old.recreate(biome, 0);
-        }
     }
 
     @Override public CompletableFuture<ChunkAccess> createNoiseBiomes(RandomState state, Blender blender,

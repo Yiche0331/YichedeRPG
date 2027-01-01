@@ -1,8 +1,13 @@
 package com.yichede.yichederrpg.firearm;
 
 import com.google.gson.*;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.resources.model.cuboid.CuboidModel;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Vector3f;
 import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.nio.file.*;
 import java.util.*;
 
@@ -11,6 +16,47 @@ public final class RemainingVisualTest {
     static void require(boolean v,String m){if(!v)throw new AssertionError(m);}
     static JsonObject read(Path p)throws Exception{return JsonParser.parseString(Files.readString(p)).getAsJsonObject();}
     static String rounded(JsonArray a){var v=new ArrayList<Double>();for(var n:a)v.add(Math.round(n.getAsDouble()*100)/100.0);return v.toString();}
+    static JsonObject harvestPoses(CuboidModel model,List<Vector3f> points,String id){
+        var poses=new JsonObject();
+        for(var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                ItemDisplayContext.FIRST_PERSON_LEFT_HAND,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                ItemDisplayContext.THIRD_PERSON_LEFT_HAND,ItemDisplayContext.GROUND,ItemDisplayContext.FIXED,ItemDisplayContext.ON_SHELF)){
+            var transform=model.transforms().getTransform(context);
+            require(transform!=ItemTransform.NO_TRANSFORM,"missing harvest pose "+context);
+            var stack=new PoseStack();
+            transform.apply(context.leftHand(),stack.last());
+            var matrix=stack.last().pose();
+            var min=new Vector3f(Float.POSITIVE_INFINITY);var max=new Vector3f(Float.NEGATIVE_INFINITY);
+            for(var p:points){
+                var v=matrix.transformPosition(new Vector3f(p).div(16)).mul(16);
+                require(v.isFinite(),"finite pose "+context);
+                if(context.firstPerson()){
+                    // 26.4.1 FirstPersonHandsAndItemsRenderer at rest, vanilla 70 degree vertical HUD FOV.
+                    int hand=context.leftHand()?-1:1;
+                    double halfHeight=(.72-v.z/16)*Math.tan(Math.toRadians(35));
+                    double y=(v.y/16-.52)/halfHeight;
+                    require(y>-.95 && y<-.05,id+" outside idle vertical framing "+context+" "+y);
+                    for(double aspect:new double[]{4.0/3,16.0/9}){
+                        double x=(hand*v.x/16+.56)/(halfHeight*aspect);
+                        require(x>.2 && x<.96,id+" outside idle side framing "+context+" "+x);
+                    }
+                }
+                min.min(v);max.max(v);
+            }
+            if(context==ItemDisplayContext.GUI){
+                require(min.x>=-7.95&&min.y>=-7.95&&max.x<=7.95&&max.y<=7.95,id+" clips slot "+min+" "+max);
+                float minHeight=id.equals("chaos_dao_fruit")?12:10;
+                require(max.y-min.y>minHeight && max.x-min.x>9,id+" must fill the slot "+min+" "+max);
+            }
+            if(context.firstPerson()||context==ItemDisplayContext.THIRD_PERSON_LEFT_HAND||context==ItemDisplayContext.THIRD_PERSON_RIGHT_HAND){
+                var extent=new Vector3f(max).sub(min);
+                float length=extent.get(extent.maxComponent());
+                require(length>4 && length<9,id+" hand size "+context);
+            }
+            poses.add(context.getSerializedName(),new Gson().toJsonTree(matrix.get(new float[16])));
+        }
+        return poses;
+    }
     public static void main(String[] args)throws Exception{
         Path assets=Path.of("build/resources/main/assets/yichederrpg");
         var manifest=read(Path.of("scripts/remaining-remake-manifest.json"));
@@ -18,6 +64,7 @@ public final class RemainingVisualTest {
         Set<String> expected=new HashSet<>(),seen=new HashSet<>();
         for(var raw:baseline.getAsJsonArray("items"))expected.add(raw.getAsJsonObject().get("id").getAsString());
         var structures=new LinkedHashMap<String,Set<String>>();var families=new HashMap<String,String>();
+        var herbs=new MedicinalHerbVisualTest();
         JsonArray output=new JsonArray();int count=0,cubes=0,preserved=0,eggs=0,books=0,papers=0;
         for(var raw:manifest.getAsJsonArray("items")){
             var row=raw.getAsJsonObject();String id=row.get("id").getAsString();require(seen.add(id),"duplicate "+id);
@@ -28,9 +75,13 @@ public final class RemainingVisualTest {
             }
             if(row.get("action").getAsString().equals("reviewed_preserved")){preserved++;require(row.has("reason")&&row.has("evidence")&&row.getAsJsonArray("preservedResources").size()>0,"preservation evidence "+id);continue;}
             count++;String path=row.get("modelPath").getAsString();var json=read(assets.resolve("models/"+path+".json"));
-            CuboidModel.GSON.fromJson(json,CuboidModel.class);
+            var model=CuboidModel.GSON.fromJson(json,CuboidModel.class);
             var item=read(assets.resolve("items/"+id+".json")).getAsJsonObject("model");
             require(item.get("type").getAsString().equals("minecraft:model")&&item.get("model").getAsString().equals("yichederrpg:item/"+id),"active inventory reference "+id);
+            if("medicinal_crop".equals(row.get("scope").getAsString())){
+                var herb=herbs.check(assets,row,json,model);
+                cubes+=row.get("cubes").getAsInt();output.add(herb);continue;
+            }
             if(row.get("generated").getAsBoolean()){
                 boolean paper=row.get("materialScheme").getAsString().equals("ink_on_fibrous_paper");
                 if(paper){
@@ -70,17 +121,37 @@ public final class RemainingVisualTest {
                 require(read(assets.resolve("models/item/"+id+".json")).get("parent").getAsString().equals("yichederrpg:"+path),"item/block wiring "+id);
                 require(Files.readString(assets.resolve("blockstates/"+id+".json")).contains("yichederrpg:"+path),"blockstate wiring "+id);
             }
-            require(json.getAsJsonObject("textures").get("surface").getAsString().equals("yichederrpg:item/remaining_surface/"+id),"material wiring "+id);
-            var png=ImageIO.read(assets.resolve("textures/item/remaining_surface/"+id+".png").toFile());require(png.getWidth()==128&&png.getHeight()==128,"per-object detailed atlas size "+id);
+            boolean fruit=id.equals("chaos_dao_fruit");
+            if(fruit){
+                var states=read(assets.resolve("blockstates/chaos_dao_fruit_block.json")).getAsJsonObject("variants");
+                String ripe=states.getAsJsonObject("mature=true").get("model").getAsString();
+                require(ripe.equals("yichederrpg:"+row.get("parent").getAsString()) && ripe.equals(String.valueOf(model.parent()))
+                        && !ripe.equals(states.getAsJsonObject("mature=false").get("model").getAsString()),"harvest must use ripe fruit");
+                require(model.geometry()==null && !json.has("textures") && model.transforms()!=null,"inherit the entire fruit, not a copy");
+                json=read(assets.resolve("models/"+row.get("parent").getAsString()+".json"));
+                require(CuboidModel.GSON.fromJson(json,CuboidModel.class).geometry()!=null,"ripe geometry");
+            }
+            int size=fruit?16:128;
+            var materials=new HashMap<String,BufferedImage>();
+            var slots=fruit?Map.of("fruit","block/chaos_grove/ripe","stem","block/chaos_grove/bark",
+                    "tip","block/chaos_grove/gold","leaf","block/chaos_grove/sepal"):Map.of("surface","item/remaining_surface/"+id);
+            for(var slot:slots.entrySet()){
+                require(json.getAsJsonObject("textures").get(slot.getKey()).getAsString().equals("yichederrpg:"+slot.getValue()),"material wiring "+id);
+                var png=ImageIO.read(assets.resolve("textures/"+slot.getValue()+".png").toFile());
+                require(png.getWidth()==size&&png.getHeight()==size,"material size "+id);
+                materials.put("#"+slot.getKey(),png);
+            }
             int meshSize=json.getAsJsonArray("elements").size();require(meshSize>0&&meshSize<=60&&meshSize==row.get("cubes").getAsInt(),"mesh budget "+id);
             Set<String> primitives=new HashSet<>();families.put(id,row.get("family").getAsString());
             for(var eRaw:json.getAsJsonArray("elements")){
                 var e=eRaw.getAsJsonObject();cubes++;primitives.add(rounded(e.getAsJsonArray("from"))+"/"+rounded(e.getAsJsonArray("to"))+"/"+e.get("rotation"));
                 for(int a=0;a<3;a++)require(e.getAsJsonArray("to").get(a).getAsDouble()>e.getAsJsonArray("from").get(a).getAsDouble(),"positive volume "+id);
                 for(var fRaw:e.getAsJsonObject("faces").asMap().values()){
-                    var f=fRaw.getAsJsonObject();require(f.get("texture").getAsString().equals("#surface"),"face texture "+id);var uv=f.getAsJsonArray("uv");
-                    int x0=(int)(uv.get(0).getAsDouble()*8),y0=(int)(uv.get(1).getAsDouble()*8),x1=(int)(uv.get(2).getAsDouble()*8),y1=(int)(uv.get(3).getAsDouble()*8);
-                    require(x0>=0&&y0>=0&&x1<=128&&y1<=128&&x1>x0&&y1>y0,"UV bounds "+id);
+                    var f=fRaw.getAsJsonObject();var png=materials.get(f.get("texture").getAsString());require(png!=null,"face texture "+id);var uv=f.getAsJsonArray("uv");
+                    double scale=size/16.0;
+                    int x0=(int)Math.floor(uv.get(0).getAsDouble()*scale),y0=(int)Math.floor(uv.get(1).getAsDouble()*scale);
+                    int x1=(int)Math.ceil(uv.get(2).getAsDouble()*scale),y1=(int)Math.ceil(uv.get(3).getAsDouble()*scale);
+                    require(x0>=0&&y0>=0&&x1<=size&&y1<=size&&x1>x0&&y1>y0,"UV bounds "+id);
                     Set<Integer> colors=new HashSet<>();for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++){int c=png.getRGB(x,y);require((c>>>24)==255,"opaque atlas "+id);colors.add(c);}require(colors.size()>1,"non-flat material "+id);
                 }
             }
@@ -95,9 +166,12 @@ public final class RemainingVisualTest {
                 double depth=points.stream().mapToDouble(v->v.z).max().orElseThrow()-points.stream().mapToDouble(v->v.z).min().orElseThrow();require(depth<.3,"thin loose page "+id);
                 require(json.getAsJsonArray("elements").asList().stream().map(e->e.getAsJsonObject().get("name").getAsString()).noneMatch(n->n.contains("frame")||n.contains("rod")),"no framed page "+id);
             }
-            var exported=row.deepCopy();exported.add("faces",faces);output.add(exported);
+            var exported=row.deepCopy();exported.add("faces",faces);
+            if(fruit)exported.add("poses",harvestPoses(model,points,id));
+            output.add(exported);
         }
-        require(seen.equals(expected)&&count==113&&preserved==194&&eggs==15&&books==1&&papers==13,"84 native models + 15 pixel eggs + one pixel book + 13 paper items; retain 194 earlier decisions and retire merged workstation");
+        herbs.finish();
+        require(seen.equals(expected)&&count==125&&preserved==182&&eggs==15&&books==1&&papers==13,"96 native models + 15 pixel eggs + one pixel book + 13 paper items; retain 182 earlier decisions and retire merged workstation");
         double maxOverlap=0;String pair="";
         for(var a:structures.entrySet())for(var b:structures.entrySet())if(a.getKey().compareTo(b.getKey())<0&&!families.get(a.getKey()).equals(families.get(b.getKey()))){
             double overlap=LightCharmVisualTest.overlap(a.getValue(),b.getValue());if(overlap>maxOverlap){maxOverlap=overlap;pair=a.getKey()+" / "+b.getKey();}require(overlap<.55,"shared scaffold outside declared series: "+a.getKey()+" / "+b.getKey()+" "+overlap);
@@ -105,6 +179,6 @@ public final class RemainingVisualTest {
         // The multitile teleporter still renders its original center/floor; only its inventory thumbnail is replaced.
         for(String id:List.of("psynergy_teleport_array","broken_psynergy_teleport_array"))require(read(assets.resolve("models/block/"+id+".json")).has("parent"),"retain tiled teleporter "+id);
         Files.createDirectories(Path.of("build/reports"));Files.writeString(Path.of("build/reports/remaining-visuals.json"),new Gson().toJson(output));
-        System.out.println("PASS: "+count+" remade assets / "+cubes+" cuboids; 194 preservation records; native model, active references, rotated bounds, UV and material checks; max cross-family overlap="+maxOverlap+" ("+pair+")");
+        System.out.println("PASS: "+count+" remade assets / "+cubes+" model elements; 182 preservation records; native model, active references, rotated bounds, UV and material checks; max cross-family overlap="+maxOverlap+" ("+pair+")");
     }
 }

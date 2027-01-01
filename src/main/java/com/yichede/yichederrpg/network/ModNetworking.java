@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 public class ModNetworking {
 
-    public static final String PROTOCOL_VERSION = "7";
+    public static final String PROTOCOL_VERSION = "8";
 
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {

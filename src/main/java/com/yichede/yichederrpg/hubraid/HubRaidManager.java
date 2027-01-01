@@ -102,6 +102,7 @@ public final class HubRaidManager {
     private static final int RAID_ACTIVITY_CHUNK_INTERVAL_TICKS = 20 * 5;
     private static final int PLAYER_AGGRO_TICKS = 20 * 12;
     private static final int PATH_UPDATE_INTERVAL_TICKS = 12;
+    private static final int MAX_PATH_REQUESTS_PER_TICK = 8;
     private static final int PATH_UPDATE_JITTER_TICKS = 8;
     private static final int MAX_LIVING_RAID_MOBS_BASE = 20;
     private static final int MAX_LIVING_RAID_MOBS_PER_DEFENDER = 8;
@@ -173,17 +174,20 @@ public final class HubRaidManager {
     private static final DustParticleOptions RAID_CORE_INNER_DUST = new DustParticleOptions(0xF7FFFF, 1.05F);
     private static final DustParticleOptions RAID_CORE_WOUNDED_DUST = new DustParticleOptions(0xB65CFF, 1.7F);
     private static final Random RANDOM = new Random();
-    private static final Set<BlockPos> DEFENSE_BLOCK_POSITIONS = new LinkedHashSet<>();
-    private static final Set<BlockPos> DIRTY_DEFENSE_POSITIONS = new LinkedHashSet<>();
+    private static RaidSpawnPlan spawnPlan;
+    private static final TurretVolley TURRETS = new TurretVolley();
+    private static final HubDefenseIndex DEFENSE = new HubDefenseIndex();
+    private static final LinkedHashSet<BlockPos> DIRTY_DEFENSE_POSITIONS = new LinkedHashSet<>();
     private static final Set<BlockPos> DEFENSE_SCAN_FOUND_POSITIONS = new LinkedHashSet<>();
     private static final Set<UUID> RAID_MOB_IDS = new LinkedHashSet<>();
+    private static long pathBudgetTick = Long.MIN_VALUE;
+    private static int pathRequests;
     private static final Deque<Long> PENDING_RAID_CHUNKS = new ArrayDeque<>();
     private static final Set<Long> QUEUED_RAID_CHUNKS = new HashSet<>();
     private static boolean defenseRegistryInitialized;
     private static DefenseScan defenseScan, mirrorScan;
     private static DefenseChunkProbe.Pending defenseRequest = new DefenseChunkProbe.Pending();
     private static DefenseChunkProbe.Pending mirrorRequest = new DefenseChunkProbe.Pending();
-    private static final Set<BlockPos> BARRIER_ANCHORS = new HashSet<>();
     private static final Set<BlockPos> VERIFY_DEFENSE = new LinkedHashSet<>();
     private static long nextDefenseRegistryReconcileTick;
     private static long lastDefenseRegistryScanTick = Long.MIN_VALUE;
@@ -204,6 +208,15 @@ public final class HubRaidManager {
     @SubscribeEvent
     public static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         if (runtimeServer == event.getServer()) ensureRuntimeServer(null);
+    }
+
+    @SubscribeEvent
+    public static void onHomeUnload(net.neoforged.neoforge.event.level.ChunkEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel home && ModDimensions.isRPGHub(home)
+                && home.getServer() == runtimeServer && runtimeServer.isSameThread()
+                && event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk) {
+            DEFENSE.unloading(chunk);
+        }
     }
 
     @SubscribeEvent
@@ -820,7 +833,7 @@ public final class HubRaidManager {
             tickRaidChunkPreload(combat);
             updateRaidCoreBlock(combat, data);
             tickCombat(combat, hub, data, now);
-            maybeSync(server, combat, data, now);
+            if (data.active) maybeSync(server, combat, data, now);
             return;
         }
 
@@ -865,15 +878,16 @@ public final class HubRaidManager {
         }
         runtimeServer = server;
         occupiedLastTick = false;
-        DEFENSE_BLOCK_POSITIONS.clear();
+        DEFENSE.clear();
         DIRTY_DEFENSE_POSITIONS.clear();
         DEFENSE_SCAN_FOUND_POSITIONS.clear();
         RAID_MOB_IDS.clear();
+        pathBudgetTick = Long.MIN_VALUE;
+        pathRequests = 0;
         defenseRegistryInitialized = false;
         defenseScan = mirrorScan = null;
         defenseRequest = new DefenseChunkProbe.Pending();
         mirrorRequest = new DefenseChunkProbe.Pending();
-        BARRIER_ANCHORS.clear();
         VERIFY_DEFENSE.clear();
         nextDefenseRegistryReconcileTick = 0L;
         lastDefenseRegistryScanTick = Long.MIN_VALUE;
@@ -899,7 +913,9 @@ public final class HubRaidManager {
     }
 
     private static void syncMirrorDefenseIfDue(ServerLevel hub, ServerLevel combat, long now) {
-        if (!ModDimensions.isRPGHubMirror(combat) || now % MIRROR_DEFENSE_SYNC_INTERVAL_TICKS != 0L) {
+        int interval = !combat.players().isEmpty() && !DIRTY_DEFENSE_POSITIONS.isEmpty()
+                ? 5 : MIRROR_DEFENSE_SYNC_INTERVAL_TICKS;
+        if (!ModDimensions.isRPGHubMirror(combat) || now % interval != 0L) {
             return;
         }
         syncMirrorDefense(hub, combat);
@@ -910,26 +926,25 @@ public final class HubRaidManager {
             return;
         }
         ensureDefenseRegistry(hub, mirror);
-        if (DIRTY_DEFENSE_POSITIONS.isEmpty()) {
-            return;
-        }
-        for (BlockPos pos : List.copyOf(DIRTY_DEFENSE_POSITIONS)) {
-            BlockState realState = hub.getBlockState(pos);
-            BlockState mirrorState = mirror.getBlockState(pos);
-            recordAnchor(pos, realState);
-            boolean realDefense = isMirrorDefenseBlock(realState);
-            boolean mirrorDefense = isMirrorDefenseBlock(mirrorState);
-            if (realDefense) {
-                DEFENSE_BLOCK_POSITIONS.add(pos.immutable());
-                if (!mirrorState.equals(realState)) {
-                    mirror.setBlock(pos, realState, 3);
-                }
-            } else if (mirrorDefense) {
-                DEFENSE_BLOCK_POSITIONS.remove(pos);
+        if (DIRTY_DEFENSE_POSITIONS.isEmpty()) return;
+        // Only mirror confirmed block states. A missing home chunk is not evidence of removal.
+        // Rotate cold positions behind other work; a cold prefix must never starve a visible chunk.
+        int budget = Math.min(DIRTY_DEFENSE_POSITIONS.size(), 128);
+        for (int i = 0; i < budget; i++) {
+            BlockPos pos = DIRTY_DEFENSE_POSITIONS.removeFirst();
+            BlockState realState = DEFENSE.get(pos);
+            var chunk = mirror.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk == null || VERIFY_DEFENSE.contains(pos) || realState == null && !defenseRegistryInitialized) {
+                DIRTY_DEFENSE_POSITIONS.add(pos);
+                continue;
+            }
+            BlockState mirrorState = chunk.getBlockState(pos);
+            if (realState != null) {
+                if (mirrorState != realState) mirror.setBlock(pos, realState, 3);
+            } else if (isMirrorDefenseBlock(mirrorState)) {
                 mirror.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             }
         }
-        DIRTY_DEFENSE_POSITIONS.clear();
     }
 
     /** Place/break events can still be cancelled. Inspect their final states on the next turn. */
@@ -960,16 +975,12 @@ public final class HubRaidManager {
         }
         ensureRuntimeServer(level.getServer());
         BlockPos immutable = pos.immutable();
-        if (!isMirrorDefenseBlock(state) && !DEFENSE_BLOCK_POSITIONS.contains(immutable)
-                && !BARRIER_ANCHORS.contains(immutable) && !DEFENSE_SCAN_FOUND_POSITIONS.contains(immutable)) return;
-        recordAnchor(immutable, state);
         if (isMirrorDefenseBlock(state)) {
-            DEFENSE_BLOCK_POSITIONS.add(immutable);
-            if (defenseScan != null) {
-                DEFENSE_SCAN_FOUND_POSITIONS.add(immutable);
-            }
+            DEFENSE.set(immutable, state);
+            if (defenseScan != null) DEFENSE_SCAN_FOUND_POSITIONS.add(immutable);
         } else {
-            DEFENSE_BLOCK_POSITIONS.remove(immutable);
+            if (DEFENSE.get(immutable) == null && !DEFENSE_SCAN_FOUND_POSITIONS.contains(immutable)) return;
+            DEFENSE.remove(immutable);
             DEFENSE_SCAN_FOUND_POSITIONS.remove(immutable);
         }
         DIRTY_DEFENSE_POSITIONS.add(immutable);
@@ -991,14 +1002,12 @@ public final class HubRaidManager {
             var probe = new DefenseChunkProbe(hub, needed, defenseRequest, HubRaidManager::isMirrorDefenseBlock);
             if (!defenseScan.step(probe, pos -> {
                 DEFENSE_SCAN_FOUND_POSITIONS.add(pos);
-                DEFENSE_BLOCK_POSITIONS.add(pos);
+                DEFENSE.set(pos, probe.confirmedState(pos));
                 DIRTY_DEFENSE_POSITIONS.add(pos);
-                recordAnchor(pos, hub.getBlockState(pos));
             })) return;
-            for (BlockPos stale : List.copyOf(DEFENSE_BLOCK_POSITIONS)) {
+            for (BlockPos stale : DEFENSE.positions()) {
                 if (!DEFENSE_SCAN_FOUND_POSITIONS.contains(stale)) {
-                    DEFENSE_BLOCK_POSITIONS.remove(stale);
-                    BARRIER_ANCHORS.remove(stale);
+                    DEFENSE.remove(stale);
                     DIRTY_DEFENSE_POSITIONS.add(stale);
                 }
             }
@@ -1016,26 +1025,9 @@ public final class HubRaidManager {
         }
     }
 
-    private static void recordAnchor(BlockPos pos, BlockState state) {
-        if (state.is(ModBlocks.HUB_BARRIER_ANCHOR.get())) BARRIER_ANCHORS.add(pos.immutable());
-        else BARRIER_ANCHORS.remove(pos);
-    }
-
-    private static List<BlockPos> defenseBlockPositions(ServerLevel hub) {
-        ServerLevel mirror = hub.getServer().getLevel(ModDimensions.RPG_HUB_MIRROR_LEVEL);
-        ensureDefenseRegistry(hub, mirror);
-        List<BlockPos> result = new ArrayList<>();
-        for (BlockPos pos : List.copyOf(DEFENSE_BLOCK_POSITIONS)) {
-            BlockState current = hub.getBlockState(pos);
-            recordAnchor(pos, current);
-            if (isMirrorDefenseBlock(current)) {
-                result.add(pos);
-            } else {
-                DEFENSE_BLOCK_POSITIONS.remove(pos);
-                DIRTY_DEFENSE_POSITIONS.add(pos);
-            }
-        }
-        return result;
+    private static List<BlockPos> defenseBlockPositions(ServerLevel hub, List<Mob> targets) {
+        ensureDefenseRegistry(hub, hub.getServer().getLevel(ModDimensions.RPG_HUB_MIRROR_LEVEL));
+        return DEFENSE.nearbyTurrets(targets, TURRET_RANGE_SQR);
     }
 
     private static boolean isMirrorDefenseBlock(BlockState state) {
@@ -1104,6 +1096,8 @@ public final class HubRaidManager {
         }
         tickRaidMobs(hub, data, now);
         tickPsynergyTurrets(hub, defenseHub, data, now);
+        // Killing the boss in the volley synchronously settles and resets this raid.
+        if (!data.active) return;
 
         if (!data.coreExposed && data.shieldHealth <= 0) {
             exposeRaidCore(hub, data, now);
@@ -1118,6 +1112,13 @@ public final class HubRaidManager {
         if (now >= data.raidEndTick) {
             finishSuccess(hub, data, "守住半小時");
             return;
+        }
+        if (data.batchesRemaining > 0 && data.nextBatchTick > now && data.nextBatchTick - now <= 12) {
+            int count = batchSizeForWave(data.waveIndex, raidDefenderCount(hub));
+            // An approximate upper bound suffices for prefetch only; the due tick rechecks the roster.
+            if (RAID_MOB_IDS.size() + count <= maxLivingRaidMobs(hub)) {
+                prepareBatch(data, data.waveIndex, count, false).prefetch(hub, now);
+            }
         }
         if (data.nextBatchTick <= 0L || now >= data.nextBatchTick) {
             spawnNextBatchOrAdvance(hub, data, now);
@@ -1195,7 +1196,7 @@ public final class HubRaidManager {
         data.batchesRemaining = 0;
         data.raidInstanceId = data.raidInstanceId == Long.MAX_VALUE ? 1L : data.raidInstanceId + 1L;
         int baseShieldMax = 1_200 + poolLevel * 550;
-        int anchorBonus = Math.min(MAX_ANCHOR_BONUS_PERCENT, BARRIER_ANCHORS.size() * ANCHOR_BONUS_PERCENT);
+        int anchorBonus = Math.min(MAX_ANCHOR_BONUS_PERCENT, DEFENSE.anchorCount() * ANCHOR_BONUS_PERCENT);
         int upgradeBonus = Math.max(0, data.shieldUpgradeLevel) * SHIELD_UPGRADE_BONUS_PERCENT;
         data.shieldMax = baseShieldMax * 3 / 2 * (100 + upgradeBonus + anchorBonus) / 100;
         data.shieldHealth = data.shieldMax;
@@ -1275,6 +1276,7 @@ public final class HubRaidManager {
             resetSacrificeTracking(mob);
             resetRallyTracking(mob);
             mob.setTarget(null);
+            mob.getPersistentData().remove(NEXT_PATH_UPDATE_TICK_TAG);
             moveMobTowardRaidCore(hub, mob, core, now);
         }
 
@@ -1291,6 +1293,8 @@ public final class HubRaidManager {
 
     private static void pauseRaid(ServerLevel hub, HubRaidSavedData data) {
         if (!data.paused) {
+            TURRETS.resetVolley();
+            spawnPlan = null;
             data.paused = true;
             data.pauseStartTick = hub.getGameTime();
             freezeRaidMobs(hub, true);
@@ -1438,6 +1442,7 @@ public final class HubRaidManager {
         }
         if (shieldIntact && horizontalDistanceSqr(target.position(), Vec3.atCenterOf(shieldCenter())) < SHIELD_RADIUS_SQR) {
             if (mob.getTarget() == target) {
+                mob.getPersistentData().remove(NEXT_PATH_UPDATE_TICK_TAG);
                 mob.setTarget(null);
             }
             return false;
@@ -1445,6 +1450,7 @@ public final class HubRaidManager {
         resetSacrificeTracking(mob);
         resetRallyTracking(mob);
         if (mob.getTarget() != target) {
+            mob.getPersistentData().remove(NEXT_PATH_UPDATE_TICK_TAG);
             mob.setTarget(target);
         }
         if (shouldUpdateRaidPath(mob, now)) {
@@ -1479,6 +1485,7 @@ public final class HubRaidManager {
     private static void clearPlayerAggro(Mob mob) {
         mob.getPersistentData().remove(PLAYER_AGGRO_UUID_TAG);
         mob.getPersistentData().remove(PLAYER_AGGRO_UNTIL_TAG);
+        mob.getPersistentData().remove(NEXT_PATH_UPDATE_TICK_TAG);
         if (mob.getTarget() instanceof ServerPlayer) {
             mob.setTarget(null);
         }
@@ -1489,6 +1496,17 @@ public final class HubRaidManager {
         if (next > now) {
             return false;
         }
+        // A terrain loading ticket alone cannot advance navigation. Leave the request due
+        // so simulation resumption does not have to wait another full path interval.
+        if (!(mob.level() instanceof ServerLevel level) || !level.isPositionEntityTicking(mob.blockPosition())) {
+            return false;
+        }
+        if (pathBudgetTick != now) {
+            pathBudgetTick = now;
+            pathRequests = 0;
+        }
+        if (pathRequests >= MAX_PATH_REQUESTS_PER_TICK) return false;
+        pathRequests++;
         int jitter = Math.floorMod(mob.getId(), PATH_UPDATE_JITTER_TICKS);
         mob.getPersistentData().putLong(NEXT_PATH_UPDATE_TICK_TAG, now + PATH_UPDATE_INTERVAL_TICKS + jitter);
         return true;
@@ -2096,44 +2114,66 @@ public final class HubRaidManager {
         );
     }
 
+    private static int raidDirection(HubRaidSavedData data) {
+        if (data.raidDirection < 0 || data.raidDirection > 3) {
+            data.raidDirection = RANDOM.nextInt(4);
+            data.setDirty();
+        }
+        return data.raidDirection;
+    }
+
+    private static RaidSpawnPlan prepareBatch(HubRaidSavedData data, int wave, int count, boolean boss) {
+        int direction = raidDirection(data);
+        if (spawnPlan == null || spawnPlan.wave != wave || spawnPlan.direction != direction
+                || spawnPlan.count != count || spawnPlan.boss != boss) {
+            spawnPlan = new RaidSpawnPlan(wave, direction, count, boss, RANDOM);
+        }
+        return spawnPlan;
+    }
+
     private static void spawnNextBatchOrAdvance(ServerLevel hub, HubRaidSavedData data, long now) {
         if (data.waveIndex <= 0) {
             data.waveIndex = 1;
             data.batchesRemaining = batchesForWave(1);
         }
-        if (data.batchesRemaining <= 0) {
-            if (data.waveIndex >= TOTAL_WAVES) {
-                data.nextBatchTick = now + FINAL_BATCH_INTERVAL_TICKS;
-                data.setDirty();
-                return;
-            }
-            if (countLivingRaidMobs(hub) > 0) {
-                data.nextBatchTick = now + 40L;
-                data.setDirty();
-                return;
-            }
-            data.waveIndex++;
-            data.batchesRemaining = batchesForWave(data.waveIndex);
-            if (data.waveIndex == TOTAL_WAVES && !data.bossSpawned) {
-                spawnBoss(hub, data);
-            }
-        }
-
-        int living = countLivingRaidMobs(hub);
-        int planned = batchSizeForWave(data.waveIndex, raidDefenderCount(hub));
-        if (living + planned > maxLivingRaidMobs(hub)) {
-            data.nextBatchTick = now + 40L;
+        boolean advance = data.batchesRemaining <= 0;
+        if (advance && data.waveIndex >= TOTAL_WAVES) {
+            data.nextBatchTick = now + FINAL_BATCH_INTERVAL_TICKS;
             data.setDirty();
             return;
         }
-
-        spawnBatch(hub, data, planned);
+        int living = countLivingRaidMobs(hub);
+        int wave = advance ? data.waveIndex + 1 : data.waveIndex;
+        int planned = batchSizeForWave(wave, raidDefenderCount(hub));
+        if ((advance && living > 0) || living + planned > maxLivingRaidMobs(hub)) {
+            data.nextBatchTick = now + 40L;
+            data.setDirty();
+            spawnPlan = null;
+            return;
+        }
+        boolean boss = advance && wave == TOTAL_WAVES && !data.bossSpawned;
+        RaidSpawnPlan plan = prepareBatch(data, wave, planned, boss);
+        BlockPos[] positions = new BlockPos[planned + (boss ? 1 : 0)];
+        boolean ready = true;
+        for (int i = 0; i < positions.length; i++) {
+            positions[i] = findSpawnPos(hub, plan.columns(i), plan);
+            if (positions[i] == null) ready = false;
+        }
+        if (!ready) return;
+        // Commit the wave only when all destinations are ready, so no retries duplicate a boss.
+        spawnPlan = null;
+        if (advance) {
+            data.waveIndex = wave;
+            data.batchesRemaining = batchesForWave(wave);
+            if (boss) spawnBoss(hub, data, true, positions[planned]);
+        }
+        spawnBatch(hub, data, planned, positions);
         data.batchesRemaining--;
-        data.nextBatchTick = now + (data.waveIndex >= TOTAL_WAVES ? FINAL_BATCH_INTERVAL_TICKS : NORMAL_BATCH_INTERVAL_TICKS);
+        data.nextBatchTick = now + (wave >= TOTAL_WAVES ? FINAL_BATCH_INTERVAL_TICKS : NORMAL_BATCH_INTERVAL_TICKS);
         data.setDirty();
     }
 
-    private static void spawnBatch(ServerLevel hub, HubRaidSavedData data, int count) {
+    private static void spawnBatch(ServerLevel hub, HubRaidSavedData data, int count, BlockPos[] positions) {
         int mobLevel = raidLevel(hub);
         for (int i = 0; i < count; i++) {
             boolean breaker = data.waveIndex >= 3 && (i % 5 == 0 || RANDOM.nextDouble() < 0.18D);
@@ -2141,7 +2181,7 @@ public final class HubRaidManager {
             if (mob == null) {
                 continue;
             }
-            BlockPos spawn = findSpawnPos(hub, data, i, count);
+            BlockPos spawn = positions[i];
             mob.snapTo(spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, RANDOM.nextFloat() * 360.0F, 0.0F);
             tagMob(mob, breaker, false);
             if (hub.addFreshEntity(mob)) {
@@ -2273,11 +2313,13 @@ public final class HubRaidManager {
         return mob;
     }
 
-    private static boolean spawnBoss(ServerLevel hub, HubRaidSavedData data) {
-        return spawnBoss(hub, data, true);
+    // An explicit one-shot GM command still resolves immediately. Scheduled waves use a nonblocking plan.
+    private static boolean spawnBoss(ServerLevel hub, HubRaidSavedData data, boolean countForRaid) {
+        var tries = RaidSpawnPlan.candidates(raidDirection(data), 0, 1, RANDOM);
+        return spawnBoss(hub, data, countForRaid, findSpawnPos(hub, tries, null));
     }
 
-    private static boolean spawnBoss(ServerLevel hub, HubRaidSavedData data, boolean countForRaid) {
+    private static boolean spawnBoss(ServerLevel hub, HubRaidSavedData data, boolean countForRaid, BlockPos spawn) {
         Mob boss = ModEntities.HUB_RAID_BOSS.get().create(hub, EntitySpawnReason.EVENT);
         if (boss == null) {
             return false;
@@ -2301,7 +2343,6 @@ public final class HubRaidManager {
             scale.setBaseValue(1.25D);
             boss.refreshDimensions();
         }
-        BlockPos spawn = findSpawnPos(hub, data, 0, 1);
         boss.snapTo(spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, RANDOM.nextFloat() * 360.0F, 0.0F);
         tagMob(boss, true, true);
         if (!hub.addFreshEntity(boss)) {
@@ -2599,7 +2640,8 @@ public final class HubRaidManager {
     }
 
     public static BarrierAnchorStatus barrierAnchorStatus(ServerLevel hub, BlockPos pos) {
-        int anchors = barrierAnchorPositions(hub).size();
+        ensureDefenseRegistry(hub, null);
+        int anchors = DEFENSE.anchorCount();
         int effectiveAnchors = Math.min(maxEffectiveBarrierAnchors(), anchors);
         int bonusPercent = Math.min(MAX_ANCHOR_BONUS_PERCENT, anchors * ANCHOR_BONUS_PERCENT);
         RPGConfig config = RPGConfig.INSTANCE;
@@ -2644,6 +2686,10 @@ public final class HubRaidManager {
             return;
         }
         BlockPos target = anchors.get(RANDOM.nextInt(anchors.size()));
+        if (!hub.getBlockState(target).is(ModBlocks.HUB_BARRIER_ANCHOR.get())) {
+            onDefenseBlockChanged(hub, target, hub.getBlockState(target));
+            return;
+        }
         if (!hub.destroyBlock(target, false)) return;
         onDefenseBlockChanged(hub, target, hub.getBlockState(target));
         data.anchorDamageBreaks++;
@@ -2658,13 +2704,8 @@ public final class HubRaidManager {
     }
 
     private static List<BlockPos> barrierAnchorPositions(ServerLevel hub) {
-        List<BlockPos> anchors = new ArrayList<>();
-        for (BlockPos pos : defenseBlockPositions(hub)) {
-            if (hub.getBlockState(pos).is(ModBlocks.HUB_BARRIER_ANCHOR.get())) {
-                anchors.add(pos.immutable());
-            }
-        }
-        return anchors;
+        ensureDefenseRegistry(hub, null);
+        return DEFENSE.anchors();
     }
 
     public static int maxEffectiveBarrierAnchors() {
@@ -2672,66 +2713,74 @@ public final class HubRaidManager {
     }
 
     private static void tickPsynergyTurrets(ServerLevel hub, ServerLevel defenseHub, HubRaidSavedData data, long now) {
-        if (now % TURRET_SCAN_INTERVAL_TICKS != 0L) {
+        // Re-evaluate targets for late loads; a deferred shot never survives its volley or raid.
+        boolean scan = now % TURRET_SCAN_INTERVAL_TICKS == 0;
+        if (scan) TURRETS.resetVolley();
+        boolean prepare = now % TURRET_SCAN_INTERVAL_TICKS == TURRET_SCAN_INTERVAL_TICKS - 5;
+        if (!scan && !prepare && TURRETS.pending.isEmpty()) return;
+        List<Mob> mobs = livingRaidMobs(hub);
+        if (mobs.isEmpty()) {
+            TURRETS.resetVolley();
             return;
         }
-        List<Mob> livingRaidMobs = livingRaidMobs(hub);
-        if (livingRaidMobs.isEmpty()) {
-            return;
-        }
-        List<TurretShot> shots = new ArrayList<>();
-        for (BlockPos pos : defenseBlockPositions(defenseHub)) {
-            if (!defenseHub.getBlockState(pos).is(ModBlocks.PSYNERGY_TURRET.get())) {
-                continue;
-            }
-            Mob target = nearestTurretTarget(livingRaidMobs, pos);
-            if (target == null) {
-                continue;
-            }
-            shots.add(new TurretShot(pos.immutable(), target));
-            if (shots.size() >= MAX_ACTIVE_TURRETS) {
-                break;
+        TURRETS.beginTick(now);
+        var pool = HubSpiritPoolSavedData.get(defenseHub);
+        if (scan || prepare) {
+            int candidates = 0;
+            for (BlockPos pos : defenseBlockPositions(defenseHub, mobs)) {
+                if (turretTarget(mobs, pos, Set.of()) == null) continue;
+                if (!DEFENSE.mayHaveFuel(defenseHub, pos, TURRET_ENERGY_COST - pool.liquid())) continue;
+                if (scan) TURRETS.pending.addLast(pos);
+                else TURRETS.prepare(defenseHub, pos);
+                if (++candidates >= MAX_ACTIVE_TURRETS || (!scan && TURRETS.budgetSpent())) break;
             }
         }
-        if (shots.isEmpty()) {
-            return;
-        }
-        int currentRaidLevel = raidLevel(hub);
-        for (TurretShot shot : shots) {
-            if (!consumeTurretEnergy(defenseHub, shot.pos())) {
+        if (TURRETS.pending.isEmpty()) return;
+        double base = Math.max(10.0D, 12.0D + data.waveIndex * 2.5D + data.shieldUpgradeLevel * 1.5D
+                + raidLevel(hub) * TURRET_LEVEL_DAMAGE_SCALE);
+        for (int i = TURRETS.pending.size(); i > 0 && data.active; i--) {
+            BlockPos pos = TURRETS.pending.removeFirst();
+            if (!DEFENSE.isTurret(pos)
+                    || !DEFENSE.mayHaveFuel(defenseHub, pos, TURRET_ENERGY_COST - pool.liquid())) continue;
+            Mob target = turretTarget(mobs, pos, TURRETS.hit);
+            if (target == null) continue;
+            var chunk = TURRETS.prepare(defenseHub, pos);
+            if (chunk == null) {
+                TURRETS.pending.addLast(pos);
                 continue;
             }
-            Mob target = shot.target();
-            if (!target.isAlive()) {
+            var state = chunk.getBlockState(pos);
+            if (!state.is(ModBlocks.PSYNERGY_TURRET.get())) {
+                onDefenseBlockChanged(defenseHub, pos, state);
                 continue;
             }
-            double damage = Math.max(10.0D, 12.0D + data.waveIndex * 2.5D
-                    + data.shieldUpgradeLevel * 1.5D
-                    + currentRaidLevel * TURRET_LEVEL_DAMAGE_SCALE);
-            if (target.getPersistentData().getBooleanOr(BOSS_TAG, false)) {
-                damage *= 0.45D;
-            }
-            RpgDamageBridge.hurt(target, RpgDamageBridge.magic(hub), (float) damage);
-            renderTurretShot(hub, shot.pos(), target);
+            // The real inventory, not the mirror copy, owns both stored fuel and the pool fallback.
+            if (!(chunk.getBlockEntity(pos) instanceof PsynergyTurretBlockEntity turret)
+                    || !target.isAlive() || !turret.consumeEnergy(defenseHub, TURRET_ENERGY_COST)) continue;
+            TURRETS.hit.add(target.getUUID());
+            double damage = target.getPersistentData().getBooleanOr(BOSS_TAG, false) ? base * 0.45D : base;
+            RpgDamageBridge.hurt(target, RpgDamageBridge.turretShot(hub), (float) damage);
+            renderTurretShot(hub, pos, target);
         }
     }
 
-    private record TurretShot(BlockPos pos, Mob target) {
-    }
-
-    private static boolean consumeTurretEnergy(ServerLevel hub, BlockPos pos) {
-        if (hub.getBlockEntity(pos) instanceof PsynergyTurretBlockEntity turret) {
-            return turret.consumeEnergy(hub, TURRET_ENERGY_COST);
+    private static Mob turretTarget(List<Mob> candidates, BlockPos pos, Set<UUID> hit) {
+        Vec3 origin = Vec3.atCenterOf(pos).add(0.0D, 0.75D, 0.0D);
+        Mob best = null;
+        boolean bestUsed = true;
+        double distance = Double.MAX_VALUE;
+        for (Mob mob : candidates) {
+            if (!mob.isAlive()) continue;
+            double d = mob.distanceToSqr(origin);
+            if (d > TURRET_RANGE_SQR) continue;
+            boolean used = hit.contains(mob.getUUID());
+            if (best == null || (bestUsed && !used) || (bestUsed == used && d < distance)) {
+                best = mob;
+                bestUsed = used;
+                distance = d;
+            }
         }
-        return HubSpiritPoolSavedData.get(hub).consumeLiquid(hub, TURRET_ENERGY_COST);
-    }
-
-    private static Mob nearestTurretTarget(List<Mob> candidates, BlockPos turretPos) {
-        Vec3 turret = Vec3.atCenterOf(turretPos).add(0.0D, 0.75D, 0.0D);
-        return candidates.stream()
-                .filter(mob -> mob.isAlive() && mob.distanceToSqr(turret) <= TURRET_RANGE_SQR)
-                .min(Comparator.comparingDouble(mob -> mob.distanceToSqr(turret)))
-                .orElse(null);
+        return best;
     }
 
     private static void renderTurretShot(ServerLevel hub, BlockPos turretPos, Mob target) {
@@ -2975,34 +3024,17 @@ public final class HubRaidManager {
         return HubIslandGenerator.TOP_Y + 1;
     }
 
-    private static BlockPos findSpawnPos(ServerLevel hub, HubRaidSavedData data, int index, int count) {
-        int direction = data.raidDirection;
-        if (direction < 0 || direction > 3) {
-            direction = RANDOM.nextInt(4);
-            data.raidDirection = direction;
-            data.setDirty();
-        }
-        double baseAngle = direction * Math.PI * 0.5D;
-        double spread = count <= 1 ? 0.0D : ((index + 0.5D) / Math.max(1, count) - 0.5D) * 0.52D;
-        double angle = baseAngle + spread + (RANDOM.nextDouble() - 0.5D) * 0.12D;
-        double radius = 92.0D + RANDOM.nextDouble() * 24.0D;
-        int x = HubIslandGenerator.CENTER_X + (int) Math.round(Math.cos(angle) * radius);
-        int z = HubIslandGenerator.CENTER_Z + (int) Math.round(Math.sin(angle) * radius);
-        for (int attempt = 0; attempt < 18; attempt++) {
-            BlockPos base = new BlockPos(x + RANDOM.nextInt(13) - 6, HubIslandGenerator.TOP_Y + 10,
-                    z + RANDOM.nextInt(13) - 6);
+    private static BlockPos findSpawnPos(ServerLevel hub, BlockPos[] columns, RaidSpawnPlan plan) {
+        for (int attempt = 0; attempt < columns.length; attempt++) {
+            BlockPos base = columns[attempt];
+            if (plan != null && !plan.ready(hub, base, hub.getGameTime())) return null;
+            if (attempt == columns.length - 1) return base;
             for (int y = HubIslandGenerator.TOP_Y + 12; y >= HubIslandGenerator.TOP_Y - 8; y--) {
                 BlockPos candidate = new BlockPos(base.getX(), y, base.getZ());
-                if (canStandAt(hub, candidate)) {
-                    return candidate;
-                }
+                if (canStandAt(hub, candidate)) return candidate;
             }
         }
-        return new BlockPos(
-                HubIslandGenerator.CENTER_X + (int) Math.round(Math.cos(baseAngle) * 80.0D),
-                HubIslandGenerator.TOP_Y + 1,
-                HubIslandGenerator.CENTER_Z + (int) Math.round(Math.sin(baseAngle) * 80.0D)
-        );
+        throw new IllegalStateException("Missing raid spawn fallback");
     }
 
     private static String raidDirectionName(int direction) {
@@ -3077,6 +3109,8 @@ public final class HubRaidManager {
     }
 
     private static void clearRaidChunkQueue() {
+        spawnPlan = null;
+        TURRETS.resetVolley();
         PENDING_RAID_CHUNKS.clear();
         QUEUED_RAID_CHUNKS.clear();
         raidChunkFuture = null;

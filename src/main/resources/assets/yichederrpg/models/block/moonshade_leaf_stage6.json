@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/moonshade_leaf_stage6" } }
+{"parent":"yichederrpg:block/moonshade_leaf","textures":{"crop":"yichederrpg:block/herbs/moonshade_leaf/6"}}

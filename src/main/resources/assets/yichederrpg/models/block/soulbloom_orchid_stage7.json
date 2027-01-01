@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/soulbloom_orchid_wisp", "textures": { "crop": "yichederrpg:block/soulbloom_orchid_stage7" } }
+{"parent":"yichederrpg:block/soulbloom_orchid_wisp"}

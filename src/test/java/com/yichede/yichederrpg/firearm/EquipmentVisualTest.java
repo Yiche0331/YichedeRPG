@@ -92,7 +92,8 @@ public final class EquipmentVisualTest {
                     JsonArray vertex=new JsonArray();vertex.add(v.x);vertex.add(v.y);vertex.add(v.z);
                     vertex.add(CuboidFace.getU(f.uvs(),f.rotation(),i));vertex.add(CuboidFace.getV(f.uvs(),f.rotation(),i));vertices.add(vertex);
                 }
-                JsonObject polygon=new JsonObject();polygon.add("vertices",vertices);output.add(polygon);
+                JsonObject polygon=new JsonObject();polygon.add("vertices",vertices);
+                polygon.addProperty("texture",f.texture());output.add(polygon);
             }
         }
         return output;

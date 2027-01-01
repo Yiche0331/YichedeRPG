@@ -1,18 +1,10 @@
 {
   "variants": {
-    "distance=1,persistent=false": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=2,persistent=false": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=3,persistent=false": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=4,persistent=false": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=5,persistent=false": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=6,persistent=false": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=7,persistent=false": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=1,persistent=true": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=2,persistent=true": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=3,persistent=true": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=4,persistent=true": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=5,persistent=true": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=6,persistent=true": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" },
-    "distance=7,persistent=true": { "model": "yichederrpg:block/chaos_fruit_tree_leaves" }
+    "": [
+      { "model": "yichederrpg:block/chaos_fruit_tree_leaves", "weight": 4 },
+      { "model": "yichederrpg:block/chaos_fruit_tree_leaves", "y": 90, "weight": 3 },
+      { "model": "yichederrpg:block/chaos_fruit_tree_bloom", "weight": 2 },
+      { "model": "yichederrpg:block/chaos_fruit_tree_bloom", "y": 270 }
+    ]
   }
 }

@@ -10,6 +10,7 @@ import com.yichede.yichederrpg.menu.DormantChaosFruitTreeCoreMenu;
 import com.yichede.yichederrpg.menu.GrownChaosFruitTreeCoreMenu;
 import com.yichede.yichederrpg.registry.ModBlockEntities;
 import com.yichede.yichederrpg.registry.ModItems;
+import com.yichede.yichederrpg.registry.ModParticles;
 import com.yichede.yichederrpg.spiritpool.HubSpiritPoolSavedData;
 import com.yichede.yichederrpg.spiritpool.SpiritPoolTier;
 import com.yichede.yichederrpg.spiritvein.SpiritVein;
@@ -18,7 +19,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -98,6 +98,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
     private int cultivationNutrients;
     private int fruitNutrients;
     private int lastFruitCount;
+    private boolean layeredCrown;
     private int cachedPoolLevel;
     private int cachedPoolLiquid;
     private int cachedPoolCapacity;
@@ -181,7 +182,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
             if (state.getValue(DormantChaosFruitTreeCoreBlock.GROWN)) {
                 core.addUpkeepFruitNutrients(upkeep.nutrientGain());
             }
-            serverLevel.sendParticles(ParticleTypes.ENCHANT,
+            serverLevel.sendParticles(ModParticles.RPG_SPIRIT_MOTE.get(),
                     pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D,
                     12, 0.34D, 0.26D, 0.34D, 0.018D);
         } else {
@@ -235,6 +236,15 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
             setChanged();
         });
         return nearest;
+    }
+
+    public boolean hasLayeredCrown() {
+        return layeredCrown;
+    }
+
+    public void markLayeredCrown() {
+        layeredCrown = true;
+        setChanged();
     }
 
     public boolean isWild() {
@@ -352,7 +362,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
 
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, worldPosition, SoundEvents.ROOTED_DIRT.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.65F, 0.85F);
-            serverLevel.sendParticles(ParticleTypes.COMPOSTER,
+            serverLevel.sendParticles(ModParticles.RPG_LEAF_MOTE.get(),
                     worldPosition.getX() + 0.5D, worldPosition.getY() + 0.85D, worldPosition.getZ() + 0.5D,
                     8, 0.28D, 0.18D, 0.28D, 0.05D);
         }
@@ -402,7 +412,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
 
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, worldPosition, SoundEvents.ROOTED_DIRT.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.55F, 0.75F);
-            serverLevel.sendParticles(ParticleTypes.COMPOSTER,
+            serverLevel.sendParticles(ModParticles.RPG_LEAF_MOTE.get(),
                     worldPosition.getX() + 0.5D, worldPosition.getY() + 1.0D, worldPosition.getZ() + 0.5D,
                     12, 0.38D, 0.25D, 0.38D, 0.05D);
         }
@@ -466,7 +476,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
         }
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.25F);
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+            serverLevel.sendParticles(ModParticles.RPG_PETAL_MOTE.get(),
                     worldPosition.getX() + 0.5D, worldPosition.getY() + 1.1D, worldPosition.getZ() + 0.5D,
                     18, 0.4D, 0.25D, 0.4D, 0.04D);
         }
@@ -539,7 +549,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
         }
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.85F, 1.35F);
-            serverLevel.sendParticles(ParticleTypes.ENCHANT,
+            serverLevel.sendParticles(ModParticles.RPG_SPIRIT_MOTE.get(),
                     worldPosition.getX() + 0.5D, worldPosition.getY() + 1.1D, worldPosition.getZ() + 0.5D,
                     18, 0.42D, 0.28D, 0.42D, 0.02D);
         }
@@ -577,7 +587,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
         fruitNutrients = Math.max(0, fruitNutrients - REQUIRED_FRUIT_NUTRIENTS);
         lastFruitCount = placed;
         serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.85F, 0.75F);
-        serverLevel.sendParticles(ParticleTypes.END_ROD,
+        serverLevel.sendParticles(ModParticles.RPG_GOLDEN_SPARK.get(),
                 worldPosition.getX() + 0.5D, worldPosition.getY() + 7.5D, worldPosition.getZ() + 0.5D,
                 42, 2.8D, 0.6D, 2.8D, 0.025D);
         com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.grown_chaos_tree.bloomed",
@@ -657,7 +667,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
 
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.65F, 1.15F);
-            serverLevel.sendParticles(ParticleTypes.ENCHANT,
+            serverLevel.sendParticles(ModParticles.RPG_SPIRIT_MOTE.get(),
                     worldPosition.getX() + 0.5D, worldPosition.getY() + 0.95D, worldPosition.getZ() + 0.5D,
                     12, 0.34D, 0.24D, 0.34D, 0.018D);
         }
@@ -690,7 +700,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
 
         ChaosFruitTreeGenerator.grow(serverLevel, worldPosition, serverLevel.getRandom());
         serverLevel.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 0.85F);
-        serverLevel.sendParticles(ParticleTypes.END_ROD,
+        serverLevel.sendParticles(ModParticles.RPG_GOLDEN_SPARK.get(),
                 worldPosition.getX() + 0.5D, worldPosition.getY() + 2.0D, worldPosition.getZ() + 0.5D,
                 64, 1.2D, 1.0D, 1.2D, 0.05D);
         com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.awakened_chaos_tree.grown")
@@ -743,10 +753,10 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
         }
         serverLevel.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 0.75F);
         serverLevel.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.85F, 0.55F);
-        serverLevel.sendParticles(ParticleTypes.END_ROD,
+        serverLevel.sendParticles(ModParticles.RPG_GOLDEN_SPARK.get(),
                 worldPosition.getX() + 0.5D, worldPosition.getY() + 0.85D, worldPosition.getZ() + 0.5D,
                 32, 0.35D, 0.35D, 0.35D, 0.02D);
-        serverLevel.sendParticles(ParticleTypes.PORTAL,
+        serverLevel.sendParticles(ModParticles.RPG_ARCANE_MOTE.get(),
                 worldPosition.getX() + 0.5D, worldPosition.getY() + 0.55D, worldPosition.getZ() + 0.5D,
                 48, 0.45D, 0.25D, 0.45D, 0.04D);
         com.yichede.yichederrpg.platform.RpgPlayerBridge.sendClientMessage(player, Component.translatable("message.yichederrpg.dormant_chaos_tree.hatched")
@@ -968,6 +978,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
         cultivationNutrients = Math.max(0, Math.min(REQUIRED_CULTIVATION_NUTRIENTS, input.getIntOr("CultivationNutrients", 0)));
         fruitNutrients = Math.max(0, input.getIntOr("FruitNutrients", 0));
         lastFruitCount = Math.max(0, input.getIntOr("LastFruitCount", 0));
+        layeredCrown = input.getBooleanOr("LayeredCrown", false);
         lastUpkeepGameTime = input.getLongOr("LastUpkeepGameTime", 0L);
         cachedPoolLevel = input.getIntOr("CachedPoolLevel", 0);
         cachedPoolLiquid = input.getIntOr("CachedPoolLiquid", 0);
@@ -983,6 +994,7 @@ public class DormantChaosFruitTreeCoreBlockEntity extends BaseContainerBlockEnti
         output.putInt("CultivationNutrients", cultivationNutrients);
         output.putInt("FruitNutrients", fruitNutrients);
         output.putInt("LastFruitCount", lastFruitCount);
+        if (layeredCrown) output.putBoolean("LayeredCrown", true);
         output.putLong("LastUpkeepGameTime", lastUpkeepGameTime);
         output.putInt("CachedPoolLevel", cachedPoolLevel);
         output.putInt("CachedPoolLiquid", cachedPoolLiquid);

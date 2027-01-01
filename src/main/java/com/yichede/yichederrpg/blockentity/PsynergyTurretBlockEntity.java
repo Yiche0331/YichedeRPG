@@ -113,13 +113,18 @@ public class PsynergyTurretBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     private int availableEnergy(ServerLevel hub, WorkshopEnergy supply) {
+        return safeAdd(storedEnergy(), supply.liquid(hub));
+    }
+
+    /** Includes the fuel slot without converting or consuming it. */
+    public int storedEnergy() {
         int total = energy;
         ItemStack source = items.get(SLOT_ENERGY);
         int value = SpiritStoneItem.liquidValue(source);
         if (value > 0) {
             total = safeAdd(total, value * source.getCount());
         }
-        return safeAdd(total, supply.liquid(hub));
+        return total;
     }
 
     private static int safeAdd(int first, int second) {

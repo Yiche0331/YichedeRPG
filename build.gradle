@@ -8,7 +8,7 @@ plugins {
 
 apply from: 'gradle/dimensional_storage_textures.gradle'
 
-version = '1.1.203'
+version = '1.1.208'
 group = 'com.yichede.yichederrpg'
 
 repositories {
@@ -361,8 +361,11 @@ tasks.register('generateIndexedTextures') {
             if (machinePalettes.containsKey(relativePath)) {
                 activePalette = activePalette + machinePalettes[relativePath]
             }
-            if (relativePath.startsWith('item/remaining_surface/')) {
-                def sidecar = new File(sourceFile.parentFile, sourceFile.name.replace('.txt', '.palette.json'))
+            boolean grove = relativePath.startsWith('block/chaos_grove/')
+            boolean herb = relativePath.startsWith('block/herbs/')
+            if (relativePath.startsWith('item/remaining_surface/') || grove || herb) {
+                def paletteName = herb ? 'herb.palette.json' : grove ? 'grove.palette.json' : sourceFile.name.replace('.txt', '.palette.json')
+                def sidecar = new File(sourceFile.parentFile, paletteName)
                 if (!sidecar.exists()) throw new GradleException("Missing per-object material palette: ${sidecar}")
                 activePalette = new groovy.json.JsonSlurper().parse(sidecar).collectEntries { key, value ->
                     [(key): Long.parseLong(value as String, 16) as int]
@@ -690,6 +693,14 @@ tasks.named('jar', Jar) {
     exclude 'assets/yichederrpg/geo/**'
     exclude 'assets/yichederrpg/animations/**'
     exclude 'assets/yichederrpg/textures/models/armor/**'
+    // Harvested fruit uses the same four materials as the ripe fruit on the tree.
+    exclude 'assets/yichederrpg/textures/item/remaining_surface/chaos_dao_fruit.png'
+    // Old PNGs remain available to artists; only exclude exact predecessors of the indexed crops.
+    file('src/main/texture_sources/block/herbs').eachDir { herb ->
+        def prefix = "assets/yichederrpg/textures/block/${herb.name}"
+        exclude "${prefix}.png"
+        (0..7).each { age -> exclude "${prefix}_stage${age}.png" }
+    }
 }
 
 tasks.register('checkFirearmBallistics', JavaExec) {
@@ -926,6 +937,7 @@ tasks.register('checkMaintenanceRegression', JavaExec) {
     checkDungeonWorld: 'dungeon.DungeonWorldTest',
     checkDungeonEntryCountdown: 'dungeon.DungeonEntryCountdownTest',
     checkHubMaintenance: 'dimension.HubMaintenanceTest',
+    checkChaosGrove: 'chaos.ChaosGroveTest',
     checkWorldgenSchema: 'worldgen.WorldgenSchemaTest'
 ].each { taskName, entryPoint ->
     def verification = tasks.register(taskName, JavaExec) {

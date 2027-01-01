@@ -1,1 +1,1 @@
-{ "parent": "yichederrpg:block/herb_crop_cross", "textures": { "crop": "yichederrpg:block/spiritroot_herb_stage1" } }
+{"parent":"yichederrpg:block/spiritroot_herb","textures":{"crop":"yichederrpg:block/herbs/spiritroot_herb/1"}}
