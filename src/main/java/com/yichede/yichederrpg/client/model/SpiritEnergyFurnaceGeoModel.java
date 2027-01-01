@@ -10,7 +10,7 @@ public class SpiritEnergyFurnaceGeoModel extends GeoModel<SpiritEnergyFurnaceBlo
     private static final Identifier MODEL = Identifier.fromNamespaceAndPath(
             YiCheDeRPG.MOD_ID, "geo/block/spirit_energy_furnace");
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
-            YiCheDeRPG.MOD_ID, "textures/item/spirit_machine_surface/spirit_energy_furnace.png");
+            YiCheDeRPG.MOD_ID, "textures/block/functional/spirit_energy_furnace.png");
     private static final Identifier ANIMATION = Identifier.fromNamespaceAndPath(
             YiCheDeRPG.MOD_ID, "block/spirit_energy_furnace");
 

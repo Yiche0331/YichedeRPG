@@ -25,7 +25,8 @@ public class AlchemyFurnaceRenderer extends GeoBlockRenderer<AlchemyFurnaceBlock
         super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         int damage = blockEntity.furnaceDamage();
         float scale = 0.58F + damage * 0.035F;
-        state.translateY = 0.04F + damage * 0.012F;
+        // Anchor the animated y=16 sigil just above the tallest finial at every damage stage.
+        state.translateY = 1.04F - scale;
         state.scaleX = scale;
         state.scaleY = scale;
         state.scaleZ = scale;

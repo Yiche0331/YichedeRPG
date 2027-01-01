@@ -1,12 +1,13 @@
 {
-  "version": "1.1.208",
+  "version": "1.1.209",
   "batch": "remaining",
   "baseline": "docs/model-remake/remaining-baseline.json",
-  "familyPolicy": "Only explicitly recorded same-series items share construction. 96 active native constructions; 15 pixel eggs, one pixel teleport book, six related skill pages, four related page packs and three individually designed tickets. 1.1.172 retires the standalone tempering table after merging its function into the forging anvil; artwork unchanged. The harvested Chaos Dao Fruit inherits its own ripe tree model. Each of the 12 medicinal crops has its own silhouette and only shares its mature geometry with its own harvested item.",
+  "familyPolicy": "Only explicitly recorded same-series items share construction. 96 active native constructions; 15 pixel eggs, one pixel teleport book, six related skill pages, four related page packs and three individually designed tickets. 1.1.172 retires the standalone tempering table after merging its function into the forging anvil; artwork unchanged. The harvested Chaos Dao Fruit inherits its own ripe tree model. Each of the 12 medicinal crops has its own silhouette and only shares its mature geometry with its own harvested item. 18 previous preservation entries now use the dedicated functional-block checks.",
   "counts": {
     "reviewed": 308,
     "remade": 125,
-    "reviewedPreserved": 182,
+    "functional": 18,
+    "reviewedPreserved": 164,
     "retired": 1
   },
   "items": [
@@ -74,16 +75,16 @@
       "id": "animal_docking_anchor",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "animal_docking_anchor",
-      "theme": "heaven",
-      "materialScheme": "bronze",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/animal_docking_anchor",
-      "concept": "動物停靠錨：低矮基座、拴繩柱與穿繩環",
-      "cubes": 34
+      "concept": "接駁定位點：馬蹄鐵標誌、實木繫馬欄與拴繩索圈",
+      "cubes": 29
     },
     {
       "id": "animal_feed",
@@ -209,38 +210,9 @@
     {
       "id": "black_iron_alchemy_furnace",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "alchemy_furnaces",
-      "reason": "既有立體煉丹爐與分級 reworked 材質，保留爐體系列、開口與靈火表現。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/alchemy_furnace_inner.png",
-          "sha256": "e9eea12df26e967b539435c41770d0fbcb11d920abbaa148c51c8c2a75ec9566"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/black_iron_alchemy_furnace_reworked.png",
-          "sha256": "e2ba56cbb952aadf8af665b0e98b911f2c26e3666d7572204a9faf82e6a26a97"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/black_iron_alchemy_furnace.json",
-          "sha256": "d8b96765c067093a2b74aea8bce29cbdd89a8096294d174014d3577cea9eed1d"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/black_iron_alchemy_furnace.json",
-          "sha256": "2f9a1d6185bb7275523982ba37fb4757ef9f4f701d0c46b362852ab9754b950d"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-          "sha256": "b43a7b1c35ae444f5b7100c1a3a8d12bef0856c14f1a1ca5f03c743112524999"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/black_iron_alchemy_furnace.json",
-          "sha256": "db60dd6ab59ef6c9593ab0a6bd8d17b3cfb0fe12f97df24413d9434fed516d24"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "blessing_scroll",
@@ -368,88 +340,30 @@
       "id": "broken_psynergy_teleport_array",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "teleport_arrays",
       "theme": "void",
-      "materialScheme": "violet",
+      "materialScheme": "facility",
       "generated": false,
       "block": false,
       "scope": "inventory_only",
       "modelPath": "item/broken_psynergy_teleport_array",
-      "concept": "損壞傳送陣：斷開導環與破裂晶槽；僅重製背包縮影，保留既有九宮格地面與懸浮核心渲染",
-      "cubes": 49
+      "concept": "碎裂的傳送石盤與缺損的環路，沿用現場斷紋",
+      "cubes": 18
     },
     {
       "id": "bronze_alchemy_furnace",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "alchemy_furnaces",
-      "reason": "既有立體煉丹爐與分級 reworked 材質，保留爐體系列、開口與靈火表現。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/alchemy_furnace_inner.png",
-          "sha256": "e9eea12df26e967b539435c41770d0fbcb11d920abbaa148c51c8c2a75ec9566"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/bronze_alchemy_furnace_reworked.png",
-          "sha256": "43e5c7929274a136bc849ec8c370c3a1859a55233cd655932ede06ffb8358274"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/bronze_alchemy_furnace.json",
-          "sha256": "4610058502ad14d96511ff3af4ecfe993d958d0281c0352c0addb056aa153978"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/bronze_alchemy_furnace.json",
-          "sha256": "026d569e644f44ce8f4a01b165a89335a8cb807fa951e0450fe5cef1fd38e0cf"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-          "sha256": "b43a7b1c35ae444f5b7100c1a3a8d12bef0856c14f1a1ca5f03c743112524999"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/bronze_alchemy_furnace.json",
-          "sha256": "53380977b1c4efb999070856292804bb98eb6fbc03d5687f3888b8c43c279e72"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "chaos_alchemy_furnace",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "alchemy_furnaces",
-      "reason": "既有立體煉丹爐與分級 reworked 材質，保留爐體系列、開口與靈火表現。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/alchemy_furnace_inner.png",
-          "sha256": "e9eea12df26e967b539435c41770d0fbcb11d920abbaa148c51c8c2a75ec9566"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/chaos_alchemy_furnace_reworked.png",
-          "sha256": "44aaa9ef712493b8e7ba0ef4b8e9a60a3a91e22ac2d9abd90bb27f218f4c3afa"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/chaos_alchemy_furnace.json",
-          "sha256": "32a8386ead86c84de546bdcffaf9e7feb9026b539d3390913d06645b5998b26e"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/chaos_alchemy_furnace.json",
-          "sha256": "03d382ef7c297d5898dc03f611519f35081192b3e5eb09df35d7e298dae0299c"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-          "sha256": "b43a7b1c35ae444f5b7100c1a3a8d12bef0856c14f1a1ca5f03c743112524999"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/chaos_alchemy_furnace.json",
-          "sha256": "57dae3365c3bd40267ea67aa71936ea4db3c31076d0d24d79526ec0d587d260c"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "chaos_dao_fruit",
@@ -1037,16 +951,16 @@
       "id": "five_domain_altar",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "five_domain_altar",
-      "theme": "heaven",
-      "materialScheme": "cinnabar",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/five_domain_altar",
-      "concept": "五域祭壇：五色嵌石、層疊祭臺與中央供台",
-      "cubes": 44
+      "concept": "五域祭壇：四方五色祭玉、白石重階，紫玉供盞托起祭品",
+      "cubes": 38
     },
     {
       "id": "five_domain_desert_guardian_spawn_egg",
@@ -1287,38 +1201,9 @@
     {
       "id": "heavenly_alchemy_furnace",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "alchemy_furnaces",
-      "reason": "既有立體煉丹爐與分級 reworked 材質，保留爐體系列、開口與靈火表現。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/alchemy_furnace_inner.png",
-          "sha256": "e9eea12df26e967b539435c41770d0fbcb11d920abbaa148c51c8c2a75ec9566"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/heavenly_alchemy_furnace_reworked.png",
-          "sha256": "c9663692a1dcd136761460d034513871d2b41553bff38e50ede19e42718ffd4b"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/heavenly_alchemy_furnace.json",
-          "sha256": "9420dced9bfb1880bfe254f40d1e77fb4e4fc43cc466f1fff2821fab6880ee0e"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/heavenly_alchemy_furnace.json",
-          "sha256": "6c5bbac945e9aa5d5307d80ac2366b8be3646752eb7ba3d7cd0767b08157d8cd"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-          "sha256": "b43a7b1c35ae444f5b7100c1a3a8d12bef0856c14f1a1ca5f03c743112524999"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/heavenly_alchemy_furnace.json",
-          "sha256": "20ff77028cec1770413e62f8181bcd257ce6b129237a4d840374f0bbb3cea828"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "heavenly_spirit_stone",
@@ -1435,16 +1320,16 @@
       "id": "hub_barrier_anchor",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "hub_barrier_anchor",
-      "theme": "tempest",
-      "materialScheme": "lapis",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/hub_barrier_anchor",
-      "concept": "結界錨：立柱骨架、靈石能量柱與頂端展開導片",
-      "cubes": 33
+      "concept": "結界錨樁：有爪地錨、盾紋晶壁與展開的結界翼",
+      "cubes": 20
     },
     {
       "id": "hub_barrier_upgrade_core",
@@ -1555,30 +1440,9 @@
     {
       "id": "jiezi_chest",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "dimensional_chests",
-      "reason": "已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。",
-      "evidence": "gradle/dimensional_storage_textures.gradle",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/jiezi_chest.png",
-          "sha256": "06990611194ee06feb2889ee9f374ecf2b022264318c0fe076770adbc4034818"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/jiezi_chest_left.png",
-          "sha256": "1447be0ab9a6e6caf6f45c3e5174b900f1184ec6ccc59ca9f53a425b6d806919"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/jiezi_chest_right.png",
-          "sha256": "ae752a7b5b319e0ba55b5d57ccb27aa05f4669d1cbf04139a8dd7dab5a28abfa"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/jiezi_chest.json",
-          "sha256": "18e479262f9aea07fdd308d08e329c9e6a59a33697faae9ac144b96e8d120836"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "jiezi_true_core",
@@ -2437,16 +2301,16 @@
       "id": "psynergy_teleport_array",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "teleport_arrays",
       "theme": "tempest",
-      "materialScheme": "jade",
+      "materialScheme": "facility",
       "generated": false,
       "block": false,
       "scope": "inventory_only",
       "modelPath": "item/psynergy_teleport_array",
-      "concept": "靈能傳送陣：低台、四角靈石槽與連續導能環；僅重製背包縮影，保留既有九宮格地面與懸浮核心渲染",
-      "cubes": 53
+      "concept": "九塊方磚拼成的傳送陣圖，與場地陣紋共用圖稿",
+      "cubes": 18
     },
     {
       "id": "psynergy_teleport_core",
@@ -2482,100 +2346,37 @@
       "id": "psynergy_turret",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "psynergy_turret",
-      "theme": "tempest",
-      "materialScheme": "obsidian",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/psynergy_turret",
-      "concept": "靈能砲塔：既有前向槍口、外露雙導軌與後方靈石供能匣",
-      "cubes": 41
+      "concept": "靈能弩塔：反曲弓臂、繃弦、弩床與蓄能箭簇",
+      "cubes": 32
     },
     {
       "id": "qiankun_chest_i",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "dimensional_chests",
-      "reason": "已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。",
-      "evidence": "gradle/dimensional_storage_textures.gradle",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_i.png",
-          "sha256": "5460ed4b1379c4c7e73d8388e4be338ff14973e758f4fbb6b9ae1f93fb10b4ac"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_i_left.png",
-          "sha256": "e69e5fd79a8731e3baabcdd34560c5ddf29377dc1360217dc818a565b31d2b0c"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_i_right.png",
-          "sha256": "8ea6067d6260f6d79894bcece2c65e7bdb3e361fb7f3bbf097fe5ee951f0d8cf"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/qiankun_chest_i.json",
-          "sha256": "83feb3eaec0f2ba0c8c0d423ddb2addb10b9dd6d9a4a8167b0c56adb64149799"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "qiankun_chest_ii",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "dimensional_chests",
-      "reason": "已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。",
-      "evidence": "gradle/dimensional_storage_textures.gradle",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_ii.png",
-          "sha256": "8c2e9152821505143d30ea0d708967b6bfaed278e7ff4f025e4072e2b264fedb"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_ii_left.png",
-          "sha256": "c2fe9fb4d3a14c23331f19e22ab8fb322d7b6a7ecf52354d394f56c8a091b73b"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_ii_right.png",
-          "sha256": "9a20e642048817a3e1a231928dc89c79cf531a3b16b6b60a77b7ff02937e0ea0"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/qiankun_chest_ii.json",
-          "sha256": "0433895853391bd217b4d359ecb7397f7ff1926b1c77d311fce69582bd391dea"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "qiankun_chest_iii",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "dimensional_chests",
-      "reason": "已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。",
-      "evidence": "gradle/dimensional_storage_textures.gradle",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_iii.png",
-          "sha256": "16d3033b2065046cb2f6cd35e1679f624fc4c2d8daa6cb1880d16cdd1c3ecaf0"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_iii_left.png",
-          "sha256": "6f55c721c57cd9dd467f78a34b17848ef2e581b91784c4f86a05605ed11a3a30"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/qiankun_chest_iii_right.png",
-          "sha256": "3ae591e6c205a777efdb532c9400b32dd5a9f8e8f78833af2d4907d5ea5f3b7f"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/qiankun_chest_iii.json",
-          "sha256": "3ca81695023a4d29e924554f832a9d028066d9d8510644c5459e8a7fd6afdf7c"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "qiankun_imprint",
@@ -3016,38 +2817,9 @@
     {
       "id": "rough_alchemy_furnace",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "alchemy_furnaces",
-      "reason": "既有立體煉丹爐與分級 reworked 材質，保留爐體系列、開口與靈火表現。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/alchemy_furnace_inner.png",
-          "sha256": "e9eea12df26e967b539435c41770d0fbcb11d920abbaa148c51c8c2a75ec9566"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/rough_alchemy_furnace_reworked.png",
-          "sha256": "dba42503c6cd9ad396f1f93652aadcdc1dd6aa3653c08d3c5766dce5f68d33d9"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/rough_alchemy_furnace.json",
-          "sha256": "738fd9ced4b515fed22420a12e26ff4289ba74b3c067f29cb39dbaba250bb3ce"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/rough_alchemy_furnace.json",
-          "sha256": "bfb7ea0b1b21ff325a583326d63e7c867a5f8f167575798b498f49d667a152a4"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-          "sha256": "b43a7b1c35ae444f5b7100c1a3a8d12bef0856c14f1a1ca5f03c743112524999"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/rough_alchemy_furnace.json",
-          "sha256": "d56b369d23ce5acdc4e70084104f54ecf7762a52c01d8579a3b1ddadba245e67"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "select_skill_book",
@@ -6228,38 +6000,9 @@
     {
       "id": "spirit_alchemy_furnace",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "alchemy_furnaces",
-      "reason": "既有立體煉丹爐與分級 reworked 材質，保留爐體系列、開口與靈火表現。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/alchemy_furnace_inner.png",
-          "sha256": "e9eea12df26e967b539435c41770d0fbcb11d920abbaa148c51c8c2a75ec9566"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_alchemy_furnace_reworked.png",
-          "sha256": "4c729ab8986a4ee5708ebd933be884e318bde15d3cba1e850d9c7c4df89c0ec5"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/spirit_alchemy_furnace.json",
-          "sha256": "a686a10111da1e038973f4d945d0185fae4938a0f834d91085eebca6e014ddf9"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/spirit_alchemy_furnace.json",
-          "sha256": "0e0f1e5f71a4da14beafd1b5fdd6672c1a933d4f01e66c686ec2c03088e4889d"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/template_alchemy_furnace_base.json",
-          "sha256": "b43a7b1c35ae444f5b7100c1a3a8d12bef0856c14f1a1ca5f03c743112524999"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/spirit_alchemy_furnace.json",
-          "sha256": "d39edb7c8b1ddf20f89ae4fade96a3fef005ce69ab4ebbcd49d241c49c7264a6"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "spirit_bullet",
@@ -6303,138 +6046,30 @@
     {
       "id": "spirit_farmland",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "existing_spirit_infrastructure",
-      "reason": "已有用途對應的耕地／注液、管接、泵體或聚靈結構與靈液材質；保留多方塊狀態及既有重製外觀。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/spirit_farmland.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_farmland_side.png",
-          "sha256": "70d76c7194244dcb4d495251677821984320e5fb20f076e7c53235d0c54bf01d"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_farmland_top.png",
-          "sha256": "045a4a0216af0583249f73de035969c44880422fd42c3912372961ae6849702a"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/spirit_farmland.json",
-          "sha256": "bd60245a749648a7a62570fab785a68e41257619e91dba13048966142b04823b"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/spirit_farmland.json",
-          "sha256": "e58b3b6e2725892a1ad2a7a2a28c9f7f5e44af81501989ab6c9dfb6d57ea4d5d"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/spirit_farmland.json",
-          "sha256": "dd6f3512062330b003892183833f6966609a4c86f629911525b9b670ada64e01"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "spirit_farmland_infuser",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "existing_spirit_infrastructure",
-      "reason": "已有用途對應的耕地／注液、管接、泵體或聚靈結構與靈液材質；保留多方塊狀態及既有重製外觀。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/spirit_farmland_infuser.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_farmland_infuser_reworked_body.png",
-          "sha256": "bc1e0a45ef97332a3a53c0a4e7fba13a0f912d43eedb0c2b986d784fbdccd3e7"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_farmland_infuser_reworked_crystal.png",
-          "sha256": "d017355a5011daa8f0b7ae0979855470d77dccd5781fc81a30ae2b6d4bbce633"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_farmland_infuser_reworked_liquid.png",
-          "sha256": "3dbd5f853f1ecea2dfdea56cdae500aba70f153b4101354645b693a258be1b4e"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/spirit_farmland_infuser.json",
-          "sha256": "1098b26cd6d4dba26b4742e26f12c961e097629d0100d1e6b41ab4b6b6f7391a"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/spirit_farmland_infuser.json",
-          "sha256": "30abbd606cdde639d2a3b5f6b8e8788368a895120e2d6d8b7943c625af120e41"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/spirit_farmland_infuser.json",
-          "sha256": "c6ff85aefc12e43f9eda9df3e580af39bef47009bddcb7f79fd04b8fd98e97ba"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "spirit_fluid_pipe",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "existing_spirit_infrastructure",
-      "reason": "已有用途對應的耕地／注液、管接、泵體或聚靈結構與靈液材質；保留多方塊狀態及既有重製外觀。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/spirit_fluid_pipe.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/items/spirit_fluid_pipe.json",
-          "sha256": "ffedd371d9bd6369b27dece9001e6acae7d21a314d3c3d22ef16737c69e67bd1"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_fluid_pipe.png",
-          "sha256": "8a09d8f97f14a347a49c178f4a1d621ee0c0c0320f1b9740661d49c736060b6e"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/spirit_fluid_pipe.json",
-          "sha256": "4dc216dd21bc14993ad6867f3a9708fc92d32ba16339533b18476c45cb393e8d"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/spirit_fluid_pipe.json",
-          "sha256": "4fe1c7b9264bc1ce7e71b80f22ea6083afce4bdbaad9dc74ff9ff6b5ffdd4254"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "spirit_fluid_pump",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "existing_spirit_infrastructure",
-      "reason": "已有用途對應的耕地／注液、管接、泵體或聚靈結構與靈液材質；保留多方塊狀態及既有重製外觀。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/spirit_fluid_pump.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/items/spirit_fluid_pump.json",
-          "sha256": "bd2f63294f24294201c67837d272b7334fe3251444dccd5381daaa1c3786365e"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_fluid_pump.png",
-          "sha256": "8ba3f4f1db51c2d05b5926638d8d2104b8920f2c5add673beee2cd4fb42a697b"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_fluid_pump_core.png",
-          "sha256": "dc72b0674ca1d91a81b3b2c36d8c9967afccf5b3471e386761b26f252fa1c35f"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_fluid_pump_intake.png",
-          "sha256": "0ed2c0ebcb3d4d6aa407e4aea37a79566f83e31df36a4a8ca2c04d50515e6572"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_fluid_pump_port.png",
-          "sha256": "7614beaaa3427570d9b27bea426e63ae3f720a97aef315c9d7eef46a5eaec59b"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/spirit_fluid_pump.json",
-          "sha256": "74e5762f2dd99b830c6517136be36a7379b63bae72ca1fbeab22a8793c47c27b"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/spirit_fluid_pump.json",
-          "sha256": "f3e0ee821efef75a5625e7d1dc8ab3a8dd666525d35eff5174173b7e7fae2abf"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "spirit_fluid_tank",
@@ -6455,16 +6090,16 @@
       "id": "spirit_forging_anvil",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "spirit_forging_anvil",
-      "theme": "heaven",
-      "materialScheme": "obsidian",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/spirit_forging_anvil",
-      "concept": "靈鍛砧：砧角、金屬工作面與嵌入式靈石熱源",
-      "cubes": 23
+      "concept": "靈鍛砧：階縮砧角、凹腰鍛鐵與燒紅的坯料，爐心置於側面",
+      "cubes": 20
     },
     {
       "id": "spirit_gathering_pill",
@@ -6521,75 +6156,54 @@
     {
       "id": "spirit_gathering_platform",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "existing_spirit_infrastructure",
-      "reason": "已有用途對應的耕地／注液、管接、泵體或聚靈結構與靈液材質；保留多方塊狀態及既有重製外觀。",
-      "evidence": "src/main/resources/assets/yichederrpg/models/block/spirit_gathering_platform.json",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/block/spirit_gathering_platform_reworked.png",
-          "sha256": "c10b62fe2bdf80c13f8072f52a637dfe78cb28b4d61a9dcc3ec268efe87b6b23"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/spirit_gathering_platform.json",
-          "sha256": "40bf1aa552ded504cb18ffe242098f9c28a86c5243863807259e7ba3bfbb32d4"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/block/spirit_gathering_platform.json",
-          "sha256": "7bbdb97ae63b0a38d554132aafe46931b348152fd19a0e26ca4f72c2f247bd3e"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/models/item/spirit_gathering_platform.json",
-          "sha256": "14ab4eba7ff71da874f9e802fd6fdf328d5987f1a71daf0cda5bccfc66fa161a"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "spirit_guiding_array",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
-      "family": "guiding_array",
-      "theme": "tempest",
-      "materialScheme": "bronze",
+      "version": "1.1.209",
+      "family": "spirit_guiding_array",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/spirit_guiding_array",
-      "concept": "引靈陣：地面嵌入式方形導軌與中心聚流節點",
-      "cubes": 11
+      "concept": "導引陣：刻有九宮羅盤、螺旋引氣紋與指北針的陣盤",
+      "cubes": 19
     },
     {
       "id": "spirit_guiding_relay",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
-      "family": "guiding_relay",
-      "theme": "tempest",
-      "materialScheme": "lapis",
+      "version": "1.1.209",
+      "family": "spirit_guiding_relay",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/spirit_guiding_relay",
-      "concept": "引靈中繼：低矮四向連接短臂與雙線圈接點，符合既有碰撞高度",
-      "cubes": 13
+      "concept": "導引中繼陣：十字接線座、成對線圈和四向接頭",
+      "cubes": 26
     },
     {
       "id": "spirit_guiding_stake",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
-      "family": "guiding_stake",
-      "theme": "tempest",
-      "materialScheme": "ivory",
+      "version": "1.1.209",
+      "family": "spirit_guiding_stake",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/spirit_guiding_stake",
-      "concept": "引靈樁：細長埋地銅柱、兩層束環與外露晶條",
-      "cubes": 29
+      "concept": "引靈樁：木樁束銅、纏結朱繩、垂下符籤與頂端引靈晶",
+      "cubes": 13
     },
     {
       "id": "spirit_gunner_skill_page",
@@ -6699,16 +6313,16 @@
       "id": "spirit_vein_stabilizer",
       "batch": 5,
       "action": "remade",
-      "version": "1.1.167",
+      "version": "1.1.209",
       "family": "spirit_vein_stabilizer",
-      "theme": "tempest",
-      "materialScheme": "jade",
+      "theme": "crafted",
+      "materialScheme": "facility",
       "generated": false,
       "block": true,
       "scope": "model_and_materials",
       "modelPath": "block/spirit_vein_stabilizer",
-      "concept": "靈脈穩定器：封閉調壓箱、雙箍晶柱與校準刻度",
-      "cubes": 37
+      "concept": "靈脈調律器：指針儀表、調頻旋鈕和懸晶音叉",
+      "cubes": 24
     },
     {
       "id": "spiritroot_herb",
@@ -7136,86 +6750,23 @@
     {
       "id": "xumi_chest_i",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "dimensional_chests",
-      "reason": "已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。",
-      "evidence": "gradle/dimensional_storage_textures.gradle",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_i.png",
-          "sha256": "505cf342bdb80d78f8018e3995583c3d926ab1274d06b258511b21f593ffe8e7"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_i_left.png",
-          "sha256": "6c2ee1ee08d3d8366785af93cabf100872fe80962b553c818db4ad29d1231d36"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_i_right.png",
-          "sha256": "b470bfd5da31b3000135671f01905a7e33a0cf5ab12a4159c58801159cf857f5"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/xumi_chest_i.json",
-          "sha256": "6d3ab60b15570208b82c51e5da5548fe0661b207cbe50371c4412494a939867c"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "xumi_chest_ii",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "dimensional_chests",
-      "reason": "已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。",
-      "evidence": "gradle/dimensional_storage_textures.gradle",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_ii.png",
-          "sha256": "feddce2c55218bd6a417ec52b393c05a126a874ef1d77f127af369f1f75d2f92"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_ii_left.png",
-          "sha256": "16da76be692ac4a07efc6373f1b12150831045faf8f71318c08d27674026c289"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_ii_right.png",
-          "sha256": "fe6668664f38aa724f269433a7e470a527b00b4f58e787485ffecbef84b35a8c"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/xumi_chest_ii.json",
-          "sha256": "5667bbefbfe0e1421aee26f3ea17c5bb8aaf33e1feece3d4305dd98f1d81e2e5"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "xumi_chest_iii",
       "batch": 5,
-      "action": "reviewed_preserved",
-      "version": "1.1.166",
-      "family": "dimensional_chests",
-      "reason": "已有單箱／雙箱專用貼圖、乾坤／須彌印記及原生開蓋動畫；不替換為無動畫靜態箱。",
-      "evidence": "gradle/dimensional_storage_textures.gradle",
-      "remadeDependencies": [],
-      "preservedResources": [
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_iii.png",
-          "sha256": "6a283d40b6e4a2a8a5aba680e7d9b5efa0c430cc8136e05a688f5615d1cf8e0f"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_iii_left.png",
-          "sha256": "47339afe270051fc21b9c86e8f4b100d06efddcc578589b2a2dfd60e058546da"
-        },
-        {
-          "path": "build/resources/main/assets/yichederrpg/textures/entity/chest/xumi_chest_iii_right.png",
-          "sha256": "0d8ae9d057fc61795bd1a91156935f5ed6e05236551d00ff6ed0f50997ca0377"
-        },
-        {
-          "path": "src/main/resources/assets/yichederrpg/items/xumi_chest_iii.json",
-          "sha256": "1f1e883e3442346ee5531cc6e3466437ab4392dba3b89f2fa2e7eafee492e899"
-        }
-      ]
+      "action": "functional",
+      "version": "1.1.209",
+      "evidence": "scripts/build-functional-blocks.mjs"
     },
     {
       "id": "xumi_core",

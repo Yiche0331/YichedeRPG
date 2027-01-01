@@ -10,7 +10,7 @@ public class HerbEssenceExtractorGeoModel extends GeoModel<HerbEssenceExtractorB
     private static final Identifier MODEL =
             Identifier.fromNamespaceAndPath(YiCheDeRPG.MOD_ID, "geo/block/herb_essence_extractor");
     private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath(YiCheDeRPG.MOD_ID, "textures/item/spirit_machine_surface/herb_essence_extractor.png");
+            Identifier.fromNamespaceAndPath(YiCheDeRPG.MOD_ID, "textures/block/functional/herb_essence_extractor.png");
     private static final Identifier ANIMATION =
             Identifier.fromNamespaceAndPath(YiCheDeRPG.MOD_ID, "block/herb_essence_extractor");
 

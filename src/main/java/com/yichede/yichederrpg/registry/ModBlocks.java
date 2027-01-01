@@ -585,6 +585,7 @@ public class ModBlocks {
 
     private static BlockBehaviour.Properties animalDockingAnchorProperties() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.LODESTONE)
+                .noOcclusion()
                 .strength(3.0F, 8.0F)
                 .lightLevel(state -> 10);
     }

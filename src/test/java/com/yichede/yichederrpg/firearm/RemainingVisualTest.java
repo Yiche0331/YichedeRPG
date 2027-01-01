@@ -65,13 +65,17 @@ public final class RemainingVisualTest {
         for(var raw:baseline.getAsJsonArray("items"))expected.add(raw.getAsJsonObject().get("id").getAsString());
         var structures=new LinkedHashMap<String,Set<String>>();var families=new HashMap<String,String>();
         var herbs=new MedicinalHerbVisualTest();
-        JsonArray output=new JsonArray();int count=0,cubes=0,preserved=0,eggs=0,books=0,papers=0;
+        JsonArray output=new JsonArray();int functional=0,count=0,cubes=0,preserved=0,eggs=0,books=0,papers=0;
         for(var raw:manifest.getAsJsonArray("items")){
             var row=raw.getAsJsonObject();String id=row.get("id").getAsString();require(seen.add(id),"duplicate "+id);
             if(row.get("action").getAsString().equals("retired")){
                 require(id.equals("spirit_tempering_table"),"only merged workstation retired");
                 require(!Files.exists(assets.resolve("items/"+id+".json"))&&!Files.exists(assets.resolve("blockstates/"+id+".json")),"retired block has no active definitions");
                 continue;
+            }
+            if(row.get("action").getAsString().equals("functional")){
+                require(id.matches("(rough|bronze|black_iron|spirit|heavenly|chaos)_alchemy_furnace|(qiankun|xumi)_chest_i{1,3}|jiezi_chest|spirit_(farmland(_infuser)?|fluid_(pipe|pump)|gathering_platform)"), "delegated to functional block suite "+id);
+                functional++;continue;
             }
             if(row.get("action").getAsString().equals("reviewed_preserved")){preserved++;require(row.has("reason")&&row.has("evidence")&&row.getAsJsonArray("preservedResources").size()>0,"preservation evidence "+id);continue;}
             count++;String path=row.get("modelPath").getAsString();var json=read(assets.resolve("models/"+path+".json"));
@@ -134,7 +138,7 @@ public final class RemainingVisualTest {
             int size=fruit?16:128;
             var materials=new HashMap<String,BufferedImage>();
             var slots=fruit?Map.of("fruit","block/chaos_grove/ripe","stem","block/chaos_grove/bark",
-                    "tip","block/chaos_grove/gold","leaf","block/chaos_grove/sepal"):Map.of("surface","item/remaining_surface/"+id);
+                    "tip","block/chaos_grove/gold","leaf","block/chaos_grove/sepal"):Map.of("surface",(row.get("materialScheme").getAsString().equals("facility")?"block/functional/":"item/remaining_surface/")+id);
             for(var slot:slots.entrySet()){
                 require(json.getAsJsonObject("textures").get(slot.getKey()).getAsString().equals("yichederrpg:"+slot.getValue()),"material wiring "+id);
                 var png=ImageIO.read(assets.resolve("textures/"+slot.getValue()+".png").toFile());
@@ -171,7 +175,7 @@ public final class RemainingVisualTest {
             output.add(exported);
         }
         herbs.finish();
-        require(seen.equals(expected)&&count==125&&preserved==182&&eggs==15&&books==1&&papers==13,"96 native models + 15 pixel eggs + one pixel book + 13 paper items; retain 182 earlier decisions and retire merged workstation");
+        require(seen.equals(expected)&&count==125&&functional==18&&preserved==164&&eggs==15&&books==1&&papers==13,"96 native models + 15 pixel eggs + one pixel book + 13 paper items; 18 functional upgrades, retain 164 earlier decisions and retire merged workstation");
         double maxOverlap=0;String pair="";
         for(var a:structures.entrySet())for(var b:structures.entrySet())if(a.getKey().compareTo(b.getKey())<0&&!families.get(a.getKey()).equals(families.get(b.getKey()))){
             double overlap=LightCharmVisualTest.overlap(a.getValue(),b.getValue());if(overlap>maxOverlap){maxOverlap=overlap;pair=a.getKey()+" / "+b.getKey();}require(overlap<.55,"shared scaffold outside declared series: "+a.getKey()+" / "+b.getKey()+" "+overlap);
@@ -179,6 +183,6 @@ public final class RemainingVisualTest {
         // The multitile teleporter still renders its original center/floor; only its inventory thumbnail is replaced.
         for(String id:List.of("psynergy_teleport_array","broken_psynergy_teleport_array"))require(read(assets.resolve("models/block/"+id+".json")).has("parent"),"retain tiled teleporter "+id);
         Files.createDirectories(Path.of("build/reports"));Files.writeString(Path.of("build/reports/remaining-visuals.json"),new Gson().toJson(output));
-        System.out.println("PASS: "+count+" remade assets / "+cubes+" model elements; 182 preservation records; native model, active references, rotated bounds, UV and material checks; max cross-family overlap="+maxOverlap+" ("+pair+")");
+        System.out.println("PASS: "+count+" remade assets / "+cubes+" model elements; "+functional+" functional upgrades; "+preserved+" preservation records; native model, active references, rotated bounds, UV and material checks; max cross-family overlap="+maxOverlap+" ("+pair+")");
     }
 }

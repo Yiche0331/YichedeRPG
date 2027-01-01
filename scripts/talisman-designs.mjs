@@ -1,3 +1,4 @@
+import {device,jade} from './functional-art.mjs';
 import {equipmentAtlas,equipmentPalette} from './equipment-materials.mjs';
 
 // Shared material vocabulary, not a universal object template.
@@ -53,29 +54,44 @@ designs.hub_barrier_repair_charm={theme:'tempest',family:'barrier_repair',concep
  k.box('top_clamp',8,12.2,8,7.8,.65,1.4,'dark');k.path('knot',[[6.8,12.4],[6.8,14],[9.2,14],[9.2,12.4]],8,.35,.45,'scarlet');
  k.box('repair_seal',8,4.8,7.24,1.4,1.4,.24,'gold',45);k.box('restored_light',8,4.8,7.04,.7,.7,.18,'glow',45);
 }};
-designs.spirit_talisman_altar={theme:'tempest',family:'imprint_altar',block:true,concept:'靈石供能烙印檯：四角足、導能台、玉印座與立式刻印脊',build(k){
- k.box('foundation',8,.35,8,14,.7,14,'stone');
- for(const x of [2,14])for(const z of [2,14])k.box('corner_foot',x,1.7,z,2,2.6,2,'dark');
- k.box('lower_plinth',8,1.8,8,9,2.4,9,'stone');k.box('bronze_step',8,3.45,8,12,.9,12,'gold');
- k.box('power_crystal',8,4.9,8,4.5,2,4.5,'jade');
- for(const x of [3,13])k.box('conductor_rail',x,4.9,8,1,2,10,'dark');
- for(const z of [3,13])k.box('conductor_cross',8,5.6,z,10,.5,1,'gold');
- k.box('table_support',8,6.5,8,6,1,6,'stone');k.box('imprint_table',8,7.48,8,8,.96,8,'dark');
- k.box('seal_base',8,8.35,8,6,.7,6,'gold');k.box('jade_seal',8,9.8,8,4.8,2.2,4.8,'jade');
- // Fits the original x=7..9, y=11..14, z=3..13 collision fin.
- k.box('imprint_spine',8,12.4,8,1.5,2.8,9.6,'stone');
- for(const z of [3.4,12.6])k.box('fin_cap',8,12.5,z,1.8,3,.65,'gold');
- k.box('engraved_panel_east',8.81,12.35,8,.12,1.85,7.4,'dark');k.box('engraved_panel_west',7.19,12.35,8,.12,1.85,7.4,'dark');
- for(const x of [7.08,8.92]){
-  k.box('etch_main',x,12.3,8,.08,.22,6.4,'glow');
-  for(const z of [5.5,8,10.5])k.box('etch_branch',x,12.35,z,.08,1.4,.2,'gold');
+designs.spirit_talisman_altar={theme:'tempest',family:'imprint_altar',block:true,concept:'靈符烙印檯：紅木檯案，朱砂硯、黃紙、長柄玉印和毛筆'};
+export function sealPress(){
+ const k=device('spirit_talisman_altar','block/functional/spirit_talisman_altar',{
+  wood:['wood','a0412f'],ink:['metal','25212f'],gold:['gold','e4b357'],jade:['crystal',jade],
+  paper:['metal','ffca57'],silk:['cloth','a12828'],red:['metal','d32e23'],ivory:['metal','fff3c5']
+ });
+ const {box:b,sprite}=k;
+ sprite('paper',['..X..XX.','X.XXXX.X','..X.X...','XXXXXXX.','...XX..X','...X..X.','XXXXX.X.',
+  '.X.XXX..','.X..X.XX','.X.X.X..','..XX.X..','.X.X..XX','X..X....','...X....'],{X:'red.3'},4,1);
+ for(const x of [2,14])for(const z of [2,14]){
+  b('foot',x,.46,z,1.98,.92,1.98,'gold');
+  b('leg',x,1.56,z,1.55,1.33,1.55,'wood');
  }
- // Flush inlaid tracks stay inside the original stepped collision volumes.
- for(const z of [4.7,11.3])k.box('table_track',8,7.98,z,6,.04,.22,'glow');
- for(const x of [5.3,10.7])k.box('seal_track',x,8.69,8,.18,.04,4.5,'dark');
-}};
+ b('desk',8,2.56,8,14,.87,14,'wood');
+ b('cabinet',8,4.14,8.3,10,2.31,9,'ink');
+ b('drawer',8,4.08,3.72,8.8,1.78,.35,'wood');
+ b('pull',8,4.05,3.4,2,.66,.38,'gold');
+ b('lacquer',8,5.62,8,12,.75,12,'wood');
+ b('desk_mat',8,6.16,8,8,.32,8,'silk');
+ b('talisman_paper',8,6.39,7.78,3.46,.14,7.28,'paper:full');
+ b('brush',5.35,6.55,8.67,.49,.48,5.69,'gold');
+ b('bristle',5.35,6.57,5.39,.54,.53,1.13,'ivory');
+ b('point',5.35,6.56,4.67,.32,.28,.56,'ink');
+ b('inkstone',10.86,6.64,6.08,1.97,.64,3.31,'ink');
+ b('cinnabar',10.86,6.99,6.08,1.37,.07,2.61,'red');
+ b('press_foot',8,7.13,10.69,3.56,1.37,1.82,'gold');
+ b('fulcrum',8,9.8,10.02,1.87,4.63,1.88,'wood');
+ b('seal',8,8.47,6.73,2.8,.65,2.72,'red');
+ b('jade_knob',8,9.83,6.73,2.27,2.12,2.28,'jade');
+ b('imprint_rod',8,11.63,6.73,1.34,1.66,1.25,'gold');
+ b('lever',8,12.62,8,1.51,1.22,9.96,'wood');
+ b('brass_pin',8,12.31,10.19,2,1.39,1.38,'gold');
+ b('handle',8,12.69,4.09,1.8,1.62,2.12,'jade');
+ return k;
+}
 
 export function talismanModel(id){
+ if(id==='spirit_talisman_altar')return sealPress().model(240,31);
  const design=designs[id],palette=equipmentPalette(design.theme),elements=[];
  extra.forEach((role,i)=>{const n=i+9,x=n%4*16,y=Math.floor(n/4)*16;palette[role]={uv:[(x+2)/4,(y+2)/4,(x+14)/4,(y+14)/4]};});
  const box=(name,x,y,z,w,h,d,role='gold',angle=0,axis='z')=>{const e={name,from:[x-w/2,y-h/2,z-d/2],to:[x+w/2,y+h/2,z+d/2],faces:Object.fromEntries(['up','down','north','south','east','west'].map(f=>[f,{uv:palette[role].uv,texture:'#surface'}]))};if(angle)e.rotation={origin:[x,y,z],axis,angle,rescale:false};elements.push(e);};
@@ -83,6 +99,5 @@ export function talismanModel(id){
  const path=(name,p,z,w,d,role)=>{for(let i=1;i<p.length;i++)line(name,p[i-1],p[i],z,w,d,role);};
  design.build({box,line,path});
  return {credit:design.tier?'YichedeRPG paper talismans / 1.1.165':'YichedeRPG talisman workshop / 1.1.164',...(design.block?{parent:'minecraft:block/block'}:{}),textures:{surface:`yichederrpg:item/talisman_surface/${id}`,particle:'#surface'},elements,
-  display:design.block?{gui:{rotation:[30,225,0],scale:[.62,.62,.62]},ground:{translation:[0,3,0],scale:[.3,.3,.3]},fixed:{scale:[.5,.5,.5]},firstperson_righthand:{rotation:[0,45,0],scale:[.4,.4,.4]},thirdperson_righthand:{rotation:[75,45,0],translation:[0,2.5,0],scale:[.38,.38,.38]}}:
-  {gui:{rotation:[8,-18,0],scale:[.92,.92,.92]},ground:{translation:[0,3,0],scale:[.35,.35,.35]},fixed:{scale:[.65,.65,.65]},firstperson_righthand:{rotation:[0,-20,0],translation:[0,1,0],scale:[.5,.5,.5]},firstperson_lefthand:{rotation:[0,20,0],translation:[0,1,0],scale:[.5,.5,.5]},thirdperson_righthand:{scale:[.4,.4,.4]},thirdperson_lefthand:{scale:[.4,.4,.4]}}};
+  display:{gui:{rotation:[8,-18,0],scale:[.92,.92,.92]},ground:{translation:[0,3,0],scale:[.35,.35,.35]},fixed:{scale:[.65,.65,.65]},firstperson_righthand:{rotation:[0,-20,0],translation:[0,1,0],scale:[.5,.5,.5]},firstperson_lefthand:{rotation:[0,20,0],translation:[0,1,0],scale:[.5,.5,.5]},thirdperson_righthand:{scale:[.4,.4,.4]},thirdperson_lefthand:{scale:[.4,.4,.4]}}};
 }

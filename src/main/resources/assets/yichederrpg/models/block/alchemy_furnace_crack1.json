@@ -2,40 +2,103 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "crack": "minecraft:block/destroy_stage_2",
-    "particle": "minecraft:block/destroy_stage_2"
+    "particle": "yichederrpg:block/functional/alchemy_furnace_crack1"
   },
   "elements": [
     {
-      "from": [3.0, 5.2, 1.95],
-      "to": [13.0, 13.2, 1.95],
+      "from": [
+        4.65,
+        4.45,
+        2.975
+      ],
+      "to": [
+        11.35,
+        11.13,
+        2.975
+      ],
       "shade": false,
       "faces": {
-        "north": { "texture": "#crack" }
+        "north": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [3.0, 5.2, 14.05],
-      "to": [13.0, 13.2, 14.05],
+      "from": [
+        4.65,
+        4.45,
+        13.025
+      ],
+      "to": [
+        11.35,
+        11.13,
+        13.025
+      ],
       "shade": false,
       "faces": {
-        "south": { "texture": "#crack" }
+        "south": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [1.95, 5.2, 3.0],
-      "to": [1.95, 13.2, 13.0],
+      "from": [
+        2.975,
+        4.45,
+        4.65
+      ],
+      "to": [
+        2.975,
+        11.13,
+        11.35
+      ],
       "shade": false,
       "faces": {
-        "west": { "texture": "#crack" }
+        "west": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [14.05, 5.2, 3.0],
-      "to": [14.05, 13.2, 13.0],
+      "from": [
+        13.025,
+        4.45,
+        4.65
+      ],
+      "to": [
+        13.025,
+        11.13,
+        11.35
+      ],
       "shade": false,
       "faces": {
-        "east": { "texture": "#crack" }
+        "east": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     }
   ]

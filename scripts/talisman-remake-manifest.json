@@ -1,7 +1,7 @@
 {
-  "version": "1.1.165",
+  "version": "1.1.209",
   "batch": "2.2",
-  "revision": 2,
+  "revision": 3,
   "familyPolicy": "Six talismans belong to the same paper-talisman series. Each tier has matching blank and imprinted paper, never a frame or scroll.",
   "items": [
     {
@@ -94,14 +94,14 @@
     },
     {
       "id": "spirit_talisman_altar",
-      "version": "1.1.164",
+      "version": "1.1.209",
       "family": "imprint_altar",
       "active": null,
       "tier": null,
       "block": true,
       "modelPath": "block/spirit_talisman_altar",
-      "concept": "靈石供能烙印檯：四角足、導能台、玉印座與立式刻印脊",
-      "cubes": 33
+      "concept": "靈符烙印檯：紅木檯案，朱砂硯、黃紙、長柄玉印和毛筆",
+      "cubes": 28
     }
   ]
 }

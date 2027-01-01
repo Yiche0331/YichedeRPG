@@ -2,48 +2,103 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "crack": "minecraft:block/destroy_stage_8",
-    "particle": "minecraft:block/destroy_stage_8"
+    "particle": "yichederrpg:block/functional/alchemy_furnace_crack3"
   },
   "elements": [
     {
-      "from": [2.0, 4.0, 1.94],
-      "to": [14.0, 14.8, 1.94],
+      "from": [
+        4.65,
+        4.45,
+        2.975
+      ],
+      "to": [
+        11.35,
+        11.13,
+        2.975
+      ],
       "shade": false,
       "faces": {
-        "north": { "texture": "#crack" }
+        "north": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [2.0, 4.0, 14.06],
-      "to": [14.0, 14.8, 14.06],
+      "from": [
+        4.65,
+        4.45,
+        13.025
+      ],
+      "to": [
+        11.35,
+        11.13,
+        13.025
+      ],
       "shade": false,
       "faces": {
-        "south": { "texture": "#crack" }
+        "south": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [1.94, 4.0, 2.0],
-      "to": [1.94, 14.8, 14.0],
+      "from": [
+        2.975,
+        4.45,
+        4.65
+      ],
+      "to": [
+        2.975,
+        11.13,
+        11.35
+      ],
       "shade": false,
       "faces": {
-        "west": { "texture": "#crack" }
+        "west": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     },
     {
-      "from": [14.06, 4.0, 2.0],
-      "to": [14.06, 14.8, 14.0],
+      "from": [
+        13.025,
+        4.45,
+        4.65
+      ],
+      "to": [
+        13.025,
+        11.13,
+        11.35
+      ],
       "shade": false,
       "faces": {
-        "east": { "texture": "#crack" }
-      }
-    },
-    {
-      "from": [3.2, 14.09, 3.2],
-      "to": [12.8, 14.09, 12.8],
-      "shade": false,
-      "faces": {
-        "up": { "texture": "#crack" }
+        "east": {
+          "texture": "#particle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     }
   ]

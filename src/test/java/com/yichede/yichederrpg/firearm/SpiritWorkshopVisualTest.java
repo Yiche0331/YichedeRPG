@@ -24,7 +24,7 @@ public final class SpiritWorkshopVisualTest {
             var e=row.getAsJsonObject();String id=e.get("id").getAsString();boolean machine=e.get("machine").getAsBoolean();
             var json=JsonParser.parseString(Files.readString(assets.resolve("models/"+(machine?"block/":"item/")+id+".json"))).getAsJsonObject();
             CuboidModel.GSON.fromJson(json,CuboidModel.class);
-            var png=ImageIO.read(assets.resolve("textures/item/spirit_machine_surface/"+id+".png").toFile());
+            var png=ImageIO.read(assets.resolve("textures/"+(machine?"block/functional/":"item/spirit_machine_surface/")+id+".png").toFile());
             require(png.getWidth()==64&&png.getHeight()==64,"atlas size");
             require(json.getAsJsonArray("elements").size()<=100,"geometry budget "+id);
             for(var raw:json.getAsJsonArray("elements")){

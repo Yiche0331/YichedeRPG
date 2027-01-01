@@ -1,2184 +1,944 @@
 {
-  "credit": "YichedeRPG per-object material/construction revision / 1.1.167",
-  "parent": "minecraft:block/block",
+  "credit": "YichedeRPG · spirit_guiding_stake",
   "textures": {
-    "surface": "yichederrpg:item/remaining_surface/spirit_guiding_stake",
+    "surface": "yichederrpg:block/functional/spirit_guiding_stake",
     "particle": "#surface"
   },
   "elements": [
     {
-      "name": "foot",
+      "name": "ground_stone",
       "from": [
-        4.0001,
-        0.0001,
-        4.600099999999999
+        4,
+        0,
+        6
       ],
       "to": [
-        11.9999,
-        1.9999,
-        11.3999
+        12,
+        2,
+        10
       ],
       "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
         "north": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            1
+          ]
         },
         "south": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            1
+          ]
         },
         "east": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            2
+          ]
         },
         "west": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            0,
+            8,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            0,
+            8,
+            2
+          ]
         }
       }
     },
     {
-      "name": "foot",
+      "name": "ground_stone_bevel",
       "from": [
-        4.6002,
-        0.0002,
-        4.0002
+        6,
+        0,
+        4
       ],
       "to": [
-        11.3998,
-        1.9998,
-        11.9998
+        10,
+        2,
+        6
       ],
       "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
         "north": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            2
+          ]
         },
         "south": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            2
+          ]
         },
         "east": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            4
+          ]
         },
         "west": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            0,
+            8,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            0,
+            8,
+            2
+          ]
         }
       }
     },
     {
-      "name": "foot_bevel",
+      "name": "ground_stone_bevel",
       "from": [
-        4.176035931288071,
-        0.00030000000000000003,
-        4.176035931288071
+        6,
+        0,
+        10
       ],
       "to": [
-        5.023964068711928,
-        1.9997,
-        5.023964068711928
+        10,
+        2,
+        12
       ],
       "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
         "north": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            2
+          ]
         },
         "south": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            2
+          ]
         },
         "east": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            4
+          ]
         },
         "west": {
+          "texture": "#surface",
           "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            0,
+            8,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            0,
+            8,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "timber",
+      "from": [
+        6.01,
+        2,
+        6.01
+      ],
+      "to": [
+        9.99,
+        12.76,
+        9.99
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            1.5,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            1.5,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            1.5,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            1.5,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "binding",
+      "from": [
+        5.31,
+        5.055,
+        5.31
+      ],
+      "to": [
+        10.69,
+        5.945,
+        10.69
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "binding",
+      "from": [
+        5.31,
+        6.095,
+        5.31
+      ],
+      "to": [
+        10.69,
+        6.985,
+        10.69
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "binding",
+      "from": [
+        5.31,
+        11.095,
+        5.31
+      ],
+      "to": [
+        10.69,
+        11.985,
+        10.69
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "binding",
+      "from": [
+        5.31,
+        12.085,
+        5.31
+      ],
+      "to": [
+        10.69,
+        12.975,
+        10.69
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "cord",
+      "from": [
+        5.9,
+        7.13,
+        5.905
+      ],
+      "to": [
+        10.1,
+        7.65,
+        10.095
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "prayer_slip",
+      "from": [
+        7.03,
+        6.73,
+        5.695
+      ],
+      "to": [
+        8.97,
+        10.95,
+        5.885
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "knot",
+      "from": [
+        7.65,
+        10.19,
+        5.345
+      ],
+      "to": [
+        8.35,
+        10.89,
+        5.795
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            14.625,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            14.625,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            2.625
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            12,
+            0,
+            16,
+            2.625
+          ]
         }
       },
       "rotation": {
         "origin": [
-          4.6,
-          1,
-          4.6
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "foot_bevel",
-      "from": [
-        4.176135931288071,
-        0.0004,
-        10.976135931288074
-      ],
-      "to": [
-        5.023864068711928,
-        1.9996,
-        11.823864068711927
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          4.6,
-          1,
-          11.4
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "foot_bevel",
-      "from": [
-        10.976235931288073,
-        0.0005,
-        4.176235931288071
-      ],
-      "to": [
-        11.823764068711927,
-        1.9995,
-        5.0237640687119285
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          11.4,
-          1,
-          4.6
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "foot_bevel",
-      "from": [
-        10.976335931288073,
-        0.0006000000000000001,
-        10.976335931288073
-      ],
-      "to": [
-        11.823664068711928,
-        1.9994,
-        11.823664068711928
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            8.125,
-            12.125,
-            11.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          11.4,
-          1,
-          11.4
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "ceramic_shaft",
-      "from": [
-        6.0007,
-        0.0007,
-        6.6007
-      ],
-      "to": [
-        9.9993,
-        15.9993,
-        9.3993
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "ceramic_shaft",
-      "from": [
-        6.6008,
-        0.0008,
-        6.0008
-      ],
-      "to": [
-        9.3992,
-        15.9992,
-        9.9992
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "ceramic_shaft_bevel",
-      "from": [
-        6.176635931288071,
-        0.0009000000000000001,
-        6.176635931288071
-      ],
-      "to": [
-        7.0233640687119285,
-        15.9991,
-        7.0233640687119285
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          6.6,
           8,
-          6.6
+          10.54,
+          5.57
         ],
-        "axis": "y",
+        "axis": "z",
         "angle": 45,
         "rescale": false
       }
     },
     {
-      "name": "ceramic_shaft_bevel",
+      "name": "socket",
       "from": [
-        6.176735931288071,
-        0.001,
-        8.976735931288072
+        6.055,
+        12.915,
+        6.045
       ],
       "to": [
-        7.023264068711928,
-        15.999,
-        9.823264068711929
+        9.945,
+        13.665,
+        9.955
       ],
       "faces": {
-        "up": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
         "north": {
+          "texture": "#surface",
           "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
+            0,
+            0,
+            4,
+            1
+          ]
         },
         "south": {
+          "texture": "#surface",
           "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
+            0,
+            0,
+            4,
+            1
+          ]
         },
         "east": {
+          "texture": "#surface",
           "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
+            0,
+            0,
+            4,
+            1
+          ]
         },
         "west": {
+          "texture": "#surface",
           "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
+            0,
+            0,
+            4,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "waylight",
+      "from": [
+        6.82,
+        13.51,
+        6.82
+      ],
+      "to": [
+        9.18,
+        15.95,
+        9.18
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            4,
+            3.875,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            4,
+            3.875,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            4,
+            3.875,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            4,
+            3.875,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
         }
       },
       "rotation": {
         "origin": [
-          6.6,
           8,
-          9.4
+          14.73,
+          8
         ],
         "axis": "y",
         "angle": 45,
         "rescale": false
-      }
-    },
-    {
-      "name": "ceramic_shaft_bevel",
-      "from": [
-        8.976835931288072,
-        0.0011,
-        6.176835931288071
-      ],
-      "to": [
-        9.823164068711929,
-        15.9989,
-        7.023164068711928
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          9.4,
-          8,
-          6.6
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "ceramic_shaft_bevel",
-      "from": [
-        8.976935931288073,
-        0.0012000000000000001,
-        8.976935931288073
-      ],
-      "to": [
-        9.823064068711927,
-        15.9988,
-        9.823064068711927
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            12.125,
-            12.125,
-            15.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          9.4,
-          8,
-          9.4
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar",
-      "from": [
-        5.0013,
-        5.0013,
-        5.7013
-      ],
-      "to": [
-        10.9987,
-        6.9987,
-        10.2987
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "copper_collar",
-      "from": [
-        5.7014000000000005,
-        5.0014,
-        5.0014
-      ],
-      "to": [
-        10.2986,
-        6.9986,
-        10.9986
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        5.206525253169417,
-        5.0015,
-        5.206525253169417
-      ],
-      "to": [
-        6.193474746830583,
-        6.9985,
-        6.193474746830583
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          5.7,
-          6,
-          5.7
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        5.206625253169417,
-        5.0016,
-        9.806625253169416
-      ],
-      "to": [
-        6.1933747468305835,
-        6.9984,
-        10.793374746830585
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          5.7,
-          6,
-          10.3
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        9.806725253169416,
-        5.0017,
-        5.206725253169417
-      ],
-      "to": [
-        10.793274746830585,
-        6.9983,
-        6.193274746830584
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.3,
-          6,
-          5.7
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        9.806825253169416,
-        5.0018,
-        9.806825253169416
-      ],
-      "to": [
-        10.793174746830585,
-        6.9982,
-        10.793174746830585
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.3,
-          6,
-          10.3
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar",
-      "from": [
-        5.0019,
-        11.0019,
-        5.7019
-      ],
-      "to": [
-        10.9981,
-        12.9981,
-        10.298100000000002
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "copper_collar",
-      "from": [
-        5.702,
-        11.002,
-        5.002
-      ],
-      "to": [
-        10.298,
-        12.998,
-        10.998
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        5.207125253169417,
-        11.0021,
-        5.207125253169417
-      ],
-      "to": [
-        6.192874746830583,
-        12.9979,
-        6.192874746830583
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          5.7,
-          12,
-          5.7
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        5.207225253169417,
-        11.0022,
-        9.807225253169417
-      ],
-      "to": [
-        6.192774746830583,
-        12.9978,
-        10.792774746830585
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          5.7,
-          12,
-          10.3
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        9.807325253169417,
-        11.0023,
-        5.207325253169417
-      ],
-      "to": [
-        10.792674746830585,
-        12.9977,
-        6.192674746830583
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.3,
-          12,
-          5.7
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "copper_collar_bevel",
-      "from": [
-        9.807425253169416,
-        11.0024,
-        9.807425253169416
-      ],
-      "to": [
-        10.792574746830585,
-        12.9976,
-        10.792574746830585
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            10.25,
-            0.125,
-            11.875,
-            3.875
-          ],
-          "texture": "#surface"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.3,
-          12,
-          10.3
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "jade_strip",
-      "from": [
-        7.252,
-        7.202,
-        5.892
-      ],
-      "to": [
-        8.748,
-        10.798,
-        5.988
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            0.125,
-            12.125,
-            3.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            0.125,
-            12.125,
-            3.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            0.125,
-            12.125,
-            3.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            0.125,
-            12.125,
-            3.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            0.125,
-            12.125,
-            3.875,
-            15.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            0.125,
-            12.125,
-            3.875,
-            15.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "rune_mark",
-      "from": [
-        7.101999999999999,
-        13.702,
-        5.892
-      ],
-      "to": [
-        8.898,
-        15.298,
-        5.988
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            12.125,
-            4.125,
-            15.875,
-            7.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            12.125,
-            4.125,
-            15.875,
-            7.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            12.125,
-            4.125,
-            15.875,
-            7.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            12.125,
-            4.125,
-            15.875,
-            7.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            12.125,
-            4.125,
-            15.875,
-            7.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            12.125,
-            4.125,
-            15.875,
-            7.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "red_cord",
-      "from": [
-        5.9527,
-        3.2026999999999997,
-        5.9527
-      ],
-      "to": [
-        10.0473,
-        3.3973,
-        10.0473
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "red_cord",
-      "from": [
-        5.9528,
-        3.6028000000000002,
-        5.9528
-      ],
-      "to": [
-        10.0472,
-        3.7972,
-        10.0472
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        }
-      }
-    },
-    {
-      "name": "red_cord",
-      "from": [
-        5.9529000000000005,
-        4.0028999999999995,
-        5.9529000000000005
-      ],
-      "to": [
-        10.0471,
-        4.197099999999999,
-        10.0471
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "north": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "south": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "east": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        },
-        "west": {
-          "uv": [
-            8.125,
-            8.125,
-            11.875,
-            11.875
-          ],
-          "texture": "#surface"
-        }
       }
     }
   ],
   "display": {
     "gui": {
       "rotation": [
-        30,
-        225,
+        18,
+        205,
         0
       ],
       "scale": [
-        0.6,
-        0.6,
-        0.6
+        0.8608,
+        0.8608,
+        0.8608
+      ],
+      "translation": [
+        0,
+        0.4139,
+        0
       ]
     },
     "ground": {
@@ -2188,9 +948,21 @@
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.26,
+        0.26,
+        0.26
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
       ]
     },
     "firstperson_righthand": {
@@ -2205,7 +977,31 @@
         0.4
       ]
     },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
     "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
       "rotation": [
         75,
         45,

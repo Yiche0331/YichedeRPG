@@ -3,8 +3,8 @@
     "type": "minecraft:special",
     "base": "minecraft:item/chest",
     "model": {
-      "type": "minecraft:chest",
-      "texture": "yichederrpg:xumi_chest_iii"
+      "type": "yichederrpg:condensed_chest",
+      "tier": "xumi_chest_iii"
     }
   }
 }

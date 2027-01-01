@@ -1,16 +1,84 @@
 {
-  "parent": "yichederrpg:block/spirit_pool_liquid_level0",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "pool": "yichederrpg:block/functional/spirit_pool_liquid",
+    "particle": "#pool"
+  },
   "elements": [
     {
-      "from": [0, 0, 0],
-      "to": [16, 16, 16],
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
       "shade": false,
       "faces": {
-        "up": { "texture": "#liquid", "uv": [0, 0, 16, 16] },
-        "north": { "texture": "#liquid", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#liquid", "uv": [0, 0, 16, 16] },
-        "west": { "texture": "#liquid", "uv": [0, 0, 16, 16] },
-        "east": { "texture": "#liquid", "uv": [0, 0, 16, 16] }
+        "north": {
+          "texture": "#pool",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#pool",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#pool",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#pool",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#pool",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#pool",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
       }
     }
   ]

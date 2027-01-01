@@ -5,13 +5,13 @@ const sharp=createRequire(import.meta.url)(process.env.SHARP_MODULE||'sharp');
 const rows=JSON.parse(fs.readFileSync('build/reports/remaining-visuals.json'));
 const lang=JSON.parse(fs.readFileSync('build/resources/main/assets/yichederrpg/lang/zh_tw.json'));
 // Descriptive preview labels for resource aliases that do not have independently registered translations.
-for(const [id,name]of Object.entries({skill_book_starburst_stream:'星爆氣流斬技能書',broken_alchemy_formula:'破損丹方',pill_guard_jade:'護丹玉',potato_starch_gel:'馬鈴薯澱粉膠',hub_barrier_anchor:'結界錨',psynergy_turret:'靈能砲塔',psynergy_teleport_array:'靈能傳送陣',barrier_dew:'結界露',hub_barrier_upgrade_core:'結界擴充核心',spirit_tide_shard:'靈潮碎片'}))lang['item.yichederrpg.'+id]??=name;
+for(const [id,name]of Object.entries({skill_book_starburst_stream:'星爆氣流斬技能書',broken_alchemy_formula:'破損丹方',pill_guard_jade:'護丹玉',potato_starch_gel:'馬鈴薯澱粉膠',hub_barrier_anchor:'結界錨',psynergy_turret:'靈能弩塔',psynergy_teleport_array:'靈能傳送陣',barrier_dew:'結界露',hub_barrier_upgrade_core:'結界擴充核心',spirit_tide_shard:'靈潮碎片'}))lang['item.yichederrpg.'+id]??=name;
 const {version,counts}=JSON.parse(fs.readFileSync('scripts/remaining-remake-manifest.json'));
 const root='build/resources/main/assets/yichederrpg',out=`build/reports/remaining-${version}`;fs.mkdirSync(out,{recursive:true});
 const textures=new Map();
 const load=name=>sharp(`${root}/textures/${name}.png`).ensureAlpha().raw().toBuffer({resolveWithObject:true});
 for(const r of rows){
- if(!r.parent){textures.set(r.id,await load('item/remaining_surface/'+r.id));continue;}
+ if(!r.parent){textures.set(r.id,await load((r.materialScheme==='facility'?'block/functional/':'item/remaining_surface/')+r.id));continue;}
  const slots=r.materials??JSON.parse(fs.readFileSync(`${root}/models/${r.parent}.json`)).textures,materials=new Map();
  for(const [slot,path] of Object.entries(slots))if(!path.startsWith('#'))materials.set('#'+slot,await load(path.slice('yichederrpg:'.length)));
  textures.set(r.id,materials);

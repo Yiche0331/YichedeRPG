@@ -10,7 +10,7 @@ public class SpiritStoneGrindingTableGeoModel extends GeoModel<SpiritStoneGrindi
     private static final Identifier MODEL = Identifier.fromNamespaceAndPath(
             YiCheDeRPG.MOD_ID, "geo/block/spirit_stone_grinding_table");
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
-            YiCheDeRPG.MOD_ID, "textures/item/spirit_machine_surface/spirit_stone_grinding_table.png");
+            YiCheDeRPG.MOD_ID, "textures/block/functional/spirit_stone_grinding_table.png");
     private static final Identifier ANIMATION = Identifier.fromNamespaceAndPath(
             YiCheDeRPG.MOD_ID, "block/spirit_stone_grinding_table");
 

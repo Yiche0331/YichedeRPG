@@ -14,7 +14,7 @@ public final class SpiritMachineRenderer<T extends SpiritMachineBlockEntity> ext
         private final Identifier geometry,texture,animation;
         Model(String id){
             geometry=Identifier.fromNamespaceAndPath("yichederrpg","geo/block/"+id);
-            texture=Identifier.fromNamespaceAndPath("yichederrpg","textures/item/spirit_machine_surface/"+id+".png");
+            texture=Identifier.fromNamespaceAndPath("yichederrpg","textures/block/functional/"+id+".png");
             animation=Identifier.fromNamespaceAndPath("yichederrpg","block/"+id);
         }
         @Override public Identifier getModelResource(GeoRenderState state){return geometry;}

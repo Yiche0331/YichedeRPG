@@ -10,7 +10,7 @@ public class PsynergyCompressorGeoModel extends GeoModel<PsynergyCompressorBlock
     private static final Identifier MODEL = Identifier.fromNamespaceAndPath(
             YiCheDeRPG.MOD_ID, "geo/block/psynergy_compressor");
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
-            YiCheDeRPG.MOD_ID, "textures/item/spirit_machine_surface/psynergy_compressor.png");
+            YiCheDeRPG.MOD_ID, "textures/block/functional/psynergy_compressor.png");
     private static final Identifier ANIMATION = Identifier.fromNamespaceAndPath(
             YiCheDeRPG.MOD_ID, "block/psynergy_compressor");
 

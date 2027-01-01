@@ -7,6 +7,7 @@ import com.yichede.yichederrpg.accessory.EquippedWeaponHelper;
 import com.yichede.yichederrpg.attribute.AttributeTypes;
 import com.yichede.yichederrpg.attribute.client.AttributeClientData;
 import com.yichede.yichederrpg.client.gui.MobTargetOverlay;
+import com.yichede.yichederrpg.client.renderer.CondensedChestItemModel;
 import com.yichede.yichederrpg.equipment.BowDrawSpeedHelper;
 import com.yichede.yichederrpg.monster.client.MonsterClientData;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
@@ -44,8 +46,14 @@ public class ClientSetup {
 
     @SubscribeEvent
     public static void registerItemModelProperties(RegisterEvent event) {
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, ClientSetup::registerSpecialModels);
         event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, ClientSetup::registerRangeSelectItemModelProperties);
         event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, ClientSetup::registerConditionalItemModelProperties);
+    }
+
+    public static void registerSpecialModels(
+            RegisterEvent.RegisterHelper<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> registry) {
+        registry.register(Identifier.fromNamespaceAndPath(YiCheDeRPG.MOD_ID, "condensed_chest"), CondensedChestItemModel.MAP_CODEC);
     }
 
     public static void registerRangeSelectItemModelProperties(

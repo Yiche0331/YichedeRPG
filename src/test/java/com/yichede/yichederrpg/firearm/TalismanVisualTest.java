@@ -43,8 +43,9 @@ public final class TalismanVisualTest {
                 var wrapper=JsonParser.parseString(Files.readString(assets.resolve("models/item/"+id+".json"))).getAsJsonObject();require(wrapper.get("parent").getAsString().equals("yichederrpg:"+path),"block item inheritance");
                 var state=JsonParser.parseString(Files.readString(assets.resolve("blockstates/"+id+".json"))).getAsJsonObject();require(state.getAsJsonObject("variants").getAsJsonObject("").get("model").getAsString().equals("yichederrpg:"+path),"placed block reference");
             }
-            require(json.getAsJsonObject("textures").get("surface").getAsString().equals("yichederrpg:item/talisman_surface/"+id),"atlas reference");
-            var png=ImageIO.read(assets.resolve("textures/item/talisman_surface/"+id+".png").toFile());require(png.getWidth()==64&&png.getHeight()==64,"atlas size");var primitives=new HashSet<String>();
+            String pathPrefix=block?"block/functional/":"item/talisman_surface/";
+            require(json.getAsJsonObject("textures").get("surface").getAsString().equals("yichederrpg:"+pathPrefix+id),"atlas reference");
+            var png=ImageIO.read(assets.resolve("textures/"+pathPrefix+id+".png").toFile());require(png.getWidth()==64&&png.getHeight()==64,"atlas size");var primitives=new HashSet<String>();
             for(var eRaw:json.getAsJsonArray("elements")){var e=eRaw.getAsJsonObject();cubes++;primitives.add(e.get("from")+"/"+e.get("to")+"/"+e.get("rotation"));
                 if(block)contained(e,collision);
                 if(id.contains("skill_talisman_")){
